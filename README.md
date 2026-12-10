@@ -2,12 +2,16 @@
 
 [Open the interactive demo](https://xlei1997.github.io/noahmp-mechanisms/)
 
-Compare two parameterization options under identical inputs. The lab uses a simplified soil column to illustrate runoff processes and separate comparisons to explore rain–snow partitioning, canopy radiation and resistance to soil evaporation.
+Compare two parameterization options under identical inputs in seven interactive process groups. The scientific baseline is the NCAR Noah-MP [v5.2.1 release](https://github.com/NCAR/noahmp/releases/tag/v5.2.1), commit `17751dcd7a2442a3c57138f530f523daf08dc1c5`.
 
 ## Explore the lab
 
-- **Runoff and groundwater (RUN)** compares eight options. Rotate the soil columns, select a time step, or open **View principles** to see the fluxes behind the runoff response.
-- **Rain and snow (PTP), canopy radiation (RAD), and evaporation resistance (SFR)** each have shared controls, response curves and explanatory diagrams.
+- **Runoff and groundwater (RUN)** compares eight options using teaching soil columns. Rotate the scene, play rainfall and flow, or select a time step. Open **View principles** to trace the simulated fluxes.
+- **Rain and snow (PTP)** compares the Jordan, BATS, freezing-point and wet-bulb parameterizations using the official `ProcessAtmosForcing` routine. The prescribed-phase option accepts an external solid fraction and reports **Unconfirmed** until an input is supplied.
+- **Canopy radiation (RAD) and evaporation resistance (SFR)** use teaching calculations to illustrate shortwave passage through canopy gaps and the surface resistance to vapor transfer.
+- **Ground snow cover** compares the Niu and Yang and scale-aware AR25 schemes across snow depths, densities and grid spacings. [Open comparison](https://xlei1997.github.io/noahmp-mechanisms/?process=cover)
+- **Snowpack compaction** compares Anderson and AR24 as two layers of dry snow settle at constant snow water equivalent. [Open comparison](https://xlei1997.github.io/noahmp-mechanisms/?process=compaction)
+- **Snow albedo** compares BATS and CLASS for direct and diffuse light in the visible and near-infrared bands. An optional snowfall refreshes the snow at hour 24. [Open comparison](https://xlei1997.github.io/noahmp-mechanisms/?process=albedo)
 - **Rainfall sources and CSV** lets you replay the 20 July 2021 Zhengzhou storm or import your own series. The CSV uses `time` for the start of a continuous, evenly spaced interval and `precip_mm` for its rainfall amount. Timestamps without an explicit offset use China Standard Time (UTC+08:00). Import and calculation run locally in the browser.
 
 Add `?event=demo` to open the uniform rainfall example or `?event=zhengzhou-2021#run-principles` to open the runoff diagnostics for Zhengzhou.
@@ -23,10 +27,28 @@ The runoff results and pathway contributions come from a four-layer teaching soi
 
 ## Model references and software notices
 
+- **Upstream software and methods.** The Noah-MP modeling system was developed at the National Center for Atmospheric Research (NCAR) with collaborations from university partners. NCAR is sponsored by the United States National Science Foundation. [NCAR Noah-MP v5.2.1](https://github.com/NCAR/noahmp/releases/tag/v5.2.1) · [UCAR software terms](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/LICENSE.txt)
 - He, C., et al. (2023). *The Community Noah-MP Land Surface Modeling System Technical Description Version 5.0*. NCAR Technical Note NCAR/TN-575+STR. [DOI](https://doi.org/10.5065/ew8g-yr954) · [Technical note PDF](https://www2.mmm.ucar.edu/wrf/users/physics/phys_refs/LAND_SURFACE/noah_mp_tech_note.pdf)
 - He, C., et al. (2023). *Modernizing the open-source community Noah with multi-parameterization options (Noah-MP) land surface model (version 5.0) with enhanced modularity, interoperability, and applicability*. *Geoscientific Model Development*, 16, 5131–5151. [DOI](https://doi.org/10.5194/gmd-16-5131-2023)
-- The diagrams and browser calculations were created for this teaching demo. The National Center for Atmospheric Research developed Noah-MP with university partners. The community code and its terms are available from the upstream repository. [NCAR Noah-MP](https://github.com/NCAR/noahmp) · [UCAR software terms](https://github.com/NCAR/noahmp/blob/master/LICENSE.txt)
+- Niu, G.-Y., and Yang, Z.-L. (2007). *An observation-based formulation of snow cover fraction and its evaluation over large North American river basins*. [DOI](https://doi.org/10.1029/2007JD008674)
+- Abolafia-Rosenzweig, R., et al. (2025). *Improved Cross-Scale Snow Cover Simulations by Developing a Scale-Aware Ground Snow Cover Fraction Parameterization in the Noah-MP Land Surface Model*. [DOI](https://doi.org/10.1029/2024MS004704)
+- Abolafia-Rosenzweig, R., et al. (2024). *Evaluating and Enhancing Snow Compaction Process in the Noah-MP Land Surface Model*. [DOI](https://doi.org/10.1029/2023MS003869)
+- Lin, T.-S., et al. (2025). *Improved Snow Albedo Evolution in Noah-MP Land Surface Model Coupled with a Physical Snowpack Radiative Transfer Scheme*. This paper describes SNICAR, a separate Noah-MP albedo option that uses additional spectral and aerosol inputs. [DOI](https://doi.org/10.1175/JHM-D-24-0082.1)
+- The diagrams, browser interface and Fortran experiment driver were created for this demo. The site distributes the controlled numeric samples. Use the upstream release for the model source code.
 - The site includes React, React DOM, Scheduler and Lucide icons. Build output includes the corresponding license notices and the Vite MIT notice. [Bundled dependency notices](https://xlei1997.github.io/noahmp-mechanisms/third-party-licenses.md) · [Vite notice](public/vite-license.txt)
+
+## Reproduce the model samples
+
+The sample driver calls unmodified v5.2.1 Fortran routines under prescribed inputs. These are process sensitivity experiments with the other land-surface processes held outside the calculation. Phase curves use 0.1 °C samples and 5-percentage-point humidity and 5 kPa pressure increments for the wet-bulb option. Snow cover uses 1 cm depth increments. The dry-snow compaction and snow-albedo comparisons publish hourly results.
+
+With Python 3.8+ and GNU Fortran available, run from this repository:
+
+```sh
+git -c core.autocrlf=false clone --branch v5.2.1 --depth 1 https://github.com/NCAR/noahmp.git ../noahmp-v5.2.1
+python scripts/build-model-samples.py ../noahmp-v5.2.1 --work ../noahmp-sample-build
+```
+
+The generator checks the Git blob hashes of the model inputs and writes `src/snow-samples.json` and `src/phase-samples.json`. On Windows with a Fortran compiler that requires ASCII file paths, run the two files in `scripts/` and the build in an ASCII directory and set `--output-dir` to this project's `src` directory. The generated data are included for browser use. The website build requires Node.js alone.
 
 ## Build and publish
 

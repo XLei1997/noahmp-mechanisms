@@ -1,4 +1,7 @@
+import phaseSamples from "./phase-samples.json";
+
 export type Process = "PTP" | "RAD" | "SFR";
+const phaseCurves: Record<string, number[]> = phaseSamples;
 
 export const details = {
   PTP: {
@@ -44,31 +47,10 @@ export const details = {
 
 function limit(value:number) { return Math.min(1,Math.max(0,value)); }
 
-export function wetBulb(temperature:number, rh:number, pressure:number) {
-  const saturation = (t:number) => 610.8*Math.exp(17.27*t/(237.3+t));
-  const vapor=saturation(temperature)*rh/100;
-  const psych=1004*(pressure*1000)/(.622*(temperature>0 ? 2.501e6 : 2.835e6));
-  let low=-60,high=temperature;
-  for(let i=0;i<32;i++) {
-    const middle=(low+high)/2;
-    if(saturation(middle)-psych*(temperature-middle)>vapor)high=middle;
-    else low=middle;
-  }
-  return (low+high)/2;
-}
-
 export function frozenFraction(id:string, temperature:number, rh:number, pressure:number, external:number|null) {
-  if(id==="PTP1") {
-    if(temperature<=.5)return 1;
-    if(temperature<=2)return limit(1-(-54.632+.2*(temperature+273.15)));
-    return temperature<=2.5 ? .6 : 0;
-  }
-  if(id==="PTP2")return temperature<2.2 ? 1:0;
-  if(id==="PTP3")return temperature<0 ? 1:0;
   if(id==="PTP4")return external == null ? null : limit(external/100);
-  if(temperature>=8)return 0;
-  const tw=wetBulb(temperature,rh,pressure);
-  return 1/(1+6.99e-5*Math.exp(2*(tw+3.97)));
+  const key = id==="PTP5" ? rh+":"+pressure : id.slice(-1);
+  return phaseCurves[key]?.[Math.round(temperature*10)+80] ?? null;
 }
 
 export function canopyGap(id:string, coverage:number, zenith:number, index:number) {

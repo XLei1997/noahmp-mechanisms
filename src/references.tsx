@@ -1,5 +1,6 @@
 import { eventSource } from "./rainfall";
-import { manualUrl, paperUrl, repositoryUrl } from "./schemes";
+import { manualUrl, paperUrl } from "./schemes";
+import { releaseUrl, revision, snowReferences, upstreamFile, version } from "./model-baseline";
 
 export default function References() {
   return (
@@ -23,20 +24,30 @@ export default function References() {
         <div>
           <h3>Noah-MP methods</h3>
           <p>
-            The process illustrations and browser calculations are educational approximations based on the published model description.
-            The National Center for Atmospheric Research developed Noah-MP with university partners.
+            Ground snow cover, snow compaction, snow albedo and rain–snow partitioning use selected Fortran routines from Noah-MP {version} ({revision.slice(0,10)}).
+            The runoff, canopy-gap and evaporation-resistance comparisons use teaching calculations.
           </p>
           <div className="ml-sources">
-            <a href={manualUrl} target="_blank" rel="noreferrer">Technical note NCAR/TN-575+STR (He et al., 2023)</a>
-            <a href={paperUrl} target="_blank" rel="noreferrer">Model description (He et al., 2023)</a>
-            <a href={repositoryUrl} target="_blank" rel="noreferrer">NCAR community repository</a>
-            <a href={repositoryUrl+"/blob/master/LICENSE.txt"} target="_blank" rel="noreferrer">UCAR software terms</a>
+            <a href={releaseUrl} target="_blank" rel="noreferrer">NCAR release {version}</a>
+            <a href={manualUrl} target="_blank" rel="noreferrer">V5.0 technical note (He et al., 2023)</a>
+            <a href={paperUrl} target="_blank" rel="noreferrer">V5.0 model description (He et al., 2023)</a>
           </div>
         </div>
         <div>
-          <h3>Website software</h3>
-          <p>The charts and soil sections are drawn for this demo. Interface icons come from Lucide.</p>
+          <h3>Snow scheme papers</h3>
           <div className="ml-sources">
+            <a href="https://doi.org/10.1029/2007JD008674" target="_blank" rel="noreferrer">Ground snow cover · Niu and Yang (2007)</a>
+            <a href={snowReferences.cover.url} target="_blank" rel="noreferrer">Scale-aware snow cover · {snowReferences.cover.label}</a>
+            <a href={snowReferences.compaction.url} target="_blank" rel="noreferrer">Snow compaction · {snowReferences.compaction.label}</a>
+            <a href={snowReferences.snicar.url} target="_blank" rel="noreferrer">SNICAR snow albedo · {snowReferences.snicar.label}</a>
+          </div>
+        </div>
+        <div className="ml-software-notices">
+          <h3>Software and illustrations</h3>
+          <p>The charts and process scenes were drawn for this demo. Interface icons come from Lucide.</p>
+          <p>The Noah-MP modeling system was developed at the National Center for Atmospheric Research (NCAR) with collaborations from university partners. NCAR is sponsored by the United States National Science Foundation.</p>
+          <div className="ml-sources">
+            <a href={upstreamFile("LICENSE.txt")} target="_blank" rel="noreferrer">UCAR software terms</a>
             <a href="./third-party-licenses.md">Bundled dependency notices</a>
             <a href="./vite-license.txt">Vite MIT notice</a>
           </div>

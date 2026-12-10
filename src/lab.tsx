@@ -1,24 +1,52 @@
-import { useEffect, useState } from "react";
-import { Beaker, CloudRain, CloudSnow, Layers3, Sun, Wind } from "lucide-react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { CloudRain, CloudSnow, Layers3, Snowflake, Sun, Wind } from "lucide-react";
 import RunLab from "./run-lab";
-import OtherProcess from "./other-process";
 import References from "./references";
+import { releaseUrl, version } from "./model-baseline";
 
-const processTabs = [
-  { id:"RUN", name:"Runoff and groundwater", icon:CloudRain },
-  { id:"PTP", name:"Rain and snow", icon:CloudSnow },
-  { id:"RAD", name:"Canopy radiation", icon:Sun },
-  { id:"SFR", name:"Evaporation resistance", icon:Wind },
+const OtherProcess = lazy(()=>import("./other-process"));
+const SnowLab = lazy(()=>import("./snow-lab"));
+
+const groups = [
+  { name:"Water and energy", tabs:[
+    { id:"RUN", code:"RUN", name:"Runoff and groundwater", icon:CloudRain },
+    { id:"PTP", code:"PTP", name:"Rain and snow", icon:CloudSnow },
+    { id:"RAD", code:"RAD", name:"Canopy radiation", icon:Sun },
+    { id:"SFR", code:"SFR", name:"Evaporation resistance", icon:Wind },
+  ]},
+  { name:"Snowpack", tabs:[
+    { id:"cover", code:"", name:"Ground snow cover", icon:Snowflake },
+    { id:"compaction", code:"", name:"Snowpack compaction", icon:Layers3 },
+    { id:"albedo", code:"", name:"Snow albedo", icon:Sun },
+  ]},
 ] as const;
-type Module = typeof processTabs[number]["id"];
+type Module = typeof groups[number]["tabs"][number]["id"];
+
+function initialProcess():Module {
+  const route = new URLSearchParams(window.location.search).get("process");
+  for (const group of groups) {
+    for (const {id} of group.tabs) if (id.toLowerCase()===route?.toLowerCase()) return id;
+  }
+  return "RUN";
+}
 
 export default function MechanismLab({initialRealEvent=false}:{initialRealEvent?:boolean}){
-  const [process,setProcess]=useState<Module>("RUN");
+  const [process,setProcess]=useState<Module>(initialProcess);
 
   useEffect(() => {
     const section = document.getElementById(window.location.hash.slice(1));
     section?.scrollIntoView();
   }, []);
+
+  const changeProcess = (id:Module) => {
+    if (process===id) return;
+    const url = new URL(window.location.href);
+    if (id==="RUN") url.searchParams.delete("process");
+    else url.searchParams.set("process",id.toLowerCase());
+    url.hash="";
+    window.history.replaceState(null,"",url);
+    setProcess(id);
+  };
 
   return <main className="ml">
     <header className="ml-top">
@@ -29,16 +57,27 @@ export default function MechanismLab({initialRealEvent=false}:{initialRealEvent?
     </header>
     <div className="ml-container">
       <section className="ml-intro">
-        <div><div className="ml-kicker"><Beaker size={17}/>Process Lab</div>
-          <h1>{process==="RUN"?"How does rainfall become runoff?":"Compare Noah-MP process options"}</h1>
-          <p>{process==="RUN"?"Give two schemes the same rain and follow the water into the soil, across the surface, and out of the soil column.":"Compare two schemes under the same conditions to see how they represent the process."}</p></div>
-        <div className="ml-intro-meta"><span>Noah-MP v5.0</span><strong>Teaching demo</strong></div>
+        <div>
+          <h1>Noah-MP Process Lab</h1>
+          <p>Give two schemes the same inputs. Follow water through soil, explore snow and radiation, and compare the processes behind each response.</p>
+        </div>
+        <a className="ml-version" href={releaseUrl} target="_blank" rel="noreferrer">Noah-MP {version}</a>
       </section>
-      <nav className="ml-tabs" aria-label="Parameterization groups">{processTabs.map(({id,name,icon:Icon})=>
-        <button type="button" key={id} aria-pressed={process===id} onClick={()=>setProcess(id)}><Icon size={18}/><b>{id}</b><span>{name}</span></button>)}
+      <nav className="ml-process-nav" aria-label="Parameterization groups">
+        {groups.map(({name,tabs})=><div className="ml-nav-group" role="group" aria-label={name} key={name}>
+          <h2>{name}</h2>
+          <div className="ml-tabs">
+            {tabs.map(({id,code,name,icon:Icon})=><button type="button" key={id} aria-pressed={process===id} onClick={()=>changeProcess(id)}>
+              <Icon size={18}/>{code&&<b>{code}</b>}<span>{name}</span>
+            </button>)}
+          </div>
+        </div>)}
       </nav>
       <div hidden={process!=="RUN"}><RunLab initialRealEvent={initialRealEvent}/></div>
-      {process!=="RUN"&&<OtherProcess kind={process} key={process}/>}
+      <Suspense fallback={<p className="ml-white-panel ml-loading" role="status">Loading comparison…</p>}>
+        {(process==="PTP"||process==="RAD"||process==="SFR")&&<OtherProcess kind={process} key={process}/>}
+        {(process==="cover"||process==="compaction"||process==="albedo")&&<SnowLab kind={process} key={process}/>}
+      </Suspense>
       <References/>
       <footer className="ml-footer">
         <span>Independent teaching demo</span>

@@ -9,7 +9,8 @@ import type { RainEvent } from "./rainfall";
 import RunPrinciples from "./run-principles";
 import { drainHours, runoffStep, scenarios, simulateRunoff } from "./runoff";
 import type { Boundary, Conditions, RunFrame } from "./runoff";
-import { manualUrl, paperUrl, repositoryUrl, runSchemes, schemeOptions } from "./schemes";
+import { manualUrl, paperUrl, runSchemes, schemeOptions } from "./schemes";
+import { upstreamFile, version } from "./model-baseline";
 import type { RunId } from "./schemes";
 import Terrain, { colors, defaultCamera } from "./terrain";
 import type { Camera, Flow } from "./terrain";
@@ -33,8 +34,8 @@ const metrics = ["Total runoff","Surface runoff","Subsurface runoff","Infiltrati
 type Metric = typeof metrics[number];
 const plotColors = ["#087e69","#ae621b"];
 
-function Scene({side,id,onSelect,frame,camera,rotate,focus}:{
-  side:"A"|"B";id:RunId;onSelect:(id:RunId)=>void;frame:RunFrame;camera:Camera;rotate:(yaw:number,tilt:number)=>void;focus:Flow|null;
+function Scene({side,id,onSelect,frame,camera,rotate,focus,playing}:{
+  side:"A"|"B";id:RunId;onSelect:(id:RunId)=>void;frame:RunFrame;camera:Camera;rotate:(yaw:number,tilt:number)=>void;focus:Flow|null;playing:boolean;
 }){
   const scheme=runSchemes[id];
   return <article className="ml-scene">
@@ -44,7 +45,7 @@ function Scene({side,id,onSelect,frame,camera,rotate,focus}:{
       </select>
     </div>
     <div className="ml-scene-subtitle">{scheme.family}</div>
-    <Terrain frame={frame} camera={camera} onRotate={rotate} focus={focus}
+    <Terrain frame={frame} camera={camera} onRotate={rotate} focus={focus} playing={playing}
       label={id+" soil column, surface runoff "+fixed(frame.surface)+", infiltration "+fixed(frame.infiltration)+", subsurface runoff "+fixed(frame.subsurface)+" mm/h"}/>
     <div className="ml-scene-metrics">
       {(["surface","infiltration","subsurface"] as const).map(flow=><div key={flow}>
@@ -194,7 +195,7 @@ export default function RunLab({initialRealEvent=false}:{initialRealEvent?:boole
       </section>
       <section id="run-stage" className="ml-stage" aria-label="Synchronized soil column comparison">
         <div className="ml-stage-header">
-          <div className="ml-stage-title"><Compass size={19}/><span>Soil columns</span><small>Drag to rotate</small></div>
+          <div className="ml-stage-title"><Compass size={19}/><span>Teaching soil columns</span><small>Drag to rotate</small></div>
           <div className="ml-stage-tools" aria-label="View controls">
             <button type="button" aria-label="Rotate left" title="Rotate left" onClick={()=>rotate(-.2,0)}><ChevronLeft size={17}/></button>
             <button type="button" aria-label="Rotate right" title="Rotate right" onClick={()=>rotate(.2,0)}><ChevronRight size={17}/></button>
@@ -203,8 +204,8 @@ export default function RunLab({initialRealEvent=false}:{initialRealEvent?:boole
           <div className={"ml-stage-status"+(inStorm?" ml-in-storm":"")}><span/>{stageState}</div>
         </div>
         <div className="ml-scenes">
-          <Scene side="A" id={a} onSelect={setA} frame={currentA} camera={camera} rotate={rotate} focus={focus}/>
-          <Scene side="B" id={b} onSelect={setB} frame={currentB} camera={camera} rotate={rotate} focus={focus}/>
+          <Scene side="A" id={a} onSelect={setA} frame={currentA} camera={camera} rotate={rotate} focus={focus} playing={playing}/>
+          <Scene side="B" id={b} onSelect={setB} frame={currentB} camera={camera} rotate={rotate} focus={focus} playing={playing}/>
         </div>
         <div className="ml-flow-legend" aria-label="Flux legend">
           {(Object.keys(flowLabels) as Flow[]).filter(flow=>flow!=="lateral"||includeLateral).map(flow=><button type="button" key={flow}
@@ -259,12 +260,12 @@ export default function RunLab({initialRealEvent=false}:{initialRealEvent?:boole
     <details className="ml-method ml-white-panel">
       <summary>Calculation notes and references</summary>
       <p>Both schemes share the liquid input, initial soil wetness and saturated hydraulic conductivity. Initial wetness is expressed as a fraction of saturated water content. The time step is {fixed(step*60,2)} minutes.{" "}{forcing?"Rainfall is spread uniformly within each recorded interval. The simulation ends with the record.":"The simulation continues for "+drainHours+" hours after the rain stops."} Each scheme partitions the incoming water. Water beyond the surface layer's storage and downward transfer capacity is tracked as overflow.</p>
-      <p>The demo pairs surface and subsurface schemes with the same number. Noah-MP v5 configures these through <code>OptRunoffSurface</code> and <code>OptRunoffSubsurface</code>. The diagrams represent processes within a grid cell. The calculations use a simplified four-layer soil column and aquifer. This setup omits evapotranspiration, frozen soil, canopy interception and channel routing.</p>
+      <p>The demo pairs surface and subsurface schemes with the same number. Noah-MP {version} configures these through <code>OptRunoffSurface</code> and <code>OptRunoffSubsurface</code>. The diagrams represent processes within a grid cell. The calculations use a simplified four-layer soil column and aquifer. This setup omits evapotranspiration, frozen soil, canopy interception and channel routing.</p>
       <p>Simplified relationships determine water-table depth, fluxes between layers and RUN5 lateral exchange. RUN8 illustrates infiltration excess with a Philip-type infiltration capacity. The full Dynamic VIC scheme also couples subgrid storage and infiltration capacity distributions.</p>
       <div className="ml-sources">
         <a href={manualUrl+"#page=145"} target="_blank" rel="noreferrer">Noah-MP v5.0 technical note · Soil hydrology</a>
         <a href={paperUrl} target="_blank" rel="noreferrer">Model description (He et al., 2023)</a>
-        <a href={repositoryUrl} target="_blank" rel="noreferrer">NCAR source repository</a>
+        <a href={upstreamFile("src/SoilWaterMainMod.F90")} target="_blank" rel="noreferrer">{version} · Runoff scheme dispatch</a>
       </div>
     </details>
   </section>;

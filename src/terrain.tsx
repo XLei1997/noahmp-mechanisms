@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import type { PointerEvent } from "react";
+import { useCanvasAnimation } from "./canvas-animation";
 import type { RunFrame } from "./runoff";
 
 type Vec = [number, number, number];
@@ -13,6 +14,7 @@ type TerrainProps = {
   frame: RunFrame;
   camera: Camera;
   focus: Flow | null;
+  playing: boolean;
   onRotate: (yaw: number, tilt: number) => void;
   label: string;
 };
@@ -25,10 +27,12 @@ const rnd = (seed: number) => {
   const x = Math.sin(seed * 58.234 + 1.51) * 12943.743;
   return x - Math.floor(x);
 };
+const wrap = (v: number) => v - Math.floor(v);
 function ground(x: number, z: number) {
   const distance = x - riverX(z);
   const hills = 1 - Math.exp(-distance * distance / 1.1);
-  return 0.1 + hills * (0.38 + 0.08 * Math.cos(2.1 * z)) - 0.09 * z + 0.06 * Math.sin(x * 2) * hills;
+  const roughness = .025 * Math.sin(5 * x + z) * Math.cos(4 * z);
+  return .10 + hills * (.39 + .11 * Math.cos(2.1 * z) + .06 * Math.sin(2 * x) + roughness) - .10 * z;
 }
 
 function polygon(ctx: CanvasRenderingContext2D, points: XY[], color: string | CanvasGradient, stroke?: string) {
@@ -85,7 +89,7 @@ function findPoint(path: XY[], unit: number): XY {
 }
 function arrow(ctx: CanvasRenderingContext2D, path: XY[], color: string, magnitude: number, time: number) {
   if (magnitude < .025) return;
-  const width = 1.55 + 1.3 * Math.min(1.5, Math.sqrt(magnitude / 16));
+  const width = 1.4 + 1.12 * Math.min(1.6, Math.sqrt(magnitude / 18));
   line(ctx, path, "#152c2ad9", width + 2.5);
   line(ctx, path, color, width);
   const tip = path.at(-1)!;
@@ -98,9 +102,10 @@ function arrow(ctx: CanvasRenderingContext2D, path: XY[], color: string, magnitu
     [tip[0] - head * Math.cos(angle + 0.53), tip[1] - head * Math.sin(angle + 0.53)],
   ], color);
   for (let i = 0; i < (magnitude > 8 ? 3 : 2); i++) {
-    const point = findPoint(path, (time * (0.6 + Math.min(2, magnitude / 15)) + i / 3) % 1);
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.arc(...point, width * .54, 0, Math.PI * 2); ctx.fill();
+    const position = wrap(time * (.48 + Math.min(2, magnitude / 37)) + i / 3);
+    const tip = findPoint(path, position);
+    const tail = findPoint(path, Math.max(0, position - .065));
+    line(ctx, [tail, tip], "#f0ffffe8", width * 1.08);
   }
 }
 
@@ -147,7 +152,7 @@ function drawSoilFace(ctx: CanvasRenderingContext2D, project: View, edge: (posit
 
 export function drawTerrain(ctx: CanvasRenderingContext2D, w: number, h: number, { camera, frame, focus }: TerrainProps, animationTime: number) {
   ctx.clearRect(0, 0, w, h);
-  const scale = Math.min(w / 8.2, h / 5.01);
+  const scale = Math.min(w / 7.9, h / 5.13);
   const cx = w * .493, cy = h * .535;
   const sinYaw = Math.sin(camera.yaw), cosYaw = Math.cos(camera.yaw);
   const sinTilt = Math.sin(camera.tilt), cosTilt = Math.cos(camera.tilt);
@@ -174,16 +179,18 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, w: number, h: number,
   drawSoilFace(ctx, view, front, frame, false);
 
   const tiles: {x:number;z:number;ix:number;iz:number}[] = [];
-  const dx = 2*xSize/18, dz = 2*zSize/13;
-  for (let ix = 0; ix < 18; ix++) for (let iz = 0; iz < 13; iz++)
+  const dx = 2*xSize/26, dz = 2*zSize/16;
+  for (let ix = 0; ix < 26; ix++) for (let iz = 0; iz < 16; iz++)
     tiles.push({ x: -xSize+ix*dx, z: -zSize+iz*dz, ix, iz });
   tiles.sort((a,b) => depth(a.x,a.z)-depth(b.x,b.z));
   for (const { x, z, ix, iz } of tiles) {
     const s = rnd(ix * 32 + iz);
     const height = ground(x+dx/2,z+dz/2);
-    const light = 32 + s*7 + height*7;
-    const hue = 93 + height*23 + s*12;
-    const turf = "hsl(" + hue + ", " + (24+s*9) + "%, " + light + "%)";
+    const slopeX = (ground(x+dx,z) - ground(x,z)) / dx;
+    const slopeZ = (ground(x,z+dz) - ground(x,z)) / dz;
+    const light = 33 + s * 4 + height * 9 + (slopeX + slopeZ * .9) * 12;
+    const hue = 97 + height*20 + s*11;
+    const turf = "hsl(" + hue + ", " + (30+s*9) + "%, " + light + "%)";
     polygon(ctx, [top(x,z),top(x+dx,z),top(x+dx,z+dz),top(x,z+dz)], turf, turf);
   }
   const positions = Array.from({ length: 40 }, (_, i) => -zSize + 2*zSize*i/39);
@@ -192,19 +199,22 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, w: number, h: number,
     ...positions.map(z => top(riverX(z) - width * (.9+rnd(z+21)*.13),z,.024)),
     ...reversePositions.map(z => top(riverX(z) + width * (.9+rnd(z+21)*.16),z,.024)),
   ];
-  if (frame.area != null && frame.area > .02) polygon(ctx, band(.33 + frame.area * 1.23), "#81e3ad48");
-  polygon(ctx, band(.27), "#769779");
-  polygon(ctx, band(.199), "#3db2a9", "#2b7467");
-  polygon(ctx, band(.119), "#54c5bd");
-  for (let i = 1; i < 19; i++) {
-    const z = -zSize+.15+i*(2*zSize-.25)/20;
-    const length = .055 + rnd(i)*.12;
-    const offset = (rnd(i+2) - .5)*.23;
-    line(ctx, [top(riverX(z)+offset,z,.04), top(riverX(z+length)+offset,z+length,.04)], i%2 ? "#b0efe06b" : "#216e784d", .85);
+  const runoffSignal = Math.min(1, Math.log1p(frame.surface) / Math.log1p(170));
+  const waterWidth = .14 + runoffSignal * .16;
+  if (frame.area != null && frame.area > .02) polygon(ctx, band(waterWidth + .12 + frame.area * .86), "#7de0b037");
+  polygon(ctx, band(waterWidth+.071), "#456644");
+  polygon(ctx, band(waterWidth), "#247b76", "#225d57");
+  polygon(ctx, band(waterWidth*.61), "#49a9a2");
+  for (let i = 1; i < 31; i++) {
+    const z = -zSize + .09 + wrap(rnd(i + 50) + animationTime * (.12 + runoffSignal * .31)) * (2*zSize-.35);
+    const length = .035 + rnd(i)*.11 + runoffSignal * .08;
+    const offset = (rnd(i+2) - .5) * waterWidth * 1.54;
+    const ripple = Math.sin(animationTime * 4 + i) * .012;
+    line(ctx, [top(riverX(z)+offset,z,.038), top(riverX(z+length)+offset+ripple,z+length,.038)], i%2 ? "#bbf4e49a" : "#1c606d8a", .66 + runoffSignal * .45);
   }
   for (let i = 0; i < 154; i++) {
     const x = (rnd(i+700)*2 - 1)*xSize, z = (rnd(i+340)*2 - 1)*zSize;
-    if (Math.abs(x-riverX(z))<.35) continue;
+    if (Math.abs(x-riverX(z))<waterWidth+.12) continue;
     const [px,py] = top(x,z,.027);
     ctx.fillStyle = i % 3 ? "#d3ecaa38" : "#21392b48";
     ctx.beginPath();ctx.ellipse(px,py,.6+rnd(i+847)*1.65,.45+rnd(i+834)*.54,-.25,0,Math.PI*2);ctx.fill();
@@ -216,20 +226,32 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, w: number, h: number,
   if (frame.rain > 0.02) {
     ctx.globalAlpha = focus == null || focus === "rain" ? .98 : .26;
     const [cloudX,cloudY] = view([-.2,1.85,-.63]);
-    const cloud = ctx.createLinearGradient(cloudX,cloudY-scale*.39,cloudX,cloudY+scale*.25);
-    cloud.addColorStop(0,"#eff8f4");cloud.addColorStop(.59,"#b7cece");cloud.addColorStop(1,"#64888f");
-    ctx.beginPath();
-    const bumps = [[-.64,.04,.34,.17],[-.33,-.11,.38,.23],[.07,-.19,.43,.29],[.37,-.06,.44,.2],[.67,.04,.34,.14],[.06,.09,.78,.175]];
-    for (const [x,y,a,b] of bumps) {
-      ctx.moveTo(cloudX+scale*(x+a),cloudY+scale*y);
-      ctx.ellipse(cloudX+scale*x,cloudY+scale*y,scale*a,scale*b,0,0,2*Math.PI);
+    const severity = Math.min(1, Math.sqrt(frame.rain / 190));
+    const drift = Math.sin(animationTime * .31) * .10;
+    for (let i=0;i<Math.ceil(8+92*severity);i++) {
+      const u = wrap(rnd(i+140) + animationTime*(.61+rnd(i+144)*.63));
+      const landingX = -2.35+rnd(i+621)*4.7;
+      const landingZ = -1.48+rnd(i+440)*2.88;
+      const x = landingX - (1-u) * (.22 + severity*.11);
+      const z = landingZ + (1-u) * .1;
+      const yy = ground(landingX,landingZ)+.025+(1-u)*(1.05+rnd(i+91)*.68);
+      const length = .09+rnd(i+834)*.14;
+      line(ctx,[view([x-.035,yy+length,z+.035]),view([x,yy,z])], i%3 ? "#89c9f184" : "#e5f6ffd7",i%3 ? .8 : 1.25);
+      if(u>.91){
+        const spread=(u-.91)*.78+.018;
+        line(ctx,[top(landingX-spread,landingZ,.043),top(landingX,landingZ,.026),top(landingX+spread,landingZ,.056)],"#cbf1fb94",.85);
+      }
     }
-    ctx.fillStyle=cloud;ctx.fill();
-    for (let i=0;i<Math.min(66,19+frame.rain*.67);i++) {
-      const x=-1.9+rnd(i+621)*3.75;
-      const z=-1.24+rnd(i+440)*2.32;
-      const yy=ground(x,z)+.08+(1-(rnd(i+140)+animationTime*.95)%1)*1.15;
-      line(ctx,[view([x+.05,yy+.11,z-.02]),view([x,yy,z])], i%3 ? "#9cdcffad" : "#d8f4ffdb",i%3 ? 1 : 1.35);
+    const bumps = [[-.78,.02,.48,.25],[-.38,-.08,.52,.32],[.09,-.21,.52,.36],[.46,-.11,.48,.27],[.81,.01,.35,.2],[0,.12,.96,.18]];
+    for(const [i,[x,y,a,b]] of bumps.entries()){
+      const px=cloudX+scale*(x+drift);
+      const py=cloudY+scale*y;
+      const cloud=ctx.createRadialGradient(px-scale*.08,py-scale*.09,0,px,py,scale*a);
+      cloud.addColorStop(0,i===2?"#e0ebeeef":"#bfcfd7ec");
+      cloud.addColorStop(.62,severity>.65?"#8799a9cf":"#a8bcc7e0");
+      cloud.addColorStop(1,"#778e9b00");
+      ctx.fillStyle=cloud;
+      ctx.beginPath();ctx.ellipse(px,py,scale*a,scale*b,0,0,2*Math.PI);ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -265,41 +287,11 @@ export function drawTerrain(ctx: CanvasRenderingContext2D, w: number, h: number,
 }
 
 export default function Terrain(props: TerrainProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const current = useRef(props);
-  const renderRef = useRef<(() => void) | null>(null);
+  const canvasRef = useCanvasAnimation(
+    (context, width, height, phase) => drawTerrain(context, width, height, props, phase),
+    props.playing,
+  );
   const pointer = useRef<{ x:number; y:number; id:number } | null>(null);
-  useEffect(() => {
-    current.current = props;
-    renderRef.current?.();
-  }, [props]);
-  useEffect(() => {
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    let request = 0;
-    let w = 1, h = 1;
-    const paint = () => {
-      if (request) cancelAnimationFrame(request);
-      request = 0;
-      const config = current.current;
-      const time = config.frame.time * 2.83;
-      drawTerrain(ctx,w,h,config,time);
-    };
-    const setup = () => {
-      const bounds = canvas.getBoundingClientRect();
-      w = Math.max(1,bounds.width); h = Math.max(1,bounds.height);
-      const pixelRatio = Math.min(2,window.devicePixelRatio || 1);
-      canvas.width = Math.round(w*pixelRatio); canvas.height = Math.round(h*pixelRatio);
-      ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
-      paint();
-    };
-    renderRef.current = () => { if (!request) request = requestAnimationFrame(paint); };
-    const observer = new ResizeObserver(setup);
-    observer.observe(canvas);
-    setup();
-    return () => { observer.disconnect();cancelAnimationFrame(request);renderRef.current=null; };
-  }, []);
   function drag(event: PointerEvent<HTMLCanvasElement>) {
     if (pointer.current?.id !== event.pointerId) return;
     const dx = event.clientX - pointer.current.x, dy = event.clientY - pointer.current.y;

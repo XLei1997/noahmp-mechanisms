@@ -1,6 +1,5 @@
 export const manualUrl = "https://www2.mmm.ucar.edu/wrf/users/physics/phys_refs/LAND_SURFACE/noah_mp_tech_note.pdf";
 export const paperUrl = "https://gmd.copernicus.org/articles/16/5131/2023/";
-export const repositoryUrl = "https://github.com/NCAR/noahmp";
 export const schemeOptions = [
   { id: "RUN1", name: "TOPMODEL + groundwater", short: "SIMGM", family: "Water table and saturated area", code: "RunoffSurfaceTopModelGrdMod · GroundWaterTopModelMod",
     input: "Soil recharge and aquifer storage", partition: "Estimate the saturated area from the prognostic water table and route that share of surface input to runoff.", drainage: "Aquifer recharge and discharge change storage and water-table depth.",
