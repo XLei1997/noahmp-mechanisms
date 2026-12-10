@@ -11,10 +11,10 @@ export type Conditions = {
 };
 
 export const scenarios = [
-  { name: "中等雨", rain: 30, duration: 3, wetness: 58, conductivity: 14 },
-  { name: "干土阵雨", rain: 42, duration: 1.5, wetness: 30, conductivity: 10 },
-  { name: "湿土连雨", rain: 16, duration: 5, wetness: 85, conductivity: 18 },
-  { name: "强降雨", rain: 60, duration: 2, wetness: 65, conductivity: 10 },
+  { name: "Moderate storm", rain: 30, duration: 3, wetness: 58, conductivity: 14 },
+  { name: "Dry soil", rain: 42, duration: 1.5, wetness: 30, conductivity: 10 },
+  { name: "Wet soil", rain: 16, duration: 5, wetness: 85, conductivity: 18 },
+  { name: "Heavy storm", rain: 60, duration: 2, wetness: 65, conductivity: 10 },
 ] as const;
 
 export const timeStep = 0.05;

@@ -40,7 +40,7 @@ function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: Plot
     ctx.textAlign = "left";
     ctx.fillStyle = "#516a74";
     ctx.font = "12px Microsoft YaHei, sans-serif";
-    ctx.fillText("降雨时段",pad.left+8,pad.top+16);
+    ctx.fillText("Rainfall period",pad.left+8,pad.top+16);
   }
   ctx.font = "12px system-ui, Microsoft YaHei, sans-serif";
   for (let i=0;i<=4;i++) {
@@ -51,13 +51,13 @@ function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: Plot
     ctx.beginPath();ctx.moveTo(pad.left,y+.5);ctx.lineTo(right,y+.5);ctx.stroke();
     ctx.fillStyle = "#586a70";
     ctx.textAlign = "right";
-    ctx.fillText(value.toLocaleString("zh-CN",{maximumFractionDigits:2}),pad.left-8,y+4);
+    ctx.fillText(value.toLocaleString("en-US",{maximumFractionDigits:2}),pad.left-8,y+4);
   }
   ctx.textAlign = "center";
   for (let i=0;i<=4;i++) {
     const value=minX+i*(maxX-minX)/4;
     ctx.fillStyle="#536970";
-    ctx.fillText(value.toLocaleString("zh-CN",{maximumFractionDigits:1}),sx(value),bottom+19);
+    ctx.fillText(value.toLocaleString("en-US",{maximumFractionDigits:1}),sx(value),bottom+19);
   }
   ctx.textAlign = "left";
   ctx.fillText(unit,9,pad.top-8);

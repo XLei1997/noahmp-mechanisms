@@ -4,7 +4,7 @@ export function Range({label,value,min,max,step,unit,onChange}:{
   label:string;value:number;min:number;max:number;step:number;unit:string;onChange:(value:number)=>void;
 }) {
   return <label className="ml-range">
-    <span className="ml-range-label"><span>{label}</span><output>{value.toLocaleString("zh-CN",{maximumFractionDigits:2})}<small> {unit}</small></output></span>
+    <span className="ml-range-label"><span>{label}</span><output>{value.toLocaleString("en-US",{maximumFractionDigits:2})}<small> {unit}</small></output></span>
     <input type="range" aria-label={label} aria-valuetext={value+" "+unit} value={value} min={min} max={max} step={step} onChange={event=>onChange(Number(event.target.value))}/>
     <span className="ml-range-ends"><span>{min} {unit}</span><span>{max} {unit}</span></span>
   </label>;

@@ -8,9 +8,9 @@ import type { Process } from "./process-math";
 import { manualUrl } from "./schemes";
 
 const configs = {
-  PTP: { label:"雨雪相态", a:"PTP2", b:"PTP5", icon:CloudSnow, start:-8,end:8, step:.1, manual:"" },
-  RAD: { label:"冠层辐射", a:"RAD1", b:"RAD3", icon:Sun, start:0,end:80, step:1, manual:"#page=53" },
-  SFR: { label:"地表蒸发阻力", a:"SFR2", b:"SFR3", icon:Wind, start:10,end:100, step:1, manual:"#page=63" },
+  PTP: { label:"Rain and snow", a:"PTP2", b:"PTP5", icon:CloudSnow, start:-8,end:8, step:.1, manual:"#page=26" },
+  RAD: { label:"Canopy radiation", a:"RAD1", b:"RAD3", icon:Sun, start:0,end:80, step:1, manual:"#page=53" },
+  SFR: { label:"Evaporation resistance", a:"SFR2", b:"SFR3", icon:Wind, start:10,end:100, step:1, manual:"#page=62" },
 };
 type Metrics = { label:string; value:string; unit:string }[];
 type Output = { curve:number|null; art:number|null; secondary:number; artParameter:number; metrics:Metrics };
@@ -18,14 +18,14 @@ type Output = { curve:number|null; art:number|null; secondary:number; artParamet
 function pathwaySummary(kind:Process,id:string,out:Output) {
   const [first,second,third]=out.metrics;
   if(kind==="PTP") {
-    if(out.art==null)return "等待外部固态比例。当前液态与固态水当量均为待确认。";
-    const method=id==="PTP5" ? "本步湿球温度为 "+third.value+" °C。" : "";
-    return "液态来水 "+first.value+" mm，固态来水 "+second.value+" mm（水当量）。"+method;
+    if(out.art==null)return "Supply the external solid fraction to calculate liquid and solid water equivalents.";
+    const method=id==="PTP5" ? " The wet-bulb temperature is "+third.value+" °C." : "";
+    return first.value+" mm falls as rain and "+second.value+" mm as solid precipitation, in water equivalent."+method;
   }
-  if(kind==="RAD")return "直射短波中 "+first.value+"% 通过间隙，"+third.value+"% 进入双流求解。散射短波中 "+second.value+"% 通过间隙。";
-  const snow=id==="SFR1" ? "" : "积雪面积占 "+third.value+"%。";
-  const layer=second.unit ? "估算干土层厚度为 "+second.value+" cm。" : "";
-  return layer+snow+"当前有效地表阻力为 "+first.value+" s/m。";
+  if(kind==="RAD")return first.value+"% of direct shortwave radiation passes through gaps and "+third.value+"% enters the two-stream solver. "+second.value+"% of diffuse shortwave radiation passes through gaps.";
+  const snow=id==="SFR1" ? "" : "Snow covers "+third.value+"% of the surface. ";
+  const layer=second.unit ? "The estimated dry layer is "+second.value+" cm thick. " : "";
+  return layer+snow+"Effective surface resistance is "+first.value+" s/m.";
 }
 
 export default function OtherProcess({kind}:{kind:Process}){
@@ -44,9 +44,9 @@ export default function OtherProcess({kind}:{kind:Process}){
       return {
         curve:missing?null:f*100, art:f, secondary:0, artParameter:0,
         metrics:[
-          {label:"液态降水",value:missing?"待确认":fixed(precip*(1-f)),unit:missing?"":"mm"},
-          {label:"固态降水水当量",value:missing?"待确认":fixed(precip*f),unit:missing?"":"mm"},
-          {label:id==="PTP5"?"湿球温度":"固态比例",value:id==="PTP5"?fixed(wetBulb(input,humidity,pressure)):missing?"待确认":fixed(f*100,0),unit:id==="PTP5"?"°C":missing?"":"%"},
+          {label:"Liquid precipitation",value:missing?"Unconfirmed":fixed(precip*(1-f)),unit:missing?"":"mm"},
+          {label:"Solid water equivalent",value:missing?"Unconfirmed":fixed(precip*f),unit:missing?"":"mm"},
+          {label:id==="PTP5"?"Wet-bulb temperature":"Solid fraction",value:id==="PTP5"?fixed(wetBulb(input,humidity,pressure)):missing?"Unconfirmed":fixed(f*100,0),unit:id==="PTP5"?"°C":missing?"":"%"},
         ],
       };
     }
@@ -55,9 +55,9 @@ export default function OtherProcess({kind}:{kind:Process}){
       return {
         curve:gap.direct*100, art:gap.direct, secondary:cover/100, artParameter:input,
         metrics:[
-          {label:"直射间隙",value:fixed(gap.direct*100),unit:"%"},
-          {label:"散射间隙",value:fixed(gap.diffuse*100),unit:"%"},
-          {label:"进入双流的直射份额",value:fixed((1-gap.direct)*100),unit:"%"},
+          {label:"Direct gap fraction",value:fixed(gap.direct*100),unit:"%"},
+          {label:"Diffuse gap fraction",value:fixed(gap.diffuse*100),unit:"%"},
+          {label:"Direct to two-stream",value:fixed((1-gap.direct)*100),unit:"%"},
         ],
       };
     }
@@ -66,9 +66,9 @@ export default function OtherProcess({kind}:{kind:Process}){
     return {
       curve:result.resistance,art:snow/100,secondary:modelsLayer?result.dryThickness*240:0,artParameter:input/100,
       metrics:[
-        {label:"地表阻力",value:fixed(result.resistance,0),unit:"s/m"},
-        {label:"干土层厚度",value:modelsLayer?fixed(result.dryThickness*100,1):"不适用",unit:modelsLayer?"cm":""},
-        {label:"积雪覆盖",value:fixed(snow,0),unit:"%"},
+        {label:"Surface resistance",value:fixed(result.resistance,0),unit:"s/m"},
+        {label:"Dry-layer thickness",value:modelsLayer?fixed(result.dryThickness*100,1):"N/A",unit:modelsLayer?"cm":""},
+        {label:"Snow cover",value:fixed(snow,0),unit:"%"},
       ],
     };
   }
@@ -80,56 +80,56 @@ export default function OtherProcess({kind}:{kind:Process}){
   return <section id={"process-"+kind} className="ml-other">
     <div className="ml-section-heading">
       <div><p className="ml-kicker"><Icon size={16}/>{config.label}</p><h2>{info.title}</h2><p>{info.intro}</p></div>
-      <a className="ml-principles-entry" href={"#process-principles-"+kind}><BookOpen size={16}/>看原理</a>
+      <a className="ml-principles-entry" href={"#process-principles-"+kind}><BookOpen size={16}/>View principles</a>
     </div>
     <div className="ml-main-grid">
-      <section className="ml-control ml-white-panel" aria-label={config.label+"条件"}>
-        <div className="ml-panel-heading"><h3>共同输入</h3><span className="ml-pill">A / B</span></div>
+      <section className="ml-control ml-white-panel" aria-label={config.label+" controls"}>
+        <div className="ml-panel-heading"><h3>Shared inputs</h3><span className="ml-pill">A / B</span></div>
         {kind==="PTP"&&<>
-          <Range label="近地面气温" min={-8} max={8} step={.1} value={x} unit="°C" onChange={changeX}/>
-          <Range label="总降水水当量" min={2} max={60} step={1} value={precip} unit="mm" onChange={setPrecip}/>
-          <Range label="空气相对湿度" min={25} max={100} step={1} value={humidity} unit="%" onChange={setHumidity}/>
-          <Range label="近地面气压" min={60} max={105} step={1} value={pressure} unit="kPa" onChange={setPressure}/>
-          <div className="ml-control-note">PTP5 使用湿度和气压。PTP4 使用外部驱动的固态比例。</div>
+          <Range label="Near-surface temperature" min={-8} max={8} step={.1} value={x} unit="°C" onChange={changeX}/>
+          <Range label="Precipitation water equivalent" min={2} max={60} step={1} value={precip} unit="mm" onChange={setPrecip}/>
+          <Range label="Relative humidity" min={25} max={100} step={1} value={humidity} unit="%" onChange={setHumidity}/>
+          <Range label="Near-surface air pressure" min={60} max={105} step={1} value={pressure} unit="kPa" onChange={setPressure}/>
+          <div className="ml-control-note">PTP5 uses humidity and pressure. PTP4 uses an externally supplied solid fraction.</div>
           {hasExternal&&<div className="ml-boundary">
-            <label className="ml-check"><input type="checkbox" checked={externalReady} onChange={e=>setExternalReady(e.target.checked)}/>提供外部固态比例</label>
-            {externalReady&&<Range label="外部固态比例" min={0} max={100} step={1} value={external} unit="%" onChange={setExternal}/>}
+            <label className="ml-check"><input type="checkbox" checked={externalReady} onChange={e=>setExternalReady(e.target.checked)}/>Supply a solid fraction</label>
+            {externalReady&&<Range label="External solid fraction" min={0} max={100} step={1} value={external} unit="%" onChange={setExternal}/>}
           </div>}
         </>}
         {kind==="RAD"&&<>
-          <Range label="太阳天顶角" min={0} max={80} step={1} value={x} unit="°" onChange={changeX}/>
-          <Range label="植被覆盖率" min={0} max={100} step={1} value={cover} unit="%" onChange={setCover}/>
-          <Range label="有效植被面积指数" min={0} max={7} step={.1} value={index} unit="m²/m²" onChange={setIndex}/>
-          <div className="ml-control-note">示例树冠半径 2 m，高 3.2 m。天顶角越大，阳光越斜。</div>
+          <Range label="Solar zenith angle" min={0} max={80} step={1} value={x} unit="°" onChange={changeX}/>
+          <Range label="Vegetation cover" min={0} max={100} step={1} value={cover} unit="%" onChange={setCover}/>
+          <Range label="Effective vegetation area index" min={0} max={7} step={.1} value={index} unit="m²/m²" onChange={setIndex}/>
+          <div className="ml-control-note">The example crown is 2 m in radius and 3.2 m tall. A larger zenith angle means more oblique sunlight.</div>
         </>}
         {kind==="SFR"&&<>
-          <Range label="表层相对液态含水量" min={10} max={100} step={1} value={x} unit="%" onChange={changeX}/>
-          <Range label="积雪覆盖率" min={0} max={100} step={1} value={snow} unit="%" onChange={setSnow}/>
-          {(left==="SFR4"||right==="SFR4")&&<Range label="雪面阻力（SFR4）" min={50} max={350} step={5} value={snowResistance} unit="s/m" onChange={setSnowResistance}/>}
-          <div className="ml-control-note">示例表层厚 0.10 m，饱和含水量 0.45 m³/m³。含水量百分比相对于饱和含水量。</div>
+          <Range label="Relative surface liquid water" min={10} max={100} step={1} value={x} unit="%" onChange={changeX}/>
+          <Range label="Snow cover" min={0} max={100} step={1} value={snow} unit="%" onChange={setSnow}/>
+          {(left==="SFR4"||right==="SFR4")&&<Range label="Snow surface resistance (SFR4)" min={50} max={350} step={5} value={snowResistance} unit="s/m" onChange={setSnowResistance}/>}
+          <div className="ml-control-note">The surface layer is 0.10 m thick. Liquid water is expressed as a percentage of the saturated water content of 0.45 m³/m³.</div>
         </>}
       </section>
-      <div className="ml-stage ml-process-stage" aria-label={config.label+"方案对照"}>
+      <div className="ml-stage ml-process-stage" aria-label={config.label+" comparison"}>
         <div className="ml-stage-header">
-          <div className="ml-stage-title"><Icon size={17}/><span>{config.label}对照</span></div>
-          <span className="ml-stage-status"><span />共同输入</span>
+          <div className="ml-stage-title"><Icon size={17}/><span>{config.label}</span></div>
+          <span className="ml-stage-status"><span />Shared inputs</span>
         </div>
         <div className="ml-scenes">
           {selected.map(({side,id,set,out})=>{
             return <article className="ml-scene ml-process-scene" key={side}>
-              <div className="ml-scheme-select"><SchemeMark side={side}/><select aria-label={side+" 方案"} value={id} onChange={e=>set(e.target.value)}>{options.map(row=><option value={row[0]} key={row[0]}>{row[0]} · {row[1]}</option>)}</select></div>
-              <ProcessVisual kind={kind} value={out.art} secondary={out.secondary} parameter={out.artParameter} label={id+" "+config.label+"示意"}/>
+              <div className="ml-scheme-select"><SchemeMark side={side}/><select aria-label={"Scheme "+side} value={id} onChange={e=>set(e.target.value)}>{options.map(row=><option value={row[0]} key={row[0]}>{row[0]} · {row[1]}</option>)}</select></div>
+              <ProcessVisual kind={kind} value={out.art} secondary={out.secondary} parameter={out.artParameter} label={id+" "+config.label+" illustration"}/>
               <div className="ml-process-metrics">{out.metrics.map(metric=><div key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong><small> {metric.unit}</small></div>)}</div>
             </article>;
           })}
         </div>
-        {kind==="PTP"&&hasExternal&&!externalReady&&<p className="ml-stage-note">请先提供外部固态比例。PTP4 当前显示为待确认。</p>}
+        {kind==="PTP"&&hasExternal&&!externalReady&&<p className="ml-stage-note">PTP4 is unconfirmed until you supply a solid fraction.</p>}
       </div>
     </div>
     <section id={"process-principles-"+kind} className="ml-diagnosis" aria-labelledby={"process-title-"+kind}>
       <div className="ml-diagnosis-heading">
-        <div><p className="ml-kicker"><BookOpen size={16}/>方案原理与过程诊断</p><h2 id={"process-title-"+kind}>当前条件下走哪条路径？</h2></div>
-        <a className="ml-subtle-link" href={manualUrl+config.manual} target="_blank" rel="noreferrer">技术说明</a>
+        <div><p className="ml-kicker"><BookOpen size={16}/>Scheme principles</p><h2 id={"process-title-"+kind}>How do the schemes respond to these inputs?</h2></div>
+        <a className="ml-subtle-link" href={manualUrl+config.manual} target="_blank" rel="noreferrer">Technical note</a>
       </div>
       <div className="ml-mechanism-grid">
         {selected.map(({side,id,out})=>{
@@ -143,18 +143,18 @@ export default function OtherProcess({kind}:{kind:Process}){
       </div>
     </section>
     <div className="ml-white-panel ml-process-chart">
-      <div className="ml-panel-heading"><div><h3>{info.unit}随条件变化</h3><p>点击图中位置可改变当前条件。</p></div></div>
+      <div className="ml-panel-heading"><div><h3>{info.unit}</h3><p>Select a point on the chart to change the input.</p></div></div>
       <div className="ml-chart-legend">{series.map((line,i)=><span key={i}><i style={{background:line.color}}/>{i===0?"A":"B"} · {line.label}</span>)}</div>
-      <Plot series={series} minX={config.start} maxX={config.end} cursor={x} unit={info.unit} xUnit={info.xUnit} onScrub={changeX} maxY={kind==="SFR"?undefined:100} label={config.label+"响应曲线，当前选择 "+fixed(x,1)}/>
+      <Plot series={series} minX={config.start} maxX={config.end} cursor={x} unit={info.unit} xUnit={info.xUnit} onScrub={changeX} maxY={kind==="SFR"?undefined:100} label={config.label+" response curves, selected value "+fixed(x,1)}/>
     </div>
     <details className="ml-method ml-white-panel">
-      <summary>计算口径与源码对应</summary>
+      <summary>Calculation notes and model module</summary>
       <p><code>{info.source}</code></p>
       <p>{kind==="PTP"
-        ? "输出以液态与固态水当量表示。PTP1–3 使用源码阈值，PTP5 用等价湿球关系求解。外部固态比例在比较气温时按设定值固定。"
+        ? "Liquid and solid amounts are shown as water equivalents. PTP1–3 use the documented thresholds. PTP5 approximates the wet-bulb calculation. The prescribed solid fraction remains fixed when the chart varies air temperature."
         : kind==="RAD"
-          ? "输出为直接通过间隙的比例。其余直射和散射短波交给双流求解。示意图中的光线表示去向，冠层吸收、反射与最终到地短波需要完整双流计算。"
-          : "SFR1 和 SFR4 共用干层厚度。并联关系按雪与裸土面积加权导度后取倒数。阻力曲线只展示地表闭合关系，蒸发通量还取决于能量与水汽梯度。"} </p>
+          ? "The demo calculates shortwave transmission directly through canopy gaps. The full two-stream calculation determines reflection, absorption and the remaining shortwave flux reaching the ground."
+          : "SFR1 and SFR4 use the same dry-layer thickness. In the parallel formulation, effective resistance is the reciprocal of the area-weighted conductance. Evaporation also depends on available energy and the vapor gradient."}</p>
     </details>
   </section>;
 }

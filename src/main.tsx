@@ -6,5 +6,5 @@ import "./mechanisms.css";
 const root = document.getElementById("root");
 const initialRealEvent = new URLSearchParams(window.location.search).get("event") !== "demo";
 
-if (!root) throw new Error("找不到演示页面的容器。");
+if (!root) throw new Error("The demo container is missing.");
 createRoot(root).render(<MechanismLab initialRealEvent={initialRealEvent} />);
