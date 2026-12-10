@@ -2,7 +2,9 @@
 
 [Open the interactive demo](https://xlei1997.github.io/noahmp-mechanisms/)
 
-Compare two parameterization options under identical inputs in seven interactive process groups. The scientific baseline is the NCAR Noah-MP [v5.2.1 release](https://github.com/NCAR/noahmp/releases/tag/v5.2.1), commit `17751dcd7a2442a3c57138f530f523daf08dc1c5`.
+Browse eight categories of land-surface physics in the NCAR Noah-MP [v5.2.1 release](https://github.com/NCAR/noahmp/releases/tag/v5.2.1), commit `17751dcd7a2442a3c57138f530f523daf08dc1c5`.
+
+Search by process, scheme, switch name, or source module. Each entry traces model inputs, physical relationships and outputs, with links to the pinned implementation. The catalog covers all 32 integer physics options and five SNICAR logical switches in [the configuration type](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/src/ConfigVarType.F90), plus the principal fixed processes and special surface branches. Option comparisons describe the model's behavior and identify dependencies on host configuration or external inputs. Use the **7 interactive labs** filter to explore the teaching animations and controlled Fortran samples.
 
 ## Explore the lab
 
