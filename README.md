@@ -26,6 +26,8 @@ Use **Download PDF report** to save a single print-ready PDF with the current ch
 
 Open **Possible sources of scheme differences** to compare surface partitioning, soil storage overflow, and subsurface runoff against the baseline for each event. Rainfall at each scheme's own runoff peak helps distinguish responses during rainfall from peaks during dry intervals. The PDF and HTML reports include the same diagnostics and explain which mechanisms could contribute to the differences.
 
+Use the header language selector to switch between **English** and **简体中文**. Charts, CSV headers, and HTML and PDF reports follow the selected language. Both rainfall CSV header languages can be imported. Copied links also include the selected language, along with the same event and scheme identifiers.
+
 - **Runoff and groundwater (RUN)** compares eight options using teaching soil columns. Rotate the scene, play rainfall and flow, or select a time step. Open **View principles** to trace the simulated fluxes.
 - **Rain and snow (PTP)** compares the Jordan, BATS, freezing-point and wet-bulb parameterizations using the official `ProcessAtmosForcing` routine. The prescribed-phase option accepts an external solid fraction and reports **Unconfirmed** until an input is supplied.
 - **Canopy radiation (RAD) and evaporation resistance (SFR)** use teaching calculations to illustrate shortwave passage through canopy gaps and the surface resistance to vapor transfer.

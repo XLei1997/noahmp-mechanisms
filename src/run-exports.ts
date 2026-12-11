@@ -1,5 +1,7 @@
 import { comparisonDash } from "./comparison";
 import type { CrossEventBatch } from "./cross-event";
+import type { Language } from "./i18n";
+import { localizeEvent } from "./localize-data";
 import type { DataLine } from "./plot";
 import type { RainEvent } from "./rainfall";
 import type { RunFrame } from "./runoff";
@@ -41,34 +43,44 @@ function utcSampleTime(forcing: RainEvent | null, elapsedHours: number) {
   return Number.isFinite(time.getTime()) ? time.toISOString() : "";
 }
 
-function* curveRows(series: readonly DataLine[], metadata: CurveMetadata): Iterable<readonly CsvCell[]> {
+function roleText(baseline: boolean, language: Language) {
+  return language === "zh" ? (baseline ? "基准" : "对比") : (baseline ? "baseline" : "comparison");
+}
+
+function* curveRows(series: readonly DataLine[], metadata: CurveMetadata, language: Language): Iterable<readonly CsvCell[]> {
   const { metric, mode, unit, forcing, difference } = metadata;
+  const event = forcing && localizeEvent(forcing, language);
+  const chinese = language === "zh";
   const baseline = series.find(line => line.comparison === 0)?.label;
-  const valueType = difference ? "difference_from_baseline" : "scheme_value";
+  const valueType = chinese ? (difference ? "相对基准差值" : "方案值") : (difference ? "difference_from_baseline" : "scheme_value");
+  const modeLabel = chinese ? (mode === "rate" ? "速率" : "累计量") : mode;
   for (const line of series) {
-    const role = line.comparison == null ? "" : line.comparison === 0 ? "baseline" : "comparison";
+    const role = line.comparison == null ? "" : roleText(line.comparison === 0, language);
     for (let i = 0; i < line.xs.length; i++) {
       const elapsed = line.xs[i];
       yield [
-        elapsed, utcSampleTime(forcing, elapsed), line.label, role, baseline, metric, mode, valueType, unit,
-        line.values[i], forcing?.id ?? "demo", forcing?.title ?? "Uniform rainfall", forcing?.source?.url,
+        elapsed, utcSampleTime(forcing, elapsed), line.label, role, baseline, metric, modeLabel, valueType, unit,
+        line.values[i], forcing?.id ?? "demo", event?.title ?? (chinese ? "均匀降雨" : "Uniform rainfall"), event?.source?.url,
       ];
     }
   }
 }
 
-export function buildCurveCsv(series: readonly DataLine[], metadata: CurveMetadata) {
-  return serializeCsv([
+export function buildCurveCsv(series: readonly DataLine[], metadata: CurveMetadata, language: Language = "en") {
+  return serializeCsv(language === "zh" ? [
+    "模拟时长（h）", "采样时刻（UTC）", "方案", "对比角色", "基准方案", "指标", "显示方式",
+    "数值类型", "单位", "数值", "降水输入 ID", "降水输入名称", "降水来源链接",
+  ] : [
     "elapsed_hours", "sample_time_utc", "scheme", "comparison_role", "baseline_scheme", "metric", "mode",
     "value_type", "unit", "value", "forcing_id", "forcing_title", "precipitation_source_url",
-  ], curveRows(series, metadata));
+  ], curveRows(series, metadata, language));
 }
 
 export function balanceValue(frame: RunFrame, key: BalanceField["key"]) {
   return key === "totalRunoff" ? frame.totals.surface + frame.totals.subsurface : frame.totals[key];
 }
 
-function* balanceRows(snapshots: readonly BalanceSnapshot[], fields: readonly BalanceField[]): Iterable<readonly CsvCell[]> {
+function* balanceRows(snapshots: readonly BalanceSnapshot[], fields: readonly BalanceField[], language: Language): Iterable<readonly CsvCell[]> {
   const baseline = snapshots[0];
   for (const [index, { id, frame }] of snapshots.entries()) {
     for (const { label, key, difference } of fields) {
@@ -76,25 +88,37 @@ function* balanceRows(snapshots: readonly BalanceSnapshot[], fields: readonly Ba
       const delta = index > 0 && difference && frame.time === baseline.frame.time
         ? value - balanceValue(baseline.frame, key)
         : null;
-      yield [frame.time, id, index === 0 ? "baseline" : "comparison", baseline.id, label, value, delta];
+      yield [frame.time, id, roleText(index === 0, language), baseline.id, label, value, delta];
     }
   }
 }
 
-export function buildBalanceCsv(snapshots: readonly BalanceSnapshot[], fields: readonly BalanceField[]) {
-  return serializeCsv([
+export function buildBalanceCsv(snapshots: readonly BalanceSnapshot[], fields: readonly BalanceField[], language: Language = "en") {
+  return serializeCsv(language === "zh" ? [
+    "模拟时长（h）", "方案", "对比角色", "基准方案", "指标", "累计量（mm）", "相对基准差值（mm）",
+  ] : [
     "elapsed_hours", "scheme", "comparison_role", "baseline_scheme", "metric", "cumulative_mm", "difference_to_baseline_mm",
-  ], balanceRows(snapshots, fields));
+  ], balanceRows(snapshots, fields, language));
 }
 
-function* crossEventRows(batch: CrossEventBatch): Iterable<readonly CsvCell[]> {
+function* crossEventRows(batch: CrossEventBatch, language: Language): Iterable<readonly CsvCell[]> {
   const { baseline, conditions } = batch;
+  const chinese = language === "zh";
   for (const event of batch.events) {
     const { id, label, forcing } = event.input;
-    const source = forcing?.source;
-    const forcingType = source ? "observed_station" : forcing ? "imported_series_unverified" : "uniform_teaching_rainfall";
+    const display = forcing && localizeEvent(forcing, language);
+    const source = display?.source;
+    const originalCredit = forcing?.source?.credit;
+    const credit = chinese && source && originalCredit && source.credit !== originalCredit
+      ? `${source.credit}（原文署名：${originalCredit}）`
+      : source?.credit;
+    const displayTitle = display?.source ? display.shortTitle : display?.title;
+    const eventLabel = chinese ? displayTitle ?? "均匀降雨" : label;
+    const forcingType = source ? (chinese ? "站点观测" : "observed_station")
+      : forcing ? (chinese ? "导入序列（来源待确认）" : "imported_series_unverified")
+      : (chinese ? "教学用均匀降雨" : "uniform_teaching_rainfall");
     const eventColumns = [
-      id, label, forcingType, source ? forcing?.location : null, source?.label, source?.url, source?.credit,
+      id, eventLabel, forcingType, source ? display?.location : null, source?.label, source?.url, credit,
       utcSampleTime(forcing, 0), utcSampleTime(forcing, event.durationHours), forcing?.timeZone,
       forcing?.intervalMinutes, event.durationHours, event.stepMinutes, event.rainfallMm,
       forcing ? null : conditions.rain, forcing ? null : conditions.duration,
@@ -102,7 +126,7 @@ function* crossEventRows(batch: CrossEventBatch): Iterable<readonly CsvCell[]> {
     for (const row of event.rows) {
       yield [
         ...eventColumns,
-        row.scheme, row.scheme === baseline ? "baseline" : "comparison", baseline, "Noah-MP Process Lab teaching soil column",
+        row.scheme, roleText(row.scheme === baseline, language), baseline, chinese ? "Noah-MP 物理过程实验室教学土柱" : "Noah-MP Process Lab teaching soil column",
         row.totalRunoffMm, row.peakRunoffMmh, row.peakElapsedHours,
         row.peakElapsedHours == null ? null : utcSampleTime(forcing, row.peakElapsedHours),
         row.deltaTotalRunoffMm, row.deltaPeakRunoffMmh, row.deltaPeakHours,
@@ -112,8 +136,18 @@ function* crossEventRows(batch: CrossEventBatch): Iterable<readonly CsvCell[]> {
   }
 }
 
-export function buildCrossEventCsv(batch: CrossEventBatch) {
-  return serializeCsv([
+export function buildCrossEventCsv(batch: CrossEventBatch, language: Language = "en") {
+  return serializeCsv(language === "zh" ? [
+    "事件 ID", "事件名称", "降水输入类型", "降水站点",
+    "降水来源", "降水来源链接", "降水数据署名",
+    "事件开始时间（UTC）", "模拟结束时间（UTC）", "显示时区",
+    "记录间隔（min）", "模拟时长（h）", "模型时间步长（min）", "累计降水（mm）",
+    "均匀降雨雨强（mm/h）", "均匀降雨持续时间（h）",
+    "方案", "对比角色", "基准方案", "径流模型",
+    "累计径流深（mm）", "峰值径流率（mm/h）", "峰现时间（h）", "峰现时步结束时间（UTC）",
+    "累计径流深差（mm）", "峰值径流率差（mm/h）", "峰现时间差（h）",
+    "初始土壤湿度（%）", "饱和导水率（mm/h）", "RUN5 邻近含水层边界代码",
+  ] : [
     "event_id", "event_title", "precipitation_input_type", "precipitation_station",
     "precipitation_source", "precipitation_source_url", "precipitation_credit",
     "event_start_utc", "simulation_end_utc", "display_time_zone",
@@ -123,7 +157,7 @@ export function buildCrossEventCsv(batch: CrossEventBatch) {
     "total_runoff_mm", "peak_runoff_mm_per_hour", "peak_elapsed_hours", "peak_step_end_utc",
     "delta_total_runoff_mm", "delta_peak_runoff_mm_per_hour", "delta_peak_hours",
     "initial_soil_wetness_percent", "saturated_hydraulic_conductivity_mm_per_hour", "run5_neighbor_boundary",
-  ], crossEventRows(batch));
+  ], crossEventRows(batch, language));
 }
 
 export function downloadBlob(blob: Blob, file: string, extension: ".csv" | ".png" | ".zip" | ".pdf") {
@@ -147,16 +181,16 @@ function downloadCsv(csv: string, name: string) {
   downloadBlob(blob, name, ".csv");
 }
 
-export function downloadCurveCsv(series: readonly DataLine[], metadata: CurveMetadata, name: string) {
-  downloadCsv(buildCurveCsv(series, metadata), name);
+export function downloadCurveCsv(series: readonly DataLine[], metadata: CurveMetadata, name: string, language: Language = "en") {
+  downloadCsv(buildCurveCsv(series, metadata, language), name);
 }
 
-export function downloadBalanceCsv(snapshots: readonly BalanceSnapshot[], fields: readonly BalanceField[], name: string) {
-  downloadCsv(buildBalanceCsv(snapshots, fields), name);
+export function downloadBalanceCsv(snapshots: readonly BalanceSnapshot[], fields: readonly BalanceField[], name: string, language: Language = "en") {
+  downloadCsv(buildBalanceCsv(snapshots, fields, language), name);
 }
 
-export function downloadCrossEventCsv(batch: CrossEventBatch) {
-  downloadCsv(buildCrossEventCsv(batch), "noah-mp-cross-event-summary.csv");
+export function downloadCrossEventCsv(batch: CrossEventBatch, language: Language = "en") {
+  downloadCsv(buildCrossEventCsv(batch, language), language === "zh" ? "Noah-MP-跨事件对比结果.csv" : "noah-mp-cross-event-summary.csv");
 }
 
 const titleFont = "600 20px system-ui, sans-serif";
@@ -177,7 +211,7 @@ function wrapTitle(context: CanvasRenderingContext2D, title: string, width: numb
   return [...lines, line];
 }
 
-export async function downloadCurvePng(canvas: HTMLCanvasElement, title: string, legend: readonly CurveLegendItem[], file: string) {
+export async function downloadCurvePng(canvas: HTMLCanvasElement, title: string, legend: readonly CurveLegendItem[], file: string, language: Language = "en") {
   if (!canvas.width || !canvas.height) throw new Error("The runoff chart is still loading.");
   const image = document.createElement("canvas");
   const context = image.getContext("2d");
@@ -196,7 +230,7 @@ export async function downloadCurvePng(canvas: HTMLCanvasElement, title: string,
   let left = 0;
   let row = 0;
   const legendItems = legend.map(item => {
-    const label = item.comparison === 0 ? item.label + " (baseline)" : item.label;
+    const label = item.comparison === 0 ? item.label + (language === "zh" ? "（基准）" : " (baseline)") : item.label;
     const width = Math.min(contentWidth, 33 + context.measureText(label).width);
     if (left && left + width > contentWidth) {
       left = 0;
@@ -219,7 +253,8 @@ export async function downloadCurvePng(canvas: HTMLCanvasElement, title: string,
   titleLines.forEach((line, index) => context.fillText(line, padding, padding + index * 27, contentWidth));
   context.fillStyle = "#536970";
   context.font = legendFont;
-  context.fillText("Noah-MP Process Lab · Teaching runoff simulation", padding, padding + titleHeight, contentWidth);
+  context.fillText(language === "zh" ? "Noah-MP 物理过程实验室 · 教学径流模拟" : "Noah-MP Process Lab · Teaching runoff simulation",
+    padding, padding + titleHeight, contentWidth);
   context.textBaseline = "middle";
   for (const { item, label, width, x, y } of legendItems) {
     context.strokeStyle = item.color;

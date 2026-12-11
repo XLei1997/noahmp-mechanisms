@@ -5,6 +5,8 @@ import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useCo
 import CrossEventLab from "./cross-event-lab";
 import { isCrossEventHash, readCrossEventHash } from "./cross-event-link";
 import { EventCard, EventToolbar } from "./event-controls";
+import { localizeShareUrl, useTranslation } from "./i18n";
+import { localizeEvent, localizeScheme, schemeName } from "./localize-data";
 import Plot from "./plot";
 import type { DataLine } from "./plot";
 import { dateAt, eventPeakTime, rainStats } from "./rainfall";
@@ -17,7 +19,7 @@ import RunPrinciples from "./run-principles";
 import type { RunSnapshot } from "./run-principles";
 import { drainHours, runoffStep, scenarios, simulateRunoff } from "./runoff";
 import type { Boundary, Conditions, RunFrame } from "./runoff";
-import { manualUrl, paperUrl, runSchemes, schemeOptions } from "./schemes";
+import { manualUrl, paperUrl, schemeOptions } from "./schemes";
 import { upstreamFile, version } from "./model-baseline";
 import type { RunId } from "./schemes";
 import Terrain, { colors, defaultCamera } from "./terrain";
@@ -25,27 +27,36 @@ import type { Camera, Flow } from "./terrain";
 
 const EventComparison = memo(CrossEventLab);
 
-const flowLabels: Record<Flow,string> = {
-  rain: "Rainfall", infiltration: "Infiltration", surface: "Surface runoff", subsurface: "Subsurface runoff", lateral: "Lateral exchange",
+const flowLabels: Record<Flow,[string,string]> = {
+  rain: ["Rainfall","降雨"], infiltration: ["Infiltration","入渗"], surface: ["Surface runoff","地表径流"], subsurface: ["Subsurface runoff","地下径流"], lateral: ["Lateral exchange","侧向交换"],
 };
-const flowDescriptions: Record<Flow,string> = {
-  rain: "All selected schemes receive the same liquid water input at the surface.",
-  infiltration: "Infiltrated water enters the soil and can move between layers. Where the scheme represents an aquifer, drainage from the bottom layer recharges it.",
-  surface: "Surface runoff includes water allocated by the scheme and overflow when the surface layer reaches its storage limit. Arrows show flow direction. Rates are expressed as grid-average water depths per hour.",
-  subsurface: "The selected scheme determines how water leaves below the surface, for example through free drainage at the base of the soil column or through groundwater discharge.",
-  lateral: "The RUN5 teaching boundary allows groundwater exchange with a neighboring cell. Inflow is positive and outflow is negative.",
+const flowDescriptions: Record<Flow,[string,string]> = {
+  rain: ["All selected schemes receive the same liquid water input at the surface.","所选方案使用相同的地表液态水输入。"],
+  infiltration: ["Infiltrated water enters the soil and can move between layers. Where the scheme represents an aquifer, drainage from the bottom layer recharges it.","降雨入渗后可在土层之间移动。若方案考虑含水层，底层土壤排水可补给含水层。"],
+  surface: ["Surface runoff includes water allocated by the scheme and overflow when the surface layer reaches its storage limit. Arrows show flow direction. Rates are expressed as grid-average water depths per hour.","地表径流包括由方案分配的径流和表层达到蓄水上限后的溢流。箭头表示流向，通量率以网格平均水深（毫米每小时）表示。"],
+  subsurface: ["The selected scheme determines how water leaves below the surface, for example through free drainage at the base of the soil column or through groundwater discharge.","各方案规定不同的地下排水路径，例如土柱底部自由排水或地下水排泄。"],
+  lateral: ["The RUN5 teaching boundary allows groundwater exchange with a neighboring cell. Inflow is positive and outflow is negative.","RUN5 的演示边界允许地下水与相邻网格交换。流入为正，流出为负。"],
 };
-const comparePresets: {name:string;baseline:RunId;alternative:RunId}[] = [
-  {name:"Infiltration / water table",baseline:"RUN3",alternative:"RUN1"},
-  {name:"Prognostic / equilibrium water table",baseline:"RUN1",alternative:"RUN2"},
-  {name:"VIC / Dynamic VIC",baseline:"RUN6",alternative:"RUN8"},
+const comparePresets: {name:string;zh:string;baseline:RunId;alternative:RunId}[] = [
+  {name:"Infiltration / water table",zh:"入渗控制与地下水位控制",baseline:"RUN3",alternative:"RUN1"},
+  {name:"Prognostic / equilibrium water table",zh:"预报地下水位与平衡地下水位",baseline:"RUN1",alternative:"RUN2"},
+  {name:"VIC / Dynamic VIC",zh:"VIC 与动态 VIC",baseline:"RUN6",alternative:"RUN8"},
 ];
-const comparisonOptions = schemeOptions.map(scheme=>({id:scheme.id,label:scheme.id+" · "+scheme.name}));
+const scenarioNames: Record<string,string> = {"Moderate storm":"中等强度降雨","Dry soil":"干土","Wet soil":"湿土","Heavy storm":"强降雨"};
+const metricNames: Record<RunMetric,string> = {"Total runoff":"总径流","Surface runoff":"地表径流","Subsurface runoff":"地下径流","Infiltration":"入渗","Storage change":"蓄水量变化"};
+const shareMessages: Record<string,string> = {
+  "Shared experiment loaded.":"已加载分享链接中的试验。",
+  "Experiment link copied. This link contains the imported rainfall record and may be long.":"已复制试验链接。链接包含导入的降雨记录，可能较长。",
+  "Experiment link copied.":"已复制试验链接。",
+  "Select and copy this experiment link.":"请选择并复制此试验链接。",
+  "The current experiment could not be saved as a link.":"无法为当前试验生成链接。",
+};
 
 function Scene({index,id,frame,camera,rotate,focus,playing}:{
   index:number;id:RunId;frame:RunFrame;camera:Camera;rotate:(yaw:number,tilt:number)=>void;focus:Flow|null;playing:boolean;
 }){
-  const scheme=runSchemes[id];
+  const { language,t }=useTranslation();
+  const scheme=localizeScheme(id,language);
   return <article className="ml-scene">
     <div className="comparison-scheme-title">
       <SchemeBadge index={index}/>
@@ -53,34 +64,34 @@ function Scene({index,id,frame,camera,rotate,focus,playing}:{
     </div>
     <div className="ml-scene-subtitle">{scheme.family}</div>
     <Terrain frame={frame} camera={camera} onRotate={rotate} focus={focus} playing={playing}
-      label={id+" soil column, surface runoff "+fixed(frame.surface)+", infiltration "+fixed(frame.infiltration)+", subsurface runoff "+fixed(frame.subsurface)+" mm/h"}/>
+      label={t(`${id} soil column, surface runoff ${fixed(frame.surface)}, infiltration ${fixed(frame.infiltration)}, subsurface runoff ${fixed(frame.subsurface)} mm/h`,`${id} 土柱，地表径流 ${fixed(frame.surface)}、入渗 ${fixed(frame.infiltration)}、地下径流 ${fixed(frame.subsurface)} mm/h`)}/>
     <div className="ml-scene-metrics">
       {(["surface","infiltration","subsurface"] as const).map(flow=><div key={flow}>
-        <span><i style={{background:colors[flow]}}/>{flowLabels[flow]}</span>
+        <span><i style={{background:colors[flow]}}/>{t(...flowLabels[flow])}</span>
         <strong data-testid={id+"-"+flow}>{fixed(frame[flow])}</strong><small> mm/h</small>
       </div>)}
     </div>
     <div className="ml-state-line">
-      {frame.depth!=null && <span>Water-table depth <b>{fixed(frame.depth,2)} m</b></span>}
-      {frame.area!=null && <span>Saturated area <b>{fixed(frame.area*100,1)}%</b></span>}
-      {frame.effectiveInfiltration!=null && <span>{id==="RUN3"?"Effective infiltration capacity":"Philip-type infiltration capacity"} <b>{fixed(frame.effectiveInfiltration)} mm/h</b></span>}
-      {frame.depth==null&&frame.area==null&&frame.effectiveInfiltration==null&&<span>Top-layer relative wetness <b>{fixed(frame.water[0]*100,1)}%</b></span>}
-      {frame.saturationExcess!=null&&frame.infiltrationExcess!=null&&<span>Saturation excess <b>{fixed(frame.saturationExcess)}</b> + infiltration excess <b>{fixed(frame.infiltrationExcess)} mm/h</b></span>}
-      {frame.storageOverflow>=.05&&frame.saturationExcess==null&&<span>Scheme runoff <b>{fixed(frame.partitionRunoff)}</b> + storage overflow <b>{fixed(frame.storageOverflow)} mm/h</b></span>}
-      {frame.storageOverflow>=.05&&frame.saturationExcess!=null&&<span>Additional storage overflow <b>{fixed(frame.storageOverflow)} mm/h</b></span>}
-      {id==="RUN5"&&<span>Lateral exchange <b>{fixed(frame.lateral)} mm/h</b></span>}
+      {frame.depth!=null && <span>{t("Water-table depth","地下水位埋深")} <b>{fixed(frame.depth,2)} m</b></span>}
+      {frame.area!=null && <span>{t("Saturated area","饱和面积占比")} <b>{fixed(frame.area*100,1)}%</b></span>}
+      {frame.effectiveInfiltration!=null && <span>{id==="RUN3"?t("Effective infiltration capacity","有效入渗能力"):t("Philip-type infiltration capacity","Philip 型入渗能力")} <b>{fixed(frame.effectiveInfiltration)} mm/h</b></span>}
+      {frame.depth==null&&frame.area==null&&frame.effectiveInfiltration==null&&<span>{t("Top-layer relative wetness","表层土壤相对湿度")} <b>{fixed(frame.water[0]*100,1)}%</b></span>}
+      {frame.saturationExcess!=null&&frame.infiltrationExcess!=null&&<span>{t("Saturation excess","蓄满产流")} <b>{fixed(frame.saturationExcess)}</b> + {t("infiltration excess","超渗产流")} <b>{fixed(frame.infiltrationExcess)} mm/h</b></span>}
+      {frame.storageOverflow>=.05&&frame.saturationExcess==null&&<span>{t("Scheme runoff","方案产流")} <b>{fixed(frame.partitionRunoff)}</b> + {t("storage overflow","蓄水溢流")} <b>{fixed(frame.storageOverflow)} mm/h</b></span>}
+      {frame.storageOverflow>=.05&&frame.saturationExcess!=null&&<span>{t("Additional storage overflow","额外蓄水溢流")} <b>{fixed(frame.storageOverflow)} mm/h</b></span>}
+      {id==="RUN5"&&<span>{t("Lateral exchange","侧向交换")} <b>{fixed(frame.lateral)} mm/h</b></span>}
     </div>
   </article>;
 }
 
-const budgetFields: {label:string; key:keyof RunFrame["totals"]|"totalRunoff"; difference?:boolean}[] = [
-  {label:"Rainfall",key:"rain"},
-  {label:"Total runoff",key:"totalRunoff",difference:true},
-  {label:"Surface runoff",key:"surface",difference:true},
-  {label:"Subsurface runoff",key:"subsurface",difference:true},
-  {label:"Storage change",key:"storage",difference:true},
-  {label:"Net lateral inflow",key:"lateral",difference:true},
-  {label:"Residual",key:"residual"},
+const budgetFields: {label:string; zh:string; key:keyof RunFrame["totals"]|"totalRunoff"; difference?:boolean}[] = [
+  {label:"Rainfall",zh:"降雨",key:"rain"},
+  {label:"Total runoff",zh:"总径流",key:"totalRunoff",difference:true},
+  {label:"Surface runoff",zh:"地表径流",key:"surface",difference:true},
+  {label:"Subsurface runoff",zh:"地下径流",key:"subsurface",difference:true},
+  {label:"Storage change",zh:"蓄水量变化",key:"storage",difference:true},
+  {label:"Net lateral inflow",zh:"侧向净流入",key:"lateral",difference:true},
+  {label:"Residual",zh:"水量平衡残差",key:"residual"},
 ];
 
 function signedDifference(value:number) {
@@ -89,14 +100,15 @@ function signedDifference(value:number) {
 }
 
 function Budget({snapshots,showLateral,filename}: {snapshots:readonly RunSnapshot[];showLateral:boolean;filename:string}){
+  const {language,t}=useTranslation();
   const baseline=snapshots[0];
-  const fields=budgetFields.filter(field=>field.key!=="lateral" || showLateral);
-  return <section className="ml-white-panel ml-budget" aria-label="Cumulative water balance">
-    <div className="ml-panel-heading"><div><h3>Cumulative water balance</h3><p>0–{fixed(baseline.frame.time,2)} h · mm</p></div>
-      <button className="ml-export-button" type="button" onClick={()=>downloadBalanceCsv(snapshots,fields,filename)}><Download size={15}/> Water balance CSV</button>
+  const fields=budgetFields.filter(field=>field.key!=="lateral" || showLateral).map(field=>({...field,label:t(field.label,field.zh)}));
+  return <section className="ml-white-panel ml-budget" aria-label={t("Cumulative water balance","累计水量平衡")}>
+    <div className="ml-panel-heading"><div><h3>{t("Cumulative water balance","累计水量平衡")}</h3><p>0–{fixed(baseline.frame.time,2)} h · mm</p></div>
+      <button className="ml-export-button" type="button" onClick={()=>downloadBalanceCsv(snapshots,fields,filename,language)}><Download size={15}/> {t("Water balance CSV","水量平衡 CSV")}</button>
     </div>
-    <div className="ml-budget-table-wrap" role="region" aria-label="Water balance by scheme" tabIndex={0}>
-      <table><thead><tr><th scope="col">Component</th>{snapshots.map(({id},index)=><th scope="col" key={id}><SchemeBadge index={index}/> {id}</th>)}</tr></thead>
+    <div className="ml-budget-table-wrap" role="region" aria-label={t("Water balance by scheme","各方案水量平衡")} tabIndex={0}>
+      <table><thead><tr><th scope="col">{t("Component","分量")}</th>{snapshots.map(({id},index)=><th scope="col" key={id}><SchemeBadge index={index}/> {id}</th>)}</tr></thead>
         <tbody>{fields.map(({label,key,difference})=><tr key={key}><th scope="row">{label}</th>
           {snapshots.map(({id,frame},index)=>{
             const value=balanceValue(frame,key);
@@ -107,8 +119,8 @@ function Budget({snapshots,showLateral,filename}: {snapshots:readonly RunSnapsho
         </tr>)}</tbody>
       </table>
     </div>
-    {snapshots.length>1&&<p className="ml-budget-note">Parentheses show each scheme's difference from the {baseline.id} baseline.</p>}
-    <p className="ml-budget-note">Rainfall{showLateral?" + net lateral inflow":""} = surface runoff + subsurface runoff + storage change. Infiltration transfers water within the column. Negative storage change indicates a net loss of initially stored water.</p>
+    {snapshots.length>1&&<p className="ml-budget-note">{t(`Parentheses show each scheme's difference from the ${baseline.id} baseline.`,`括号内为各方案与基准方案 ${baseline.id} 的差值。`)}</p>}
+    <p className="ml-budget-note">{t(`Rainfall${showLateral?" + net lateral inflow":""} = surface runoff + subsurface runoff + storage change. Infiltration transfers water within the column. Negative storage change indicates a net loss of initially stored water.`,`降雨${showLateral?" + 侧向净流入":""} = 地表径流 + 地下径流 + 蓄水量变化。入渗是土柱内部的水量转移。蓄水量变化为负表示初始蓄水净减少。`)}</p>
   </section>;
 }
 
@@ -122,6 +134,7 @@ function valueAt(frame:RunFrame, metric:RunMetric,cumulative:boolean) {
 }
 
 export default function RunLab({routeHash}: {routeHash: string}){
+  const { language,t }=useTranslation();
   const [initialLink] = useState(()=>readExperimentHash(window.location.hash));
   const [crossRoute,setCrossRoute] = useState(()=>({...readCrossEventHash(window.location.hash),revision:0}));
   const initial = initialLink.experiment;
@@ -140,11 +153,13 @@ export default function RunLab({routeHash}: {routeHash: string}){
   const [linkInvalid,setLinkInvalid]=useState(initialLink.invalid);
   const [shareMessage,setShareMessage]=useState(initial ? "Shared experiment loaded." : "");
   const [manualLink,setManualLink]=useState("");
-  const [chartMessage,setChartMessage]=useState("");
+  const [chartError,setChartError]=useState(false);
   const curveCanvas=useRef<HTMLCanvasElement>(null);
   const showDifference=difference&&comparisons.length>0;
   const cumulativeView=cumulative||metric==="Storage change";
   const unit=cumulativeView?"mm":"mm/h";
+  const metricLabel=t(metric,metricNames[metric]);
+  const comparisonOptions=schemeOptions.map(scheme=>({id:scheme.id,label:scheme.id+" · "+schemeName(scheme.id,language)}));
   const exportPrefix="noah-mp-"+(forcing?.id ?? "uniform-rainfall");
   const simulations=useMemo(()=>[baseline,...comparisons].map(id=>({
     id,frames:simulateRunoff(conditions,id,forcing??undefined),
@@ -160,8 +175,9 @@ export default function RunLab({routeHash}: {routeHash: string}){
   const activeFocus=focus==="lateral"&&!includeLateral?null:focus;
   const inStorm=currentBaseline.rain>1e-8;
   const eventClock=forcing?dateAt(forcing,currentBaseline.time):null;
-  const clock=forcing ? eventClock+" ("+forcing.clockLabel+", end of step)" : "Hour "+fixed(currentBaseline.time,2);
-  const stageState=frameIndex===0 ? "Start" : forcing&&frameIndex===baselineFrames.length-1 ? "End of record" : inStorm?"Raining":forcing?"Dry interval":"After rain";
+  const eventDisplay=forcing && localizeEvent(forcing,language);
+  const clock=eventDisplay ? t(`${eventClock} (${eventDisplay.clockLabel}, end of step)`,`${eventClock}（${eventDisplay.clockLabel}，计算步结束）`) : t("Hour "+fixed(currentBaseline.time,2),`第 ${fixed(currentBaseline.time,2)} 小时`);
+  const stageState=frameIndex===0 ? t("Start","开始") : forcing&&frameIndex===baselineFrames.length-1 ? t("End of record","记录结束") : inStorm?t("Raining","降雨中"):forcing?t("Dry interval","无雨时段"):t("After rain","降雨结束后");
   const activePreset=scenarios.find(s=>s.rain===conditions.rain&&s.wetness===conditions.wetness&&s.duration===conditions.duration&&s.conductivity===conditions.conductivity)?.name;
   const series=useMemo<DataLine[]>(()=>{
     const baselineValues=showDifference?baselineFrames.map(frame=>valueAt(frame,metric,cumulative)):null;
@@ -178,10 +194,10 @@ export default function RunLab({routeHash}: {routeHash: string}){
     if(!forcing)return [];
     const interval=forcing.intervalMinutes/60;
     return [{
-      label:"Rainfall intensity",color:"#8dc7d4",binHours:interval,
+      label:language==="zh"?"降雨强度":"Rainfall intensity",color:"#8dc7d4",binHours:interval,
       xs:forcing.amounts.map((_,index)=>index*interval),values:forcing.amounts.map(amount=>amount/interval),
     }];
-  },[forcing]);
+  },[forcing,language]);
   useEffect(()=>{
     if(!playing)return;
     let previous=performance.now();
@@ -261,7 +277,7 @@ export default function RunLab({routeHash}: {routeHash: string}){
         setCumulative(experiment.cumulative);
         setDifference(experiment.difference);
         setShareMessage("Shared experiment loaded.");
-        setChartMessage("");
+        setChartError(false);
         return;
       }
       experimentRoute.current = "";
@@ -323,9 +339,9 @@ export default function RunLab({routeHash}: {routeHash: string}){
     setManualLink("");
     setShareMessage("");
     try {
-      const link = makeExperimentLink({
+      const link = localizeShareUrl(makeExperimentLink({
         baseline, comparisons, forcing, conditions, time:currentBaseline.time, metric, cumulative, difference:showDifference,
-      },window.location.href);
+      },window.location.href),language);
       setManualLink(link);
       try {
         await navigator.clipboard.writeText(link);
@@ -341,144 +357,144 @@ export default function RunLab({routeHash}: {routeHash: string}){
   async function exportChart() {
     const canvas = curveCanvas.current;
     if (!canvas) return;
-    const label = (forcing?.title ?? "Uniform rainfall") + " | " + metric
-      + " (" + unit + ")" + (showDifference ? " · difference from " + baseline : "");
+    const label = (eventDisplay?.title ?? t("Uniform rainfall","均匀降雨")) + " | " + metricLabel
+      + " (" + unit + ")" + (showDifference ? t(` · difference from ${baseline}`,` · 相对 ${baseline} 的差值`) : "");
     try {
-      await downloadCurvePng(canvas,label,series,exportPrefix+"-curve.png");
-      setChartMessage("");
+      await downloadCurvePng(canvas,label,series,exportPrefix+t("-curve.png","-过程线.png"),language);
+      setChartError(false);
     } catch {
-      setChartMessage("The chart image could not be generated. The time-series CSV is available below.");
+      setChartError(true);
     }
   }
 
-  return <section className="ml-run" aria-label="Runoff and groundwater">
+  return <section className="ml-run" aria-label={t("Runoff and groundwater","径流与地下水")}>
     <EventToolbar event={forcing} custom={customRain} onSelect={selectForcing} onImport={importForcing} onPrinciples={()=>setPlaying(false)}/>
     {forcing&&<EventCard event={forcing} onTime={scrub}/>}
     <ComparisonPicker options={comparisonOptions} comparison={comparison}/>
     <div className="ml-share-row">
-      <button type="button" className="ml-export-button" onClick={()=>void copyExperiment()}><Link2 size={16}/> Copy experiment link</button>
-      {!shareMessage && forcing?.id==="custom" && <p>Imported rainfall values and the event name are included in the link.</p>}
-      {shareMessage && <p role="status">{shareMessage}</p>}
-      {linkInvalid && <p role="alert">This experiment link could not be restored. Check that you have the complete link.</p>}
-      {manualLink && <textarea rows={2} readOnly aria-label="Experiment link" value={manualLink} onFocus={event=>event.currentTarget.select()}/>}
+      <button type="button" className="ml-export-button" onClick={()=>void copyExperiment()}><Link2 size={16}/> {t("Copy experiment link","复制试验链接")}</button>
+      {!shareMessage && forcing?.id==="custom" && <p>{t("Imported rainfall values and the event name are included in the link.","链接包含导入的降雨量和事件名称。")}</p>}
+      {shareMessage && <p role="status">{t(shareMessage,shareMessages[shareMessage]??shareMessage)}</p>}
+      {linkInvalid && <p role="alert">{t("This experiment link could not be restored. Check that you have the complete link.","无法恢复此试验。请检查链接是否完整。")}</p>}
+      {manualLink && <textarea rows={2} readOnly aria-label={t("Experiment link","试验链接")} value={localizeShareUrl(manualLink,language)} onFocus={event=>event.currentTarget.select()}/>}
     </div>
-    <div className="ml-quick-compare"><GitCompare size={17}/><span>Preset comparisons</span>{comparePresets.map(preset=><button key={preset.name} type="button"
+    <div className="ml-quick-compare"><GitCompare size={17}/><span>{t("Preset comparisons","预设对比")}</span>{comparePresets.map(preset=><button key={preset.name} type="button"
       aria-pressed={baseline===preset.baseline&&comparisons.length===1&&comparisons[0]===preset.alternative}
-      onClick={()=>comparison.setGroup(preset.baseline,[preset.alternative])}>{preset.name}</button>)}
-      <nav className="comparison-quick-links" aria-label="Runoff results">
-        <a className="ml-quick-principles" href="#run-cross-events" onClick={()=>setPlaying(false)}>Compare events</a>
-        <a className="ml-quick-principles" href="#run-results" onClick={()=>setPlaying(false)}>View charts</a>
-        <a className="ml-quick-principles" href="#run-principles" onClick={()=>setPlaying(false)}><BookOpen size={15}/>View process contributions</a>
+      onClick={()=>comparison.setGroup(preset.baseline,[preset.alternative])}>{t(preset.name,preset.zh)}</button>)}
+      <nav className="comparison-quick-links" aria-label={t("Runoff results","径流结果")}>
+        <a className="ml-quick-principles" href="#run-cross-events" onClick={()=>setPlaying(false)}>{t("Compare events","比较降雨事件")}</a>
+        <a className="ml-quick-principles" href="#run-results" onClick={()=>setPlaying(false)}>{t("View charts","查看图表")}</a>
+        <a className="ml-quick-principles" href="#run-principles" onClick={()=>setPlaying(false)}><BookOpen size={15}/>{t("View process contributions","查看各过程的贡献")}</a>
       </nav>
     </div>
     <div className="ml-main-grid">
-      <section className="ml-white-panel ml-control" aria-label="Shared conditions">
-        <div className="ml-panel-heading"><h2>Shared conditions</h2></div>
-        {!forcing&&<><div className="ml-presets" aria-label="Rainfall and soil scenarios">
+      <section className="ml-white-panel ml-control" aria-label={t("Shared conditions","共同条件")}>
+        <div className="ml-panel-heading"><h2>{t("Shared conditions","共同条件")}</h2></div>
+        {!forcing&&<><div className="ml-presets" aria-label={t("Rainfall and soil scenarios","降雨与土壤情景")}>
           {scenarios.map(s=><button type="button" key={s.name} aria-pressed={activePreset===s.name} onClick={()=>{
             setPlaying(false);
             setTime(Math.min(.75,s.duration));
             setConditions(({boundary})=>({rain:s.rain,duration:s.duration,wetness:s.wetness,conductivity:s.conductivity,boundary}));
-          }}>{s.name}</button>)}
+          }}>{t(s.name,scenarioNames[s.name]??s.name)}</button>)}
         </div>
-        <Range label="Rainfall intensity" min={1} max={70} step={1} value={conditions.rain} unit="mm/h" onChange={v=>tune("rain",v)}/>
-        <Range label="Rainfall duration" min={.5} max={6} step={.25} value={conditions.duration} unit="h" onChange={v=>tune("duration",v)}/></>}
-        <Range label="Initial soil wetness" min={15} max={96} step={1} value={conditions.wetness} unit="%" onChange={v=>tune("wetness",v)}/>
-        <Range label="Saturated hydraulic conductivity" min={4} max={36} step={1} value={conditions.conductivity} unit="mm/h" onChange={v=>tune("conductivity",v)}/>
-        <div className="ml-rain-total"><CloudRain size={20}/><span>Total rainfall</span><strong>{fixed(forcing?rainStats(forcing).total:conditions.rain*conditions.duration,1)} <small>mm</small></strong></div>
-        {forcing&&<p className="ml-control-note ml-event-initial">All selected schemes use the same rainfall record. Adjust the assumed soil wetness and conductivity to explore sensitivity.</p>}
+        <Range label={t("Rainfall intensity","降雨强度")} min={1} max={70} step={1} value={conditions.rain} unit="mm/h" onChange={v=>tune("rain",v)}/>
+        <Range label={t("Rainfall duration","降雨历时")} min={.5} max={6} step={.25} value={conditions.duration} unit="h" onChange={v=>tune("duration",v)}/></>}
+        <Range label={t("Initial soil wetness","初始土壤湿度")} min={15} max={96} step={1} value={conditions.wetness} unit="%" onChange={v=>tune("wetness",v)}/>
+        <Range label={t("Saturated hydraulic conductivity","饱和导水率")} min={4} max={36} step={1} value={conditions.conductivity} unit="mm/h" onChange={v=>tune("conductivity",v)}/>
+        <div className="ml-rain-total"><CloudRain size={20}/><span>{t("Total rainfall","总降雨量")}</span><strong>{fixed(forcing?rainStats(forcing).total:conditions.rain*conditions.duration,1)} <small>mm</small></strong></div>
+        {forcing&&<p className="ml-control-note ml-event-initial">{t("All selected schemes use the same rainfall record. Adjust the assumed soil wetness and conductivity to explore sensitivity.","所有选定方案使用同一降雨记录。调整假定的初始土壤湿度和导水率，探索结果的敏感性。")}</p>}
         {hasMMF&&<div className="ml-boundary">
-          <Select label="RUN5 neighboring aquifer">
+          <Select label={t("RUN5 neighboring aquifer","RUN5 相邻含水层")}>
             <select value={conditions.boundary} onChange={event=>tune("boundary",event.target.value as Boundary)}>
-              <option value="closed">No lateral exchange</option><option value="higher">Higher neighboring head</option><option value="lower">Lower neighboring head</option>
+              <option value="closed">{t("No lateral exchange","无侧向交换")}</option><option value="higher">{t("Higher neighboring head","相邻水头较高")}</option><option value="lower">{t("Lower neighboring head","相邻水头较低")}</option>
             </select>
           </Select>
-          <p className="ml-control-note">Lateral exchange uses an illustrative boundary. The full MMF calculation depends on the host model and its forcing.</p>
+          <p className="ml-control-note">{t("Lateral exchange uses an illustrative boundary. The full MMF calculation depends on the host model and its forcing.","侧向交换采用演示用的边界条件。完整 MMF 计算取决于宿主模型及其驱动。")}</p>
         </div>}
       </section>
-      <section id="run-stage" className="ml-stage" aria-label="Synchronized soil column comparison">
+      <section id="run-stage" className="ml-stage" aria-label={t("Synchronized soil column comparison","同步对比土柱")}>
         <div className="ml-stage-header">
-          <div className="ml-stage-title"><Compass size={19}/><span>Teaching soil columns</span><small>Drag to rotate</small></div>
-          <div className="ml-stage-tools" aria-label="View controls">
-            <button type="button" aria-label="Rotate left" title="Rotate left" onClick={()=>rotate(-.2,0)}><ChevronLeft size={17}/></button>
-            <button type="button" aria-label="Rotate right" title="Rotate right" onClick={()=>rotate(.2,0)}><ChevronRight size={17}/></button>
-            <button type="button" aria-label="Reset view" title="Reset view" onClick={()=>setCamera(defaultCamera)}><RotateCcw size={15}/></button>
+          <div className="ml-stage-title"><Compass size={19}/><span>{t("Teaching soil columns","土柱演示")}</span><small>{t("Drag to rotate","拖动旋转")}</small></div>
+          <div className="ml-stage-tools" aria-label={t("View controls","视角控制")}>
+            <button type="button" aria-label={t("Rotate left","向左旋转")} title={t("Rotate left","向左旋转")} onClick={()=>rotate(-.2,0)}><ChevronLeft size={17}/></button>
+            <button type="button" aria-label={t("Rotate right","向右旋转")} title={t("Rotate right","向右旋转")} onClick={()=>rotate(.2,0)}><ChevronRight size={17}/></button>
+            <button type="button" aria-label={t("Reset view","重置视角")} title={t("Reset view","重置视角")} onClick={()=>setCamera(defaultCamera)}><RotateCcw size={15}/></button>
           </div>
           <div className={"ml-stage-status"+(inStorm?" ml-in-storm":"")}><span/>{stageState}</div>
         </div>
         <div className="ml-timeline comparison-timeline">
           <div className="ml-play-controls">
-            <button className="ml-play" type="button" onClick={togglePlayback}>{playing?<Pause size={16} fill="currentColor"/>:<Play size={16} fill="currentColor"/>}{playing?"Pause":time>=end?"Replay":"Play"}</button>
-            <button className="ml-rewind" type="button" aria-label="Back to the start" title="Back to the start" onClick={()=>scrub(0)}><RotateCcw size={17}/></button>
+            <button className="ml-play" type="button" onClick={togglePlayback}>{playing?<Pause size={16} fill="currentColor"/>:<Play size={16} fill="currentColor"/>}{playing?t("Pause","暂停"):time>=end?t("Replay","重播"):t("Play","播放")}</button>
+            <button className="ml-rewind" type="button" aria-label={t("Back to the start","返回起点")} title={t("Back to the start","返回起点")} onClick={()=>scrub(0)}><RotateCcw size={17}/></button>
           </div>
           <div className="ml-scrubber">
-            <input type="range" min={0} max={baselineFrames.length-1} step={1} value={frameIndex} aria-label="Simulation time"
+            <input type="range" min={0} max={baselineFrames.length-1} step={1} value={frameIndex} aria-label={t("Simulation time","模拟时间")}
               aria-valuetext={clock} onChange={event=>scrub(Number(event.target.value)*step)}/>
-            <div className="ml-time-labels"><span>0 h</span><span>{forcing?"Rainfall record":conditions.duration+" h of rain"}</span><span>{fixed(end,2)} h</span></div>
+            <div className="ml-time-labels"><span>0 h</span><span>{forcing?t("Rainfall record","降雨记录"):t(`${conditions.duration} h of rain`,`降雨 ${conditions.duration} 小时`)}</span><span>{fixed(end,2)} h</span></div>
           </div>
-          <output className="ml-clock" aria-label="Elapsed time" aria-live="off">{fixed(currentBaseline.time,2)} <small>h</small></output>
-          <select className="ml-speed" aria-label="Playback speed" value={speed} onChange={event=>setSpeed(Number(event.target.value))}>
+          <output className="ml-clock" aria-label={t("Elapsed time","已过时间")} aria-live="off">{fixed(currentBaseline.time,2)} <small>h</small></output>
+          <select className="ml-speed" aria-label={t("Playback speed","播放速度")} value={speed} onChange={event=>setSpeed(Number(event.target.value))}>
             <option value={.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
           </select>
         </div>
-        {forcing&&<div className="ml-event-clock"><time>{eventClock}</time><span>{forcing.clockLabel} · {frameIndex===0?"Start of rainfall record":<>Rainfall intensity <b>{fixed(currentBaseline.rain,2)} mm/h</b></>}</span></div>}
-        <div className="ml-flow-legend" aria-label="Flux legend">
+        {eventDisplay&&<div className="ml-event-clock"><time>{eventClock}</time><span>{eventDisplay.clockLabel} · {frameIndex===0?t("Start of rainfall record","降雨记录开始"):<>{t("Rainfall intensity","降雨强度")} <b>{fixed(currentBaseline.rain,2)} mm/h</b></>}</span></div>}
+        <div className="ml-flow-legend" aria-label={t("Flux legend","通量图例")}>
           {(Object.keys(flowLabels) as Flow[]).filter(flow=>flow!=="lateral"||includeLateral).map(flow=><button type="button" key={flow}
             aria-pressed={activeFocus===flow} onClick={()=>setFocus(old=>old===flow?null:flow)}>
-            <i style={{background:colors[flow]}}/>{flowLabels[flow]}</button>)}
+            <i style={{background:colors[flow]}}/>{t(...flowLabels[flow])}</button>)}
         </div>
-        {activeFocus&&<p className="ml-stage-note">{flowDescriptions[activeFocus]}</p>}
+        {activeFocus&&<p className="ml-stage-note">{t(...flowDescriptions[activeFocus])}</p>}
         <div className="ml-scenes comparison-scenes" data-count={selected.length}>
           {snapshots.map(({id,frame},index)=><Scene key={id} index={index} id={id} frame={frame}
             camera={camera} rotate={rotate} focus={activeFocus} playing={playing}/>)}
         </div>
       </section>
     </div>
-    <section id="run-results" className="ml-results-grid" aria-label="Time series and water balance" data-count={selected.length}>
+    <section id="run-results" className="ml-results-grid" aria-label={t("Time series and water balance","时间序列与水量平衡")} data-count={selected.length}>
       <div className="ml-white-panel ml-chart-panel">
         <div className="ml-panel-heading">
-          <div><h3>Flux and storage over time</h3><p>{showDifference
-            ? "Each line shows the scheme value minus the "+baseline+" baseline at the same time."
-            : "Select a point on the chart to inspect the soil columns at that time."}</p></div>
-          <select aria-label="Chart variable" value={metric} onChange={event=>setMetric(event.target.value as RunMetric)}>
-            {runMetrics.map(value=><option key={value}>{value}</option>)}
+          <div><h3>{t("Flux and storage over time","通量与蓄水量的时间变化")}</h3><p>{showDifference
+            ? t(`Each line shows the scheme value minus the ${baseline} baseline at the same time.`,`各曲线表示各方案相对于基准方案 ${baseline} 同一时刻的差值。`)
+            : t("Select a point on the chart to inspect the soil columns at that time.","在图上选择一个时刻，查看该时刻的土柱状态。")}</p></div>
+          <select aria-label={t("Chart variable","图表变量")} value={metric} onChange={event=>setMetric(event.target.value as RunMetric)}>
+            {runMetrics.map(value=><option key={value} value={value}>{t(value,metricNames[value])}</option>)}
           </select>
         </div>
         <div className="ml-chart-controls">
           <ComparisonLegend items={series.map((line,index)=>({index,label:line.label}))}/>
-          {metric!=="Storage change"&&<div className="ml-toggle"><button type="button" aria-pressed={!cumulative} onClick={()=>setCumulative(false)}>Rate</button>
-            <button type="button" aria-pressed={cumulative} onClick={()=>setCumulative(true)}>Cumulative</button></div>}
+          {metric!=="Storage change"&&<div className="ml-toggle"><button type="button" aria-pressed={!cumulative} onClick={()=>setCumulative(false)}>{t("Rate","通量率")}</button>
+            <button type="button" aria-pressed={cumulative} onClick={()=>setCumulative(true)}>{t("Cumulative","累计量")}</button></div>}
         </div>
         {comparisons.length>0&&<label className="ml-check">
           <input type="checkbox" checked={showDifference} onChange={event=>setDifference(event.target.checked)}/>
-          Show differences from baseline
+          {t("Show differences from baseline","显示相对基准的差值")}
         </label>}
-        {forcing&&<div className="ml-event-hyetograph"><h4>Shared rainfall input</h4><Plot series={rainSeries} minX={0} maxX={end} unit="mm/h" xUnit="Elapsed time (h)"
-          cursor={currentBaseline.time} onScrub={scrub} label="Rainfall intensity by interval with the selected time highlighted"/></div>}
+        {forcing&&<div className="ml-event-hyetograph"><h4>{t("Shared rainfall input","共同的降雨输入")}</h4><Plot series={rainSeries} minX={0} maxX={end} unit="mm/h" xUnit={t("Elapsed time (h)","已过时间（h）")}
+          cursor={currentBaseline.time} onScrub={scrub} label={t("Rainfall intensity by interval with the selected time highlighted","分时段降雨强度，所选时刻已高亮")}/></div>}
         <Plot exportCanvas={curveCanvas} series={series} minX={0} maxX={end} rainEnd={forcing?undefined:conditions.duration} unit={unit}
-          xUnit="Time (h)" cursor={currentBaseline.time} onScrub={scrub}
-          label={metric+(showDifference?" difference from "+baseline:" for "+selected.join(", "))}/>
+          xUnit={t("Time (h)","时间（h）")} cursor={currentBaseline.time} onScrub={scrub}
+          label={t(metric+(showDifference?" difference from "+baseline:" for "+selected.join(", ")),showDifference?`${metricLabel}相对 ${baseline} 的差值`:`${selected.join("、")} 的${metricLabel}`)}/>
         <div className="ml-curve-exports">
-          <button className="ml-export-button" type="button" onClick={()=>void exportChart()}><Download size={15}/> Chart PNG</button>
-          <button className="ml-export-button" type="button" onClick={()=>downloadCurveCsv(series,{metric,mode:cumulativeView?"cumulative":"rate",unit,forcing,difference:showDifference},exportPrefix+"-time-series.csv")}><Download size={15}/> Time-series CSV</button>
+          <button className="ml-export-button" type="button" onClick={()=>void exportChart()}><Download size={15}/> {t("Chart PNG","图表 PNG")}</button>
+          <button className="ml-export-button" type="button" onClick={()=>downloadCurveCsv(series,{metric:metricLabel,mode:cumulativeView?"cumulative":"rate",unit,forcing,difference:showDifference},exportPrefix+t("-time-series.csv","-时间序列.csv"),language)}><Download size={15}/> {t("Time-series CSV","时间序列 CSV")}</button>
         </div>
-        {chartMessage && <p className="ml-export-error" role="alert">{chartMessage}</p>}
+        {chartError&&<p className="ml-export-error" role="alert">{t("The chart image could not be generated. The time-series CSV is available below.","无法生成图表图像。仍可下载时间序列 CSV。")}</p>}
       </div>
-      <Budget snapshots={snapshots} showLateral={includeLateral} filename={exportPrefix+"-water-balance.csv"}/>
+      <Budget snapshots={snapshots} showLateral={includeLateral} filename={exportPrefix+t("-water-balance.csv","-水量平衡.csv")}/>
     </section>
     <RunPrinciples snapshots={snapshots} boundary={conditions.boundary} clock={clock}
       onFocus={flow=>{setFocus(flow);setPlaying(false);}}/>
     <EventComparison key={crossRoute.revision} baseline={baseline} comparisons={comparisons} conditions={conditions}
       customRain={customRain} restored={shared} restoreInvalid={crossRoute.invalid}/>
     <details className="ml-method ml-white-panel">
-      <summary>Calculation notes and references</summary>
-      <p>All selected schemes share the liquid input, initial soil wetness and saturated hydraulic conductivity. Initial wetness is expressed as a fraction of saturated water content. The time step is {fixed(step*60,2)} minutes.{" "}{forcing?"Rainfall is spread uniformly within each recorded interval. The simulation ends with the record.":"The simulation continues for "+drainHours+" hours after the rain stops."} Each scheme partitions the incoming water. Water beyond the surface layer's storage and downward transfer capacity is tracked as overflow.</p>
-      <p>The demo pairs surface and subsurface schemes with the same number. Noah-MP {version} configures these through <code>OptRunoffSurface</code> and <code>OptRunoffSubsurface</code>. The diagrams represent processes within a grid cell. The calculations use a simplified four-layer soil column and aquifer. This setup omits evapotranspiration, frozen soil, canopy interception and channel routing.</p>
-      <p>Simplified relationships determine water-table depth, fluxes between layers and RUN5 lateral exchange. RUN8 illustrates infiltration excess with a Philip-type infiltration capacity. The full Dynamic VIC scheme also couples subgrid storage and infiltration capacity distributions.</p>
+      <summary>{t("Calculation notes and references","计算说明与参考资料")}</summary>
+      <p>{t(`All selected schemes share the liquid input, initial soil wetness and saturated hydraulic conductivity. Initial wetness is expressed as a fraction of saturated water content. The time step is ${fixed(step*60,2)} minutes.`,`所选方案的液态水输入、初始土壤湿度和饱和导水率相同。初始湿度以饱和含水量的百分比表示。时间步长为 ${fixed(step*60,2)} 分钟。`)}{" "}{forcing?t("Rainfall is spread uniformly within each recorded interval. The simulation ends with the record.","各记录时段内部采用均匀降雨，模拟在记录结束时停止。"):t(`The simulation continues for ${drainHours} hours after the rain stops.`,`降雨停止后继续模拟 ${drainHours} 小时。`)}{" "}{t("Each scheme partitions the incoming water. Water beyond the surface layer's storage and downward transfer capacity is tracked as overflow.","各方案分别分配输入水量。超过表层蓄水和向下传输容量的水量计为溢流。")}</p>
+      <p>{t(`The demo pairs surface and subsurface schemes with the same number. Noah-MP ${version} configures these through`,`演示将编号相同的地表和地下方案配对。Noah-MP ${version} 的对应开关为`)} <code>OptRunoffSurface</code> {t("and","与")} <code>OptRunoffSubsurface</code>{t(". The diagrams represent processes within a grid cell. The calculations use a simplified four-layer soil column and aquifer. This setup omits evapotranspiration, frozen soil, canopy interception and channel routing.","。图示对应网格单元内的过程。计算采用简化的四层土柱和含水层，省略蒸散发、冻土、冠层截留和河道汇流。")}</p>
+      <p>{t("Simplified relationships determine water-table depth, fluxes between layers and RUN5 lateral exchange. RUN8 illustrates infiltration excess with a Philip-type infiltration capacity. The full Dynamic VIC scheme also couples subgrid storage and infiltration capacity distributions.","地下水位埋深、层间通量和 RUN5 侧向交换通过简化关系计算。RUN8 用 Philip 型入渗能力展示超渗产流。完整的动态 VIC 方案还耦合次网格蓄水容量和入渗能力的分布。")}</p>
       <div className="ml-sources">
-        <a href={manualUrl+"#page=145"} target="_blank" rel="noreferrer">Noah-MP v5.0 technical note · Soil hydrology</a>
-        <a href={paperUrl} target="_blank" rel="noreferrer">Model description (He et al., 2023)</a>
-        <a href={upstreamFile("src/SoilWaterMainMod.F90")} target="_blank" rel="noreferrer">{version} · Runoff scheme dispatch</a>
+        <a href={manualUrl+"#page=145"} target="_blank" rel="noreferrer">{t("Noah-MP v5.0 technical note · Soil hydrology","Noah-MP v5.0 技术说明 · 土壤水文")}</a>
+        <a href={paperUrl} target="_blank" rel="noreferrer">{t("Model description (He et al., 2023)","模型说明（He 等，2023）")}</a>
+        <a href={upstreamFile("src/SoilWaterMainMod.F90")} target="_blank" rel="noreferrer">{version} · {t("Runoff scheme dispatch","径流方案调用源码")}</a>
       </div>
     </details>
   </section>;

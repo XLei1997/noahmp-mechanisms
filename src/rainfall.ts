@@ -1,3 +1,5 @@
+import type { Language } from "./i18n";
+
 export type RainInput = {
   intervalMinutes: number;
   amounts: readonly number[];
@@ -109,12 +111,16 @@ function parseTimestamp(value: string) {
   return base.getTime() - offset * 60_000;
 }
 
+const csvHeaders = { en: ["time", "precip_mm"], zh: ["时间", "降水量_mm"] } as const;
+
 export function parseRainEvent(data: string, name: string): RainEvent {
   // Two fields have no commas in valid input. Accept the quotes added by spreadsheet CSV exporters.
   const rows = data.replace(/^\uFEFF/,"").trimEnd().split(/\r\n|\n|\r/);
   const cells = (row: string) => row.split(",").map(field => field.trim().replace(/^"([^"]*)"$/, "$1"));
   const header = cells(rows[0]);
-  if (header.length!==2 || header[0]!=="time" || header[1]!=="precip_mm") throw new Error("Use the template header time,precip_mm.");
+  if (header.length !== 2 || !Object.values(csvHeaders).some(columns => columns.every((column, index) => column === header[index]))) {
+    throw new Error("Use the template header time,precip_mm.");
+  }
   if (rows.length < 3) throw new Error("Provide at least two consecutive records to determine the sampling interval.");
   if (rows.length > 10_081) throw new Error("Limit the event window to seven days.");
   const dates: number[] = [];
@@ -153,11 +159,13 @@ export function parseRainEvent(data: string, name: string): RainEvent {
   };
 }
 
-export function rainCsv(event: RainEvent) {
-  return "\uFEFFtime,precip_mm\r\n" + event.amounts.map((amount,index) => {
+export function rainCsv(event: RainEvent, language: Language = "en") {
+  return "\uFEFF" + csvHeaders[language].join(",") + "\r\n" + event.amounts.map((amount,index) => {
     const start = new Date(event.start + 60_000 * event.intervalMinutes * index).toISOString().slice(0,16);
     return start + "Z," + amount;
   }).join("\r\n") + "\r\n";
 }
 
-export const importTemplate = "\uFEFFtime,precip_mm\r\n2025-01-01 08:00,0\r\n2025-01-01 09:00,12.5\r\n2025-01-01 10:00,4.2\r\n";
+export function rainfallTemplate(language: Language = "en") {
+  return "\uFEFF" + csvHeaders[language].join(",") + "\r\n2025-01-01 08:00,0\r\n2025-01-01 09:00,12.5\r\n2025-01-01 10:00,4.2\r\n";
+}

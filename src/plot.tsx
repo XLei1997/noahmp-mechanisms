@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { comparisonDash } from "./comparison";
+import { useTranslation } from "./i18n";
 
 export type DataLine = { label: string; color: string; xs: readonly number[]; values: readonly (number | null)[]; binHours?: number; comparison?: number };
 type PlotProps = {
@@ -37,7 +38,7 @@ function nearestIndex(xs: readonly number[], value: number) {
   return Math.abs(xs[high] - value) < Math.abs(xs[low] - value) ? high : low;
 }
 
-function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: PlotProps) {
+function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: PlotProps, rainLabel: string) {
   if (w <= pad.left + pad.right || h <= pad.top + pad.bottom) return;
   const { series,minX,maxX,unit,xUnit,cursor,rainEnd } = options;
   const right = w-pad.right;
@@ -63,7 +64,7 @@ function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: Plot
     ctx.textAlign = "left";
     ctx.fillStyle = "#516a74";
     ctx.font = "12px Microsoft YaHei, sans-serif";
-    ctx.fillText("Rainfall period",pad.left+8,pad.top+16);
+    ctx.fillText(rainLabel,pad.left+8,pad.top+16);
   }
   ctx.font = "12px system-ui, Microsoft YaHei, sans-serif";
   for (let i=0;i<=4;i++) {
@@ -137,17 +138,19 @@ function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: Plot
 }
 
 export default function Plot(props: PlotProps) {
+  const { t } = useTranslation();
+  const rainLabel = t("Rainfall period", "降雨时段");
   const ownCanvas = useRef<HTMLCanvasElement>(null);
   const canvasRef = props.exportCanvas ?? ownCanvas;
-  const current = useRef(props);
+  const current = useRef({ props, rainLabel });
   const refresh = useRef<(() => void) | null>(null);
-  useEffect(() => { current.current=props;refresh.current?.(); },[props]);
+  useEffect(() => { current.current={ props, rainLabel };refresh.current?.(); },[props,rainLabel]);
   useEffect(() => {
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     let w=1,h=1;
-    refresh.current=()=>plot(ctx,w,h,current.current);
+    refresh.current=()=>plot(ctx,w,h,current.current.props,current.current.rainLabel);
     const setup=()=>{
       const rect=canvas.getBoundingClientRect();
       w=Math.max(rect.width,1);h=Math.max(rect.height,1);

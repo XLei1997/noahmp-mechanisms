@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import type { Language } from "./i18n";
 
 type Orientation = "portrait" | "landscape";
 type TextOptions = { bold?: boolean; size?: number; muted?: boolean };
@@ -14,9 +15,13 @@ const linkColor = "#176450";
 const standardText = /^[\x20-\x7e\xa0-\xff]*$/u;
 const graphemes = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
 
-export function createPdfLayout() {
+export function createPdfLayout(language: Language = "en") {
   const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait", compress: true, putOnlyUsedFonts: true });
-  pdf.setProperties({ title: "Noah-MP Process Lab report", creator: "Noah-MP Process Lab" });
+  const labName = language === "zh" ? "Noah-MP 物理过程实验室" : "Noah-MP Process Lab";
+  pdf.setProperties({
+    title: language === "zh" ? "Noah-MP 跨事件径流分析报告" : "Noah-MP Process Lab report",
+    creator: labName,
+  });
   let orientation: Orientation = "portrait";
   let y = margin;
   let raster: HTMLCanvasElement | undefined;
@@ -255,9 +260,10 @@ export function createPdfLayout() {
       pdf.setDrawColor("#d9e4df");
       pdf.setLineWidth(.5);
       pdf.line(margin, footerY - 10, pageWidth() - margin, footerY - 10);
-      applyFont({ ...bodyStyle, size: 8.2 });
+      const footerStyle = { ...bodyStyle, size: 8.2, color: secondaryColor };
+      paintLine({ text: labName, width: measure(labName, footerStyle) }, margin, footerY, footerStyle, contentWidth());
+      applyFont(footerStyle);
       pdf.setTextColor(secondaryColor);
-      pdf.text("Noah-MP Process Lab", margin, footerY);
       pdf.text(index + " / " + pages, pageWidth() - margin, footerY, { align: "right" });
     }
     return pdf.output("blob");

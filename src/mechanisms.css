@@ -22,8 +22,10 @@
 .ml p { line-height: 1.65; }
 .ml small { color: inherit; }
 .ml-top { background: #fbfdfb; border-bottom: 1px solid #dce7df; }
-.ml-top-inner { max-width: 1510px; margin: auto; padding: 0 36px; min-height: 59px; display: flex; align-items: center; justify-content: space-between; }
-.ml-top-links { display:flex; gap:6px; }
+.ml-top-inner { max-width: 1510px; margin: auto; padding: 0 36px; min-height: 59px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ml-top-links { display:flex; align-items: center; gap:6px; }
+.ml-language { display: flex; align-items: center; gap: 5px; padding-left: 8px; border-left: 1px solid #d4e3d8; color: #245a4b; }
+.ml-language select { min-height: 35px; padding-inline: 8px 22px; font-size: 13px; font-weight: 650; }
 .ml-brand { display: inline-flex; align-items: center; gap: 11px; color: #1b342c; }
 .ml-brand > span { display: grid; place-items:center; border-radius: 9px; width: 35px; height: 35px; background: #255947; color: #dbffeb; }
 .ml-brand strong { letter-spacing: -.024em; font-size: 20px; font-weight: 800; }
@@ -312,6 +314,26 @@
 .ml-motion-note { font-size:12px; padding-top:1px; }
 .ml-loading { padding:15px; color:#526b61; }
 
+.ml [data-process-category="atmosphere"] { --process-accent: #1d5da8; }
+.ml [data-process-category="canopy"] { --process-accent: #266245; }
+.ml [data-process-category="energy"] { --process-accent: #8a4e0b; }
+.ml [data-process-category="snow"] { --process-accent: #0b6577; }
+.ml [data-process-category="soil"] { --process-accent: #805137; }
+.ml [data-process-category="hydrology"] { --process-accent: #12604d; }
+.ml [data-process-category="vegetation"] { --process-accent: #655218; }
+.ml [data-process-category="special"] { --process-accent: #654487; }
+.ml [data-process-demo="compaction"] { --process-accent: #445189; }
+.ml [data-process-demo="albedo"] { --process-accent: #705617; }
+.ml [data-process-demo="rad"] { --process-accent: #315e35; }
+.ml [data-process-demo="sfr"] { --process-accent: #8a4e0b; }
+.ml #process-lab :is(.ml-principles-entry, .ml-play, .ml-motion-toggle) {
+  background: var(--process-accent, #235e4d); color: white; border-color: transparent;
+}
+.ml #process-lab :is(.ml-principles-entry, .ml-play, .ml-motion-toggle):hover { filter: brightness(.89); }
+.ml #process-lab :is(.ml-principles-entry, .ml-play, .ml-motion-toggle):focus-visible {
+  outline: 2px solid var(--process-accent, #235e4d); outline-offset: 3px;
+}
+
 @media(max-width:1160px) {
   .ml-container,.ml-top-inner { padding-left:24px; padding-right:24px; }
   .ml-main-grid { grid-template-columns: minmax(223px,.32fr) minmax(0,1fr); gap:13px; }
@@ -336,6 +358,10 @@
   .ml-top-inner { min-height:52px; }
   .ml-top-links .ml-return { padding:6px 7px; font-size:12px; }
   .ml-brand small { display:none; }
+  .ml-brand { gap: 6px; }
+  .ml-brand strong { font-size: 17px; }
+  .ml-language { padding-left: 4px; }
+  .ml-language svg { display: none; }
   .ml-intro { flex-wrap:wrap; gap:3px; }
   .ml-intro { margin-bottom:15px; }
   .ml-intro p { font-size:14px; }
@@ -369,6 +395,9 @@
   .ml-chart-panel .ml-panel-heading { flex-wrap:wrap; }
   .ml-reference-grid, .ml-reference-event-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
   .ml-footer { font-size:11px; }
+}
+@media (max-width: 380px) {
+  .ml-top-inner { flex-wrap: wrap; padding-block: 8px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .ml *, .ml *::before, .ml *::after { transition: none !important; animation: none !important; }
