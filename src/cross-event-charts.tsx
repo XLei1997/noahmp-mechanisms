@@ -12,8 +12,8 @@ const metrics = {
   peak: { label: "Peak runoff rate", unit: "mm/h", value: "peakRunoffMmh", difference: "deltaPeakRunoffMmh" },
   timing: { label: "Peak elapsed time", unit: "h", value: "peakElapsedHours", difference: "deltaPeakHours" },
 } as const;
-type MetricKey = keyof typeof metrics;
-type Metric = (typeof metrics)[MetricKey];
+export type CrossEventMetric = keyof typeof metrics;
+type Metric = (typeof metrics)[CrossEventMetric];
 type Chart = "bars" | "heatmap";
 
 const shortEvents: Record<string, readonly [string, string]> = {
@@ -270,8 +270,12 @@ function DifferenceHeatmap({ batch, data, metric, controls }: {
   </svg>;
 }
 
-export default function CrossEventCharts({ batch, exportEnabled }: { batch: CrossEventBatch; exportEnabled: boolean }) {
-  const [metricKey, setMetricKey] = useState<MetricKey>("total");
+export default function CrossEventCharts({ batch, exportEnabled, metricKey, onMetricChange }: {
+  batch: CrossEventBatch;
+  exportEnabled: boolean;
+  metricKey: CrossEventMetric;
+  onMetricChange: (metric: CrossEventMetric) => void;
+}) {
   const [saving, setSaving] = useState<Chart | null>(null);
   const [message, setMessage] = useState("");
   const metric = metrics[metricKey];
@@ -285,8 +289,8 @@ export default function CrossEventCharts({ batch, exportEnabled }: { batch: Cros
   const legend = schemes.map((label, comparison) => ({ label, color: comparisonColor(comparison), comparison }));
   if (!batch.events.length) return null;
 
-  function setMetric(key: MetricKey) {
-    setMetricKey(key);
+  function setMetric(key: CrossEventMetric) {
+    onMetricChange(key);
     setMessage("");
   }
 
@@ -313,7 +317,7 @@ export default function CrossEventCharts({ batch, exportEnabled }: { batch: Cros
       <h4 id="xec-title">Cross-event charts</h4>
       <label className="xec-metric">
         <span>Chart metric</span>
-        <select value={metricKey} onChange={event => setMetric(event.target.value as MetricKey)}>
+        <select value={metricKey} onChange={event => setMetric(event.target.value as CrossEventMetric)}>
           {Object.entries(metrics).map(([key, item]) => <option key={key} value={key}>{item.label} ({item.unit})</option>)}
         </select>
       </label>

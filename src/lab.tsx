@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ArrowUp, Layers3 } from "lucide-react";
+import { isCrossEventHash } from "./cross-event-link";
 import RunLab from "./run-lab";
 import References from "./references";
 import { releaseUrl, version } from "./model-baseline";
@@ -10,25 +11,23 @@ const OtherProcess = lazy(()=>import("./other-process"));
 const SnowLab = lazy(()=>import("./snow-lab"));
 
 function processFromUrl() {
-  const route = window.location.hash.startsWith("#experiment=") ? "run" : new URLSearchParams(window.location.search).get("process")?.toLowerCase();
+  const { hash, search } = window.location;
+  const route = hash.startsWith("#experiment=") || isCrossEventHash(hash) ? "run" : new URLSearchParams(search).get("process")?.toLowerCase();
   return processes.find(entry => entry.id === route) ?? processes.find(entry => entry.id === "run") ?? processes[0];
 }
 
 export default function MechanismLab(){
   const [process, setProcess] = useState(processFromUrl);
+  const [routeHash, setRouteHash] = useState(() => window.location.hash);
   const demo = process.demo;
   const stormUrl = new URL(window.location.href);
   stormUrl.searchParams.delete("process");
   const stormHref = demo === "run" ? "#process-lab" : "./" + stormUrl.search + "#process-lab";
 
   useEffect(() => {
-    const section = document.getElementById(window.location.hash.startsWith("#experiment=") ? "process-lab" : window.location.hash.slice(1));
-    section?.scrollIntoView();
     const onHistory = () => {
       setProcess(processFromUrl());
-      if (window.location.hash.startsWith("#experiment=")) {
-        document.getElementById("process-lab")?.scrollIntoView();
-      }
+      setRouteHash(window.location.hash);
     };
     window.addEventListener("popstate", onHistory);
     window.addEventListener("hashchange", onHistory);
@@ -38,10 +37,11 @@ export default function MechanismLab(){
     };
   }, []);
   useEffect(() => {
-    if (window.location.hash.startsWith("#experiment=")) {
-      document.getElementById("process-lab")?.scrollIntoView();
-    }
-  }, [process]);
+    const crossEvent = isCrossEventHash(routeHash);
+    const id = crossEvent ? "run-cross-events" : routeHash.startsWith("#experiment=") ? "process-lab" : routeHash.slice(1);
+    const results = crossEvent ? document.querySelector("#run-cross-event-results[data-shared=true]") : null;
+    (results ?? document.getElementById(id))?.scrollIntoView();
+  }, [process, routeHash]);
 
   const changeProcess = (id: string) => {
     const next = processes.find(entry => entry.id === id);
@@ -52,6 +52,7 @@ export default function MechanismLab(){
     url.hash = "";
     window.history.pushState(null, "", url);
     setProcess(next);
+    setRouteHash("");
   };
 
   return <main className="ml">
@@ -78,7 +79,7 @@ export default function MechanismLab(){
           <a href="#selected-process"><ArrowUp size={15} aria-hidden="true"/> Process guide</a>
           <span>{process.title}</span>
         </nav>
-        <div hidden={demo !== "run"}><RunLab/></div>
+        <div hidden={demo !== "run"}><RunLab routeHash={routeHash}/></div>
         <Suspense fallback={<p className="ml-white-panel ml-loading" role="status">Loading comparison…</p>}>
           {demo === "ptp" && <OtherProcess kind="PTP" key={demo}/>}
           {demo === "rad" && <OtherProcess kind="RAD" key={demo}/>}

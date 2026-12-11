@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { Download, Play } from "lucide-react";
+import { Download, Link2, Play } from "lucide-react";
 import { ComparisonLegend, SchemeBadge, comparisonColor } from "./comparison";
 import { fixed } from "./controls";
 import { runCrossEvent } from "./cross-event";
 import type { CrossEventBatch, CrossEventCase } from "./cross-event";
 import CrossEventCharts from "./cross-event-charts";
+import type { CrossEventMetric } from "./cross-event-charts";
+import { makeCrossEventLink } from "./cross-event-link";
+import type { CrossEventLinkState } from "./cross-event-link";
 import { droughtEvents, stormEvents } from "./observed-events";
 import { dateAt, rainStats } from "./rainfall";
 import type { ObservedRainEvent, RainEvent } from "./rainfall";
@@ -19,6 +22,15 @@ type CrossEventLabProps = {
   comparisons: readonly RunId[];
   conditions: Conditions;
   customRain: RainEvent | null;
+  restored: CrossEventLinkState | null;
+  restoreInvalid: boolean;
+};
+
+type ShareFeedback = {
+  batch: CrossEventBatch;
+  metric: CrossEventMetric;
+  url: string;
+  message: string;
 };
 
 const caseFromRecord = (forcing: ObservedRainEvent): CrossEventCase => ({
@@ -145,10 +157,9 @@ function CrossEventTable({ batch }: { batch: CrossEventBatch }) {
 }
 
 export default function CrossEventLab(props: CrossEventLabProps) {
-  const { baseline, comparisons, conditions, customRain } = props;
-  const [selection, setSelection] = useState(() => new Set(stormCases.map(input => input.id)));
-  const [batch, setBatch] = useState<CrossEventBatch | null>(null);
-  const [message, setMessage] = useState("");
+  const { baseline, comparisons, conditions, customRain, restored, restoreInvalid } = props;
+  const [selection, setSelection] = useState(() => new Set(restored?.eventIds ?? stormCases.map(input => input.id)));
+  const [metric, setMetric] = useState<CrossEventMetric>(restored?.metric ?? "total");
   const otherCases = [uniformCase];
   if (customRain) otherCases.push({ id: "custom", label: customRain.title, forcing: customRain });
   const groups = [
@@ -157,7 +168,17 @@ export default function CrossEventLab(props: CrossEventLabProps) {
     { title: "Other inputs", cases: otherCases },
   ];
   const selected = groups.flatMap(group => group.cases.filter(input => selection.has(input.id)));
+  const [result, setResult] = useState(() => restored ? calculateComparison() : { batch: null, error: "" });
+  const [usingShared, setUsingShared] = useState(Boolean(restored));
+  const [share, setShare] = useState<ShareFeedback | null>(null);
+  const { batch, error } = result;
   const stale = batch !== null && !sameSetup(batch, selected, props);
+  const shareFeedback = !stale && share?.batch === batch && share.metric === metric ? share : null;
+  const showShared = usingShared && !restoreInvalid && !stale && batch !== null;
+
+  function clearError() {
+    setResult(previous => previous.error ? { ...previous, error: "" } : previous);
+  }
 
   function toggle(id: string) {
     setSelection(previous => {
@@ -166,7 +187,7 @@ export default function CrossEventLab(props: CrossEventLabProps) {
       else next.add(id);
       return next;
     });
-    setMessage("");
+    clearError();
   }
 
   function setGroup(cases: readonly CrossEventCase[], checked: boolean) {
@@ -178,25 +199,55 @@ export default function CrossEventLab(props: CrossEventLabProps) {
       }
       return ids;
     });
-    setMessage("");
+    clearError();
+  }
+
+  function calculateComparison() {
+    try {
+      return { batch: runCrossEvent(selected, baseline, comparisons, conditions), error: "" };
+    } catch {
+      return { batch: null, error: "The comparison could not be calculated. Check the selected rainfall inputs and try again." };
+    }
   }
 
   function calculate() {
-    try {
-      setMessage("");
-      setBatch(runCrossEvent(selected, baseline, [...comparisons], { ...conditions }));
-    } catch {
-      setMessage("The comparison could not be calculated. Check the selected rainfall inputs and try again.");
-    }
+    setResult(calculateComparison());
+    setUsingShared(false);
+    setShare(null);
   }
 
   function download() {
     if (!batch || stale) return;
     try {
-      setMessage("");
+      clearError();
       downloadCrossEventCsv(batch);
     } catch {
-      setMessage("The CSV could not be downloaded. Try exporting the comparison again.");
+      setResult(previous => ({ ...previous, error: "The CSV could not be downloaded. Try exporting the comparison again." }));
+    }
+  }
+
+  async function copyComparison() {
+    if (!batch || stale) return;
+    let url: string;
+    try {
+      url = makeCrossEventLink({
+        eventIds: batch.events.map(({ input }) => input.id),
+        baseline: batch.baseline,
+        comparisons: batch.comparisons,
+        conditions: batch.conditions,
+        customRain: batch.events.find(({ input }) => input.id === "custom")?.input.forcing ?? null,
+        metric,
+      }, window.location.href);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "The comparison could not be saved as a link.";
+      setShare({ batch, metric, url: "", message });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShare({ batch, metric, url, message: "Cross-event link copied." });
+    } catch {
+      setShare({ batch, metric, url, message: "Select and copy the cross-event link below." });
     }
   }
 
@@ -244,19 +295,29 @@ export default function CrossEventLab(props: CrossEventLabProps) {
       <button className="ml-export-button" type="button" disabled={!batch || stale} onClick={download}>
         <Download size={15} aria-hidden="true"/>Cross-event CSV
       </button>
+      <button className="ml-export-button" type="button" disabled={!batch || stale} onClick={() => void copyComparison()}>
+        <Link2 size={15} aria-hidden="true"/>Copy cross-event link
+      </button>
       <span className="xe-selected-count">{selected.length
         ? selected.length + (selected.length === 1 ? " input selected" : " inputs selected")
         : "Select at least one rainfall input."}</span>
     </div>
-    {message && <p className="ml-export-error" role="alert">{message}</p>}
-    {stale && <p className="xe-stale" role="status">Inputs changed. The results below show the previous run. Rerun the comparison to update them and enable export.</p>}
-    {batch && <div className="xe-results">
+    {(shareFeedback || (batch && !stale && selection.has("custom"))) && <div className="ml-share-row">
+      {shareFeedback && <p role={shareFeedback.url ? "status" : "alert"}>{shareFeedback.message}</p>}
+      {selection.has("custom") && <p>The link includes the selected imported rainfall amounts and its event name.</p>}
+      {shareFeedback?.url && <textarea rows={2} readOnly aria-label="Cross-event comparison link" value={shareFeedback.url}
+        onFocus={event => event.currentTarget.select()}/>}
+    </div>}
+    {restoreInvalid && <p className="ml-export-error" role="alert">This cross-event link could not be restored. Check that you have the complete link.</p>}
+    {error && <p className="ml-export-error" role="alert">{error}</p>}
+    {stale && <p className="xe-stale" role="status">Inputs changed. The results below show the previous run. Rerun the comparison to update them and enable sharing and export.</p>}
+    {batch && <div className="xe-results" id="run-cross-event-results" data-shared={showShared}>
       <header>
         <h3>{stale ? "Previous comparison" : "Comparison results"}</h3>
-        <p role="status">{batch.events.length} rainfall {batch.events.length === 1 ? "input" : "inputs"} · {batch.comparisons.length + 1} {batch.comparisons.length === 0 ? "scheme" : "schemes"}</p>
+        <p role="status">{showShared && "Shared comparison loaded · "}{batch.events.length} rainfall {batch.events.length === 1 ? "input" : "inputs"} · {batch.comparisons.length + 1} {batch.comparisons.length === 0 ? "scheme" : "schemes"}</p>
       </header>
       <SetupSummary {...batch}/>
-      <CrossEventCharts batch={batch} exportEnabled={!stale}/>
+      <CrossEventCharts batch={batch} exportEnabled={!stale} metricKey={metric} onMetricChange={setMetric}/>
       <CrossEventTable batch={batch}/>
     </div>}
     <p className="xe-method">

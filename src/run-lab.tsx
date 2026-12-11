@@ -3,6 +3,7 @@ import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Compass, Download, GitC
 import { Range, Select, fixed } from "./controls";
 import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useComparison } from "./comparison";
 import CrossEventLab from "./cross-event-lab";
+import { isCrossEventHash, readCrossEventHash } from "./cross-event-link";
 import { EventCard, EventToolbar } from "./event-controls";
 import Plot from "./plot";
 import type { DataLine } from "./plot";
@@ -120,15 +121,17 @@ function valueAt(frame:RunFrame, metric:RunMetric,cumulative:boolean) {
   return display.surface+display.subsurface;
 }
 
-export default function RunLab(){
+export default function RunLab({routeHash}: {routeHash: string}){
   const [initialLink] = useState(()=>readExperimentHash(window.location.hash));
+  const [crossRoute,setCrossRoute] = useState(()=>({...readCrossEventHash(window.location.hash),revision:0}));
   const initial = initialLink.experiment;
-  const [conditions,setConditions]=useState<Conditions>(initial?.conditions ?? {...scenarios[0],boundary:"closed"});
+  const shared = crossRoute.comparison;
+  const [conditions,setConditions]=useState<Conditions>(initial?.conditions ?? shared?.conditions ?? {...scenarios[0],boundary:"closed"});
   const eventRoute = useRef(eventIdFromLocation());
-  const experimentRoute = useRef(window.location.hash.startsWith("#experiment=") ? window.location.hash : "");
+  const experimentRoute = useRef(window.location.hash);
   const [forcing,setForcing]=useState<RainEvent|null>(()=>initial ? initial.forcing : eventFromId(eventRoute.current));
-  const [customRain,setCustomRain]=useState<RainEvent|null>(()=>initial?.forcing?.id==="custom" ? initial.forcing : null);
-  const comparison=useComparison<RunId>(initial?.baseline ?? "RUN3",initial?.comparisons ?? ["RUN1"]);
+  const [customRain,setCustomRain]=useState<RainEvent|null>(()=>initial?.forcing?.id==="custom" ? initial.forcing : shared?.customRain ?? null);
+  const comparison=useComparison<RunId>(initial?.baseline ?? shared?.baseline ?? "RUN3",initial?.comparisons ?? shared?.comparisons ?? ["RUN1"]);
   const {baseline,comparisons,selected,setGroup}=comparison;
   const [time,setTime]=useState(()=>initial?.time ?? (forcing ? eventPeakTime(forcing) : .75)),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1);
   const [camera,setCamera]=useState<Camera>(defaultCamera),[focus,setFocus]=useState<Flow|null>(null);
@@ -191,6 +194,9 @@ export default function RunLab(){
     return()=>window.clearInterval(timer);
   },[playing,end,speed]);
   useEffect(()=>{if(time>=end&&playing)setPlaying(false);},[time,end,playing]);
+  useEffect(()=>{
+    if (!routeHash.startsWith("#experiment=") && !isCrossEventHash(routeHash)) experimentRoute.current = "";
+  },[routeHash]);
 
   function tune(key:keyof Conditions, value:number|Boundary){
     setPlaying(false);
@@ -205,6 +211,34 @@ export default function RunLab(){
     const updateFromHistory = () => {
       const id = eventIdFromLocation();
       const hash = window.location.hash;
+      if (isCrossEventHash(hash)) {
+        if (hash === experimentRoute.current) return;
+        experimentRoute.current = hash;
+        eventRoute.current = id;
+        const decoded = readCrossEventHash(hash);
+        const restored = decoded.comparison;
+        setLinkInvalid(false);
+        setManualLink("");
+        setShareMessage("");
+        if (!restored) {
+          setCrossRoute(previous => ({...previous,invalid:true}));
+          return;
+        }
+        setPlaying(false);
+        setGroup(restored.baseline, restored.comparisons);
+        setConditions(restored.conditions);
+        if (restored.customRain) {
+          setCustomRain(restored.customRain);
+          if (forcing?.id === "custom") {
+            setForcing(restored.customRain);
+            setTime(eventPeakTime(restored.customRain));
+          }
+        }
+        if (!forcing) setTime(value => Math.min(value, restored.conditions.duration + drainHours));
+        setCrossRoute(previous => ({...decoded,revision:previous.revision + 1}));
+        return;
+      }
+      setCrossRoute(previous => previous.invalid ? {...previous,invalid:false} : previous);
       if (hash.startsWith("#experiment=")) {
         if (hash === experimentRoute.current) return;
         experimentRoute.current = hash;
@@ -245,7 +279,7 @@ export default function RunLab(){
       window.removeEventListener("popstate", updateFromHistory);
       window.removeEventListener("hashchange", updateFromHistory);
     };
-  },[conditions.duration,setGroup]);
+  },[conditions.duration,forcing,setGroup]);
 
   function selectForcing(event: RainEvent|null){
     setPlaying(false);
@@ -255,17 +289,19 @@ export default function RunLab(){
     setShareMessage("");
     setLinkInvalid(false);
     const url = new URL(window.location.href);
-    const hadExperiment = url.hash.startsWith("#experiment=");
-    if (hadExperiment) {
-      url.hash = "process-lab";
+    const hadCrossEvent = isCrossEventHash(url.hash);
+    const hadSharedSetup = url.hash.startsWith("#experiment=") || hadCrossEvent;
+    if (hadSharedSetup) {
+      url.hash = hadCrossEvent ? "run-cross-events" : "process-lab";
       experimentRoute.current = "";
     }
+    if (hadCrossEvent) setCrossRoute(previous => ({...previous,invalid:false}));
     if (event?.id !== "custom") {
       const id = event?.id ?? "demo";
       url.searchParams.set("event", id);
       eventRoute.current = id;
       window.history.replaceState(window.history.state, "", url);
-    } else if (hadExperiment) {
+    } else if (hadSharedSetup) {
       window.history.replaceState(window.history.state, "", url);
     }
   }
@@ -432,7 +468,8 @@ export default function RunLab(){
     </section>
     <RunPrinciples snapshots={snapshots} boundary={conditions.boundary} clock={clock}
       onFocus={flow=>{setFocus(flow);setPlaying(false);}}/>
-    <EventComparison baseline={baseline} comparisons={comparisons} conditions={conditions} customRain={customRain}/>
+    <EventComparison key={crossRoute.revision} baseline={baseline} comparisons={comparisons} conditions={conditions}
+      customRain={customRain} restored={shared} restoreInvalid={crossRoute.invalid}/>
     <details className="ml-method ml-white-panel">
       <summary>Calculation notes and references</summary>
       <p>All selected schemes share the liquid input, initial soil wetness and saturated hydraulic conductivity. Initial wetness is expressed as a fraction of saturated water content. The time step is {fixed(step*60,2)} minutes.{" "}{forcing?"Rainfall is spread uniformly within each recorded interval. The simulation ends with the record.":"The simulation continues for "+drainHours+" hours after the rain stops."} Each scheme partitions the incoming water. Water beyond the surface layer's storage and downward transfer capacity is tracked as overflow.</p>

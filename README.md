@@ -18,6 +18,8 @@ Open **Compare events** in the runoff lab to run the current baseline and compar
 
 Total runoff is surface plus subsurface runoff accumulated over the displayed simulation window. Peak runoff is the maximum combined step rate, and time to peak is elapsed hours from the start to the end of the first positive peak step. Storm and drought records cover different lengths of time. The drought examples use short hourly rainfall records from documented drought periods. The soil column starts from the user-specified wetness and can drain initial storage in dry intervals. The full occurrence and evolution of a drought require additional forcing and soil observations.
 
+After running a batch and choosing a chart metric, use **Copy cross-event link**. Opening the link restores the selected records, baseline, comparison order, soil and boundary settings, and metric, then runs the batch and opens the results. If the batch includes an imported CSV, the link also contains its event name and rainfall series. After changing a rainfall input, soil setting, or scheme, rerun the batch before sharing.
+
 - **Runoff and groundwater (RUN)** compares eight options using teaching soil columns. Rotate the scene, play rainfall and flow, or select a time step. Open **View principles** to trace the simulated fluxes.
 - **Rain and snow (PTP)** compares the Jordan, BATS, freezing-point and wet-bulb parameterizations using the official `ProcessAtmosForcing` routine. The prescribed-phase option accepts an external solid fraction and reports **Unconfirmed** until an input is supplied.
 - **Canopy radiation (RAD) and evaporation resistance (SFR)** use teaching calculations to illustrate shortwave passage through canopy gaps and the surface resistance to vapor transfer.
