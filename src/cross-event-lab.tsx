@@ -4,9 +4,10 @@ import { ComparisonLegend, SchemeBadge, comparisonColor } from "./comparison";
 import { fixed } from "./controls";
 import { runCrossEvent } from "./cross-event";
 import type { CrossEventBatch, CrossEventCase } from "./cross-event";
-import { observedEvents } from "./observed-events";
+import CrossEventCharts from "./cross-event-charts";
+import { droughtEvents, stormEvents } from "./observed-events";
 import { dateAt, rainStats } from "./rainfall";
-import type { RainEvent } from "./rainfall";
+import type { ObservedRainEvent, RainEvent } from "./rainfall";
 import { downloadCrossEventCsv } from "./run-exports";
 import { drainHours } from "./runoff";
 import type { Conditions } from "./runoff";
@@ -20,9 +21,11 @@ type CrossEventLabProps = {
   customRain: RainEvent | null;
 };
 
-const observedCases: CrossEventCase[] = observedEvents.map(forcing => ({
+const caseFromRecord = (forcing: ObservedRainEvent): CrossEventCase => ({
   id: forcing.id, label: forcing.shortTitle, forcing,
-}));
+});
+const stormCases = stormEvents.map(caseFromRecord);
+const droughtCases = droughtEvents.map(caseFromRecord);
 const uniformCase: CrossEventCase = { id: "demo", label: "Uniform rainfall", forcing: null };
 const boundaries = {
   closed: "No lateral exchange",
@@ -108,8 +111,10 @@ function CrossEventTable({ batch }: { batch: CrossEventBatch }) {
             <span>
               {fixed(event.rainfallMm, event.input.forcing?.precision ?? 2)} mm rainfall in a {fixed(event.durationHours, 2)} h simulation
               {" · "}{fixed(event.stepMinutes, 2)} min model step
-              {event.input.forcing && <> · {event.input.forcing.clockLabel}</>}
             </span>
+            {event.input.forcing && <span>
+              {dateAt(event.input.forcing, 0)} to {dateAt(event.input.forcing, event.durationHours)} ({event.input.forcing.clockLabel})
+            </span>}
           </th>
         </tr>
         {event.rows.map((row, index) => {
@@ -141,12 +146,17 @@ function CrossEventTable({ batch }: { batch: CrossEventBatch }) {
 
 export default function CrossEventLab(props: CrossEventLabProps) {
   const { baseline, comparisons, conditions, customRain } = props;
-  const [selection, setSelection] = useState(() => new Set(observedCases.map(input => input.id)));
+  const [selection, setSelection] = useState(() => new Set(stormCases.map(input => input.id)));
   const [batch, setBatch] = useState<CrossEventBatch | null>(null);
   const [message, setMessage] = useState("");
-  const available = [...observedCases, uniformCase];
-  if (customRain) available.push({ id: "custom", label: customRain.title, forcing: customRain });
-  const selected = available.filter(input => selection.has(input.id));
+  const otherCases = [uniformCase];
+  if (customRain) otherCases.push({ id: "custom", label: customRain.title, forcing: customRain });
+  const groups = [
+    { title: "Storms", cases: stormCases },
+    { title: "Drought windows", cases: droughtCases },
+    { title: "Other inputs", cases: otherCases },
+  ];
+  const selected = groups.flatMap(group => group.cases.filter(input => selection.has(input.id)));
   const stale = batch !== null && !sameSetup(batch, selected, props);
 
   function toggle(id: string) {
@@ -155,6 +165,18 @@ export default function CrossEventLab(props: CrossEventLabProps) {
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
+    });
+    setMessage("");
+  }
+
+  function setGroup(cases: readonly CrossEventCase[], checked: boolean) {
+    setSelection(previous => {
+      const ids = new Set(previous);
+      for (const { id } of cases) {
+        if (checked) ids.add(id);
+        else ids.delete(id);
+      }
+      return ids;
     });
     setMessage("");
   }
@@ -186,20 +208,33 @@ export default function CrossEventLab(props: CrossEventLabProps) {
     <div className="xe-controls">
       <fieldset className="xe-selection">
         <legend>Rainfall inputs</legend>
-        <div className="xe-case-list">
-          {available.map(input => <label className="xe-case" key={input.id}>
-            <input type="checkbox" checked={selection.has(input.id)} onChange={() => toggle(input.id)}/>
-            <span>
-              <strong>{input.label}</strong>
-              <small><CaseSummary input={input} conditions={conditions}/></small>
-            </span>
-          </label>)}
-        </div>
+        {groups.map(({ title, cases }) => {
+          const allChecked = cases.every(input => selection.has(input.id));
+          const groupAction = allChecked ? "Clear all" : "Select all";
+          return <div key={title} className="xe-input-group">
+            <div className="xe-group-header">
+              <h3>{title}</h3>
+              {cases.length > 1 && <button type="button" aria-label={`${groupAction} ${title.toLowerCase()}`}
+                onClick={() => setGroup(cases, !allChecked)}>{groupAction}</button>}
+            </div>
+            <div className="xe-case-list">
+              {cases.map(input => <label className="xe-case" key={input.id}>
+                <input type="checkbox" checked={selection.has(input.id)} onChange={() => toggle(input.id)}/>
+                <span>
+                  <strong>{input.label}</strong>
+                  <small><CaseSummary input={input} conditions={conditions}/></small>
+                </span>
+              </label>)}
+            </div>
+          </div>;
+        })}
       </fieldset>
       <div className="xe-setup">
         <h3>Shared runoff setup</h3>
         <SetupSummary baseline={baseline} comparisons={comparisons} conditions={conditions}/>
         <p>Change schemes and soil settings in the runoff lab above.</p>
+        <p className="xe-drought-note">Drought windows use station rainfall during documented regional droughts. The slider controls initial soil wetness. Simulated runoff can exceed rainfall when the column releases initial water storage.</p>
+        <a className="xe-source-link" href="#event-sources">Rainfall and drought sources</a>
       </div>
     </div>
     <div className="xe-actions">
@@ -221,12 +256,13 @@ export default function CrossEventLab(props: CrossEventLabProps) {
         <p role="status">{batch.events.length} rainfall {batch.events.length === 1 ? "input" : "inputs"} · {batch.comparisons.length + 1} {batch.comparisons.length === 0 ? "scheme" : "schemes"}</p>
       </header>
       <SetupSummary {...batch}/>
+      <CrossEventCharts batch={batch} exportEnabled={!stale}/>
       <CrossEventTable batch={batch}/>
     </div>}
     <p className="xe-method">
       Total runoff sums simulated surface and subsurface runoff over each window. Peak rate uses their sum at the model time step.
       Peak elapsed time runs from the start of the event to the end of the first peak step. Station and imported simulations stop at the end of the rainfall record.
-      Uniform rainfall includes {drainHours} hours of drainage afterward. Runoff is simulated by the teaching soil column.
+      Uniform rainfall includes {drainHours} hours of drainage afterward. All runoff results come from the teaching soil column.
     </p>
   </section>;
 }

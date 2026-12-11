@@ -1,4 +1,4 @@
-import { observedEvents } from "./observed-events";
+import { droughtEvents, observedEvents } from "./observed-events";
 import { RainSourceLinks } from "./event-controls";
 import { manualUrl, paperUrl } from "./schemes";
 import { releaseUrl, revision, snowReferences, upstreamFile, version } from "./model-baseline";
@@ -14,6 +14,7 @@ export default function References() {
             {observedEvents.map(event =>
               <article key={event.id}>
                 <h4>{event.shortTitle}</h4>
+                {droughtEvents.includes(event) && <p>{event.context}</p>}
                 <p>{event.source.credit}</p>
                 <div className="ml-sources"><RainSourceLinks source={event.source}/></div>
               </article>

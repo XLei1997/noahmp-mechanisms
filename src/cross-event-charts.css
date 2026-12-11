@@ -1,0 +1,40 @@
+.xec-panel { min-width: 0; margin: 14px 0 12px; }
+.xec-toolbar { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
+.xec-toolbar h4 { margin: 0; color: #284b40; font-size: 16px; }
+.xec-metric { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; min-width: 0; color: #334f43; font-size: 13px; font-weight: 650; }
+.xec-metric select { max-width: 100%; min-height: 34px; width: min(228px, 100%); }
+.xec-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; }
+.xec-charts[data-stack=true] { grid-template-columns: minmax(0, 1fr); }
+.xec-card { min-width: 0; margin: 0; padding: 10px; border: 1px solid #dbe8df; border-radius: 9px; background: #fff; }
+.xec-card figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #284b40; font-size: 14px; }
+.xec-card figcaption .ml-export-button { flex: 0 0 auto; }
+.xec-card figcaption .ml-export-button:disabled { opacity: .55; cursor: default; }
+.xec-legend, .xec-context { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 7px 0; min-height: 21px; color: #4d695f; font-size: 12px; }
+.xec-legend > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.xec-legend i { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 2px; }
+.xec-scroll { overflow-x: auto; min-width: 0; }
+.xec-svg { display: block; width: 100%; height: auto; }
+.xec-mark { cursor: pointer; }
+.xec-mark:focus { outline: none; }
+.xec-mark[data-active=true] > .xec-mark-outline, .xec-mark:focus-visible > .xec-mark-outline { stroke: #25493d; }
+.xec-mark[aria-pressed=true] > .xec-mark-outline { stroke: #25493d; stroke-dasharray: 3 2; }
+.xec-readout {
+  display: flex;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 1px 8px;
+  min-height: 39px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  color: #405f50;
+  background: #f4f8f4;
+  line-height: 1.35;
+  font-size: 12px;
+}
+.xec-readout strong { color: #22483a; }
+.xec-readout strong, .xec-readout span { min-width: 0; overflow-wrap: anywhere; }
+.xec-empty { display: grid; place-items: center; min-height: 170px; padding: 20px; text-align: center; color: #4d695f; font-size: 13px; }
+.xec-note { margin: 7px 0 0; color: #4d695f; font-size: 12px; line-height: 1.45; }
+@media (max-width: 1020px) {
+  .xec-charts { grid-template-columns: minmax(0, 1fr); }
+}

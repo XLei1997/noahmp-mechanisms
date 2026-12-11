@@ -3,7 +3,7 @@ import { BookOpen, CloudRain, Database, Download, Upload } from "lucide-react";
 import { fixed } from "./controls";
 import { dateAt, eventPeakTime, importTemplate, parseRainEvent, rainCsv, rainStats } from "./rainfall";
 import type { ObservedRainEvent, RainEvent } from "./rainfall";
-import { observedEvents } from "./observed-events";
+import { droughtEvents, observedEvents, stormEvents } from "./observed-events";
 
 type EventToolbarProps = {
   event: RainEvent | null;
@@ -55,8 +55,11 @@ export function EventToolbar({event,custom,onSelect,onImport,onPrinciples}:Event
           const id = change.target.value;
           onSelect(id === "custom" ? custom : observedEvents.find(item => item.id === id) ?? null);
         }}>
-          <optgroup label="Observed events">
-            {observedEvents.map(item => <option key={item.id} value={item.id}>{item.shortTitle}</option>)}
+          <optgroup label="Observed storms">
+            {stormEvents.map(item => <option key={item.id} value={item.id}>{item.shortTitle}</option>)}
+          </optgroup>
+          <optgroup label="Observed drought-period rainfall">
+            {droughtEvents.map(item => <option key={item.id} value={item.id}>{item.shortTitle}</option>)}
           </optgroup>
           <optgroup label="Other inputs">
             <option value="demo">Uniform rainfall</option>
