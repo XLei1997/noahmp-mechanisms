@@ -22,6 +22,10 @@ After running a batch and choosing a chart metric, use **Copy cross-event link**
 
 Use **Download comparison report** in the chart toolbar to get a ZIP archive of the current comparison. Extract it and open `report.html` to read the event sources, model settings and metric definitions, view the selected metric's charts, and follow the reproduction link. The archive also includes the PNG images, the full cross-event CSV, and the link in a text file. When the batch has only a baseline scheme, the report includes the grouped chart and explains which input the difference heatmap requires.
 
+Use **Download PDF report** to save a single print-ready PDF with the current charts, the full results table, settings, source references, and a clickable reproduction link. The browser generates the PDF from the captured comparison settings and charts.
+
+Open **Possible sources of scheme differences** to compare surface partitioning, soil storage overflow, and subsurface runoff against the baseline for each event. Rainfall at each scheme's own runoff peak helps distinguish responses during rainfall from peaks during dry intervals. The PDF and HTML reports include the same diagnostics and explain which mechanisms could contribute to the differences.
+
 - **Runoff and groundwater (RUN)** compares eight options using teaching soil columns. Rotate the scene, play rainfall and flow, or select a time step. Open **View principles** to trace the simulated fluxes.
 - **Rain and snow (PTP)** compares the Jordan, BATS, freezing-point and wet-bulb parameterizations using the official `ProcessAtmosForcing` routine. The prescribed-phase option accepts an external solid fraction and reports **Unconfirmed** until an input is supplied.
 - **Canopy radiation (RAD) and evaporation resistance (SFR)** use teaching calculations to illustrate shortwave passage through canopy gaps and the surface resistance to vapor transfer.

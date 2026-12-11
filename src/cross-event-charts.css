@@ -3,6 +3,8 @@
 .xec-toolbar h4 { margin: 0; color: #284b40; font-size: 16px; }
 .xec-metric { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; min-width: 0; color: #334f43; font-size: 13px; font-weight: 650; }
 .xec-metric select { max-width: 100%; min-height: 34px; width: min(228px, 100%); }
+.xec-report-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.xec-report-actions .ml-export-button:disabled { opacity: .55; cursor: default; }
 .xec-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; }
 .xec-charts[data-stack=true] { grid-template-columns: minmax(0, 1fr); }
 .xec-card { min-width: 0; margin: 0; padding: 10px; border: 1px solid #dbe8df; border-radius: 9px; background: #fff; }

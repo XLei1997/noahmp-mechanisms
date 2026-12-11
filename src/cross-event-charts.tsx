@@ -15,6 +15,8 @@ const metrics = {
 export type CrossEventMetric = keyof typeof metrics;
 type Metric = (typeof metrics)[CrossEventMetric];
 type Chart = "bars" | "heatmap";
+type Report = "report" | "pdf";
+type ReportImages = { bars: Blob; heatmap: Blob | null };
 
 const shortEvents: Record<string, readonly [string, string]> = {
   "zhengzhou-2021": ["Zhengzhou", "2021"],
@@ -270,14 +272,15 @@ function DifferenceHeatmap({ batch, data, metric, controls }: {
   </svg>;
 }
 
-export default function CrossEventCharts({ batch, exportEnabled, metricKey, onMetricChange, onDownloadReport }: {
+export default function CrossEventCharts({ batch, exportEnabled, metricKey, onMetricChange, onDownloadReport, onDownloadPdf }: {
   batch: CrossEventBatch;
   exportEnabled: boolean;
   metricKey: CrossEventMetric;
   onMetricChange: (metric: CrossEventMetric) => void;
-  onDownloadReport?: (images: { bars: Blob; heatmap: Blob | null }) => Promise<void>;
+  onDownloadReport?: (images: ReportImages) => Promise<void>;
+  onDownloadPdf?: (images: ReportImages) => Promise<void>;
 }) {
-  const [saving, setSaving] = useState<Chart | "report" | null>(null);
+  const [saving, setSaving] = useState<Chart | Report | null>(null);
   const [message, setMessage] = useState("");
   const metric = metrics[metricKey];
   const schemes = [batch.baseline, ...batch.comparisons];
@@ -318,21 +321,23 @@ export default function CrossEventCharts({ batch, exportEnabled, metricKey, onMe
     }
   }
 
-  async function downloadReport() {
+  async function downloadReport(format: Report) {
+    const saveReport = format === "pdf" ? onDownloadPdf : onDownloadReport;
     const barsSvg = bars.svg.current;
     const heatmapSvg = differenceData.length ? heatmap.svg.current : null;
-    if (!exportEnabled || saving || !onDownloadReport || !barsSvg || (differenceData.length && !heatmapSvg)) return;
+    if (!exportEnabled || saving || !saveReport || !barsSvg || (differenceData.length && !heatmapSvg)) return;
     setMessage("");
-    setSaving("report");
+    setSaving(format);
     try {
       // Each rasterizer snapshots its SVG synchronously before starting image decoding.
       const [barImage, heatmapImage] = await Promise.all([
         buildCrossEventChartPng(barsSvg, chartTitle("bars"), legend),
         heatmapSvg ? buildCrossEventChartPng(heatmapSvg, chartTitle("heatmap"), []) : null,
       ]);
-      await onDownloadReport({ bars: barImage, heatmap: heatmapImage });
+      await saveReport({ bars: barImage, heatmap: heatmapImage });
     } catch {
-      setMessage("The comparison report could not be downloaded. Try exporting it again.");
+      const reportName = format === "pdf" ? "PDF report" : "comparison report";
+      setMessage("The " + reportName + " could not be downloaded. Try exporting it again.");
     } finally {
       setSaving(null);
     }
@@ -343,14 +348,20 @@ export default function CrossEventCharts({ batch, exportEnabled, metricKey, onMe
       <h4 id="xec-title">Cross-event charts</h4>
       <label className="xec-metric">
         <span>Chart metric</span>
-        <select value={metricKey} disabled={saving === "report"} onChange={event => setMetric(event.target.value as CrossEventMetric)}>
+        <select value={metricKey} disabled={saving === "report" || saving === "pdf"} onChange={event => setMetric(event.target.value as CrossEventMetric)}>
           {Object.entries(metrics).map(([key, item]) => <option key={key} value={key}>{item.label} ({item.unit})</option>)}
         </select>
       </label>
-      {onDownloadReport && <button className="ml-export-button" type="button" onClick={() => void downloadReport()}
-        disabled={!exportEnabled || saving !== null} aria-label="Download comparison report">
-        <Download size={15} aria-hidden="true"/>{saving === "report" ? "Preparing report…" : "Download comparison report"}
-      </button>}
+      {(onDownloadReport || onDownloadPdf) && <div className="xec-report-actions" role="group" aria-label="Comparison report downloads">
+        {onDownloadReport && <button className="ml-export-button" type="button" onClick={() => void downloadReport("report")}
+          disabled={!exportEnabled || saving !== null} aria-label="Download comparison report" aria-busy={saving === "report"}>
+          <Download size={15} aria-hidden="true"/>{saving === "report" ? "Preparing report…" : "Download comparison report"}
+        </button>}
+        {onDownloadPdf && <button className="ml-export-button" type="button" onClick={() => void downloadReport("pdf")}
+          disabled={!exportEnabled || saving !== null} aria-label="Download PDF report" aria-busy={saving === "pdf"}>
+          <Download size={15} aria-hidden="true"/>{saving === "pdf" ? "Preparing PDF…" : "Download PDF report"}
+        </button>}
+      </div>}
     </div>
     {message && <p className="ml-export-error" role="alert">{message}</p>}
     <div className="xec-charts" data-stack={batch.events.length > 4 || schemes.length > 5}>

@@ -1,5 +1,6 @@
 import type { CrossEventMetric } from "./cross-event-charts";
 import type { CrossEventBatch, CrossEventResult } from "./cross-event";
+import { mechanismEvidence, mechanismNotes, schemeMechanism } from "./cross-event-mechanisms";
 import { releaseUrl, upstreamFile, version } from "./model-baseline";
 import { dateAt } from "./rainfall";
 import type { RainEvent } from "./rainfall";
@@ -64,6 +65,23 @@ function eventSources(event: RainEvent) {
   </details>`;
 }
 
+function eventMechanisms(event: CrossEventResult) {
+  const rows = mechanismEvidence(event).map((row, index) => {
+    const components = [row.surfacePartitionDeltaMm, row.storageOverflowDeltaMm, row.subsurfaceDeltaMm];
+    const rain = event.rows[index].peakRunoffMmh === 0 ? "No positive peak" : valueText(row.peakRainMmh);
+    return `<tr><th scope="row">${escapeHtml(row.scheme)}</th>${components.map(value =>
+      `<td>${index === 0 ? "Reference" : valueText(value, 2, true)}</td>`).join("")}<td>${rain}</td></tr>`;
+  }).join("");
+  return `<div class="table-scroll" role="region" aria-label="Mechanism evidence" tabindex="0">
+      <table><caption>Runoff component differences and rainfall at peak</caption>
+        <thead><tr><th scope="col">Scheme</th><th scope="col">Δ Surface partition (mm)</th>
+          <th scope="col">Δ Storage overflow (mm)</th><th scope="col">Δ Subsurface runoff (mm)</th>
+          <th scope="col">Rain at own runoff peak (mm/h)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
 function eventSection(event: CrossEventResult, index: number, batch: CrossEventBatch) {
   const { conditions } = batch;
   const { forcing, label } = event.input;
@@ -122,6 +140,7 @@ function eventSection(event: CrossEventResult, index: number, batch: CrossEventB
         <tbody>${rows}</tbody>
       </table>
     </div>
+    ${eventMechanisms(event)}
     ${forcing ? eventSources(forcing) : ""}
   </section>`;
 }
@@ -193,6 +212,7 @@ export function buildCrossEventReportHtml(
     .context { padding: 9px 12px; background: #edf5ee; border-inline-start: 3px solid #389177; }
     .event { margin-top: 14px; }
     .table-scroll { overflow-x: auto; }
+    .table-scroll + .table-scroll { margin-top: 12px; }
     table { width: 100%; min-width: 690px; border-collapse: collapse; font-size: .84em; }
     caption { text-align: left; margin-bottom: 6px; font-weight: 700; }
     th, td { text-align: left; padding: .48em .5em; border-bottom: 1px solid #dfebe3; vertical-align: top; }
@@ -243,6 +263,13 @@ export function buildCrossEventReportHtml(
   <section aria-labelledby="charts-title">
     <h2 id="charts-title">Charts</h2>
     ${charts}
+  </section>
+  <section class="card" aria-labelledby="mechanisms-title">
+    <h2 id="mechanisms-title">Possible sources of scheme differences</h2>
+    ${mechanismNotes.map(note => `<p>${escapeHtml(note)}</p>`).join("")}
+    <dl class="definitions">
+      ${schemeIds.map(id => `<dt>${escapeHtml(id)}</dt><dd>${escapeHtml(schemeMechanism(id))}</dd>`).join("")}
+    </dl>
   </section>
   <section aria-labelledby="results-title">
     <h2 id="results-title">Results by rainfall input</h2>

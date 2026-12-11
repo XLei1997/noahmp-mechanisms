@@ -8,6 +8,7 @@ import CrossEventCharts from "./cross-event-charts";
 import type { CrossEventMetric } from "./cross-event-charts";
 import { makeCrossEventLink } from "./cross-event-link";
 import type { CrossEventLinkState } from "./cross-event-link";
+import { mechanismEvidence, mechanismNotes, schemeMechanism } from "./cross-event-mechanisms";
 import { buildCrossEventReportHtml } from "./cross-event-report";
 import { droughtEvents, stormEvents } from "./observed-events";
 import { dateAt, rainStats } from "./rainfall";
@@ -169,6 +170,42 @@ function CrossEventTable({ batch }: { batch: CrossEventBatch }) {
   </div>;
 }
 
+function diagnosticValue(value: number | null, signed = false) {
+  if (value === null) return "Unconfirmed";
+  const magnitude = Math.abs(value);
+  const amount = magnitude > 0 && magnitude < .005 ? magnitude.toExponential(2) : fixed(magnitude, 2);
+  return (value < 0 ? "−" : signed && value > 0 ? "+" : "") + amount;
+}
+
+function MechanismExplanation({ batch }: { batch: CrossEventBatch }) {
+  const schemes = [batch.baseline, ...batch.comparisons];
+  return <details className="xe-mechanisms">
+    <summary>Possible sources of scheme differences</summary>
+    {mechanismNotes.map(note => <p key={note}>{note}</p>)}
+    <dl className="xe-mechanism-list">
+      {schemes.map(id => <div key={id}><dt>{id}{id === batch.baseline ? " · Baseline" : ""}</dt><dd>{schemeMechanism(id)}</dd></div>)}
+    </dl>
+    <div className="xe-scroll" role="region" aria-label="Mechanism evidence by rainfall event" tabIndex={0}>
+      <table className="xe-table xe-mechanism-table">
+        <caption>Runoff component differences from {batch.baseline} in each event</caption>
+        <thead><tr><th scope="col">Scheme</th><th scope="col">Δ Surface partition <small>(mm)</small></th>
+          <th scope="col">Δ Storage overflow <small>(mm)</small></th><th scope="col">Δ Subsurface runoff <small>(mm)</small></th>
+          <th scope="col">Rain at own runoff peak <small>(mm/h)</small></th></tr></thead>
+        {batch.events.map(event => <tbody key={event.input.id}>
+          <tr className="xe-event-heading"><th scope="rowgroup" colSpan={5}>{event.input.label}</th></tr>
+          {mechanismEvidence(event).map((row, index) => <tr key={row.scheme}>
+            <th scope="row"><SchemeBadge index={index}/> {row.scheme}</th>
+            {[row.surfacePartitionDeltaMm, row.storageOverflowDeltaMm, row.subsurfaceDeltaMm].map((delta, column) =>
+              <td key={column}>{index === 0 ? "Reference" : diagnosticValue(delta, true)}</td>)}
+            <td>{event.rows[index].peakRunoffMmh === 0 ? "No positive peak" : diagnosticValue(row.peakRainMmh)}</td>
+          </tr>)}
+        </tbody>)}
+      </table>
+    </div>
+    <p><a className="xe-source-link" href="#run-principles">Explore the runoff pathways in the single-event lab</a></p>
+  </details>;
+}
+
 export default function CrossEventLab(props: CrossEventLabProps) {
   const { baseline, comparisons, conditions, customRain, restored, restoreInvalid } = props;
   const [selection, setSelection] = useState(() => new Set(restored?.eventIds ?? stormCases.map(input => input.id)));
@@ -273,6 +310,14 @@ export default function CrossEventLab(props: CrossEventLabProps) {
     downloadBlob(zip, "noah-mp-cross-event-report", ".zip");
   }
 
+  async function downloadPdf(images: { bars: Blob; heatmap: Blob | null }) {
+    if (!batch || stale) return;
+    const url = comparisonLink(batch, metric);
+    const { buildCrossEventPdf } = await import("./cross-event-pdf");
+    const pdf = await buildCrossEventPdf(batch, metric, url, images);
+    downloadBlob(pdf, "noah-mp-cross-event-report", ".pdf");
+  }
+
   return <section id="run-cross-events" className="ml-white-panel xe-panel" aria-labelledby="xe-title">
     <header className="xe-header">
       <h2 id="xe-title">Compare rainfall events</h2>
@@ -340,8 +385,9 @@ export default function CrossEventLab(props: CrossEventLabProps) {
       </header>
       <SetupSummary {...batch}/>
       <CrossEventCharts batch={batch} exportEnabled={!stale} metricKey={metric} onMetricChange={setMetric}
-        onDownloadReport={downloadReport}/>
+        onDownloadReport={downloadReport} onDownloadPdf={downloadPdf}/>
       <CrossEventTable batch={batch}/>
+      <MechanismExplanation batch={batch}/>
     </div>}
     <p className="xe-method">
       Total runoff sums simulated surface and subsurface runoff over each window. Peak rate uses their sum at the model time step.

@@ -104,6 +104,14 @@
 .xe-track { display: block; height: 4px; width: 100%; margin-top: 2px; border-radius: 3px; background: #e6eee8; }
 .xe-track > span { display: block; height: 100%; border-radius: inherit; }
 .xe-method { margin: 13px 0 0; max-width: 88ch; }
+.xe-mechanisms { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--xe-line); border-radius: 8px; background: #f7faf7; }
+.xe-mechanisms summary { color: var(--xe-ink); font-size: 14px; font-weight: 700; cursor: pointer; }
+.xe-mechanisms p, .xe-mechanism-list { margin: 8px 0; color: #405f51; font-size: 13px; line-height: 1.5; }
+.xe-mechanism-list div { display: grid; grid-template-columns: minmax(105px, 1fr) 5fr; gap: 8px; margin: 4px 0; }
+.xe-mechanism-list dt { font-weight: 700; }
+.xe-mechanism-list dd { margin: 0; }
+.xe-mechanism-table { min-width: 790px; }
+.xe-mechanism-table thead th, .xe-mechanism-table thead th:first-child { width: auto; }
 @media (max-width: 680px) {
   .ml .xe-panel { padding: 14px; }
   .xe-controls { grid-template-columns: minmax(0, 1fr); }

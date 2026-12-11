@@ -126,7 +126,7 @@ export function buildCrossEventCsv(batch: CrossEventBatch) {
   ], crossEventRows(batch));
 }
 
-export function downloadBlob(blob: Blob, file: string, extension: ".csv" | ".png" | ".zip") {
+export function downloadBlob(blob: Blob, file: string, extension: ".csv" | ".png" | ".zip" | ".pdf") {
   const base = file.replace(/[<>:"/\\|?*\u0000-\u001f]/gu, "-").trim().slice(0, 140) || "noah-mp";
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

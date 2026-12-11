@@ -15,6 +15,10 @@ export type CrossEventMetrics = {
   totalRunoffMm: number | null;
   peakRunoffMmh: number | null;
   peakElapsedHours: number | null;
+  surfacePartitionMm: number | null;
+  storageOverflowMm: number | null;
+  subsurfaceMm: number | null;
+  peakRainMmh: number | null;
   deltaTotalRunoffMm: number | null;
   deltaPeakRunoffMmh: number | null;
   deltaPeakHours: number | null;
@@ -40,10 +44,10 @@ function finite(value: number) {
 }
 
 function summarize(scheme: RunId, frames: readonly RunFrame[]) {
-  const last = frames.at(-1);
-  const totalRunoffMm = last ? finite(last.totals.surface + last.totals.subsurface) : null;
+  const totals = frames.at(-1)?.totals;
   let peakRunoffMmh = frames.length > 1 ? 0 : null;
   let peakElapsedHours: number | null = null;
+  let peakRainMmh: number | null = null;
   // Frame zero describes initial conditions. Later frames mark interval ends.
   for (let index = 1; index < frames.length; index++) {
     const frame = frames[index];
@@ -51,18 +55,29 @@ function summarize(scheme: RunId, frames: readonly RunFrame[]) {
     if (rate === null) {
       peakRunoffMmh = null;
       peakElapsedHours = null;
+      peakRainMmh = null;
       break;
     }
     // Retain the earliest interval end when positive peak rates tie.
     if (peakRunoffMmh !== null && rate > peakRunoffMmh) {
       peakRunoffMmh = rate;
       peakElapsedHours = finite(frame.time);
+      peakRainMmh = finite(frame.rain);
     }
   }
-  return { scheme, totalRunoffMm, peakRunoffMmh, peakElapsedHours };
+  return {
+    scheme,
+    totalRunoffMm: totals ? finite(totals.surface + totals.subsurface) : null,
+    peakRunoffMmh,
+    peakElapsedHours,
+    surfacePartitionMm: totals ? finite(totals.partitionRunoff) : null,
+    storageOverflowMm: totals ? finite(totals.storageOverflow) : null,
+    subsurfaceMm: totals ? finite(totals.subsurface) : null,
+    peakRainMmh,
+  };
 }
 
-function delta(value: number | null, baseline: number | null) {
+export function differenceFromBaseline(value: number | null, baseline: number | null) {
   return value === null || baseline === null ? null : finite(value - baseline);
 }
 
@@ -85,9 +100,9 @@ export function runCrossEvent(
       stepMinutes: runoffStep(forcing) * 60,
       rows: summaries.map((row, index) => ({
         ...row,
-        deltaTotalRunoffMm: index === 0 ? null : delta(row.totalRunoffMm, reference.totalRunoffMm),
-        deltaPeakRunoffMmh: index === 0 ? null : delta(row.peakRunoffMmh, reference.peakRunoffMmh),
-        deltaPeakHours: index === 0 ? null : delta(row.peakElapsedHours, reference.peakElapsedHours),
+        deltaTotalRunoffMm: index === 0 ? null : differenceFromBaseline(row.totalRunoffMm, reference.totalRunoffMm),
+        deltaPeakRunoffMmh: index === 0 ? null : differenceFromBaseline(row.peakRunoffMmh, reference.peakRunoffMmh),
+        deltaPeakHours: index === 0 ? null : differenceFromBaseline(row.peakElapsedHours, reference.peakElapsedHours),
       })),
     };
   });
