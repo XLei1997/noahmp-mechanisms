@@ -14,9 +14,12 @@ function processFromUrl() {
   return processes.find(entry => entry.id === route) ?? processes.find(entry => entry.id === "run") ?? processes[0];
 }
 
-export default function MechanismLab({initialRealEvent=false}:{initialRealEvent?:boolean}){
+export default function MechanismLab(){
   const [process, setProcess] = useState(processFromUrl);
   const demo = process.demo;
+  const stormUrl = new URL(window.location.href);
+  stormUrl.searchParams.delete("process");
+  const stormHref = demo === "run" ? "#process-lab" : "./" + stormUrl.search + "#process-lab";
 
   useEffect(() => {
     const section = document.getElementById(window.location.hash.slice(1));
@@ -41,7 +44,10 @@ export default function MechanismLab({initialRealEvent=false}:{initialRealEvent?
     <header className="ml-top">
       <div className="ml-top-inner">
         <a className="ml-brand" href="./"><span><Layers3 size={22}/></span><strong>Noah-MP</strong><small>Process Lab</small></a>
-        <a className="ml-return" href="#references">Sources and licenses</a>
+        <nav className="ml-top-links" aria-label="Site sections">
+          <a className="ml-return" href={stormHref}>Storm replays</a>
+          <a className="ml-return" href="#references" aria-label="Sources and licenses">Sources</a>
+        </nav>
       </div>
     </header>
     <div className="ml-container">
@@ -54,7 +60,7 @@ export default function MechanismLab({initialRealEvent=false}:{initialRealEvent?
       </section>
       <ProcessCatalog selected={process} onSelect={changeProcess}/>
       <section id="process-lab" className="pc-existing-lab" aria-label="Interactive process lab" hidden={!demo}>
-        <div hidden={demo !== "run"}><RunLab initialRealEvent={initialRealEvent}/></div>
+        <div hidden={demo !== "run"}><RunLab/></div>
         <Suspense fallback={<p className="ml-white-panel ml-loading" role="status">Loading comparison…</p>}>
           {demo === "ptp" && <OtherProcess kind="PTP" key={demo}/>}
           {demo === "rad" && <OtherProcess kind="RAD" key={demo}/>}

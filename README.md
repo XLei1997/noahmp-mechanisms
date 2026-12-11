@@ -14,18 +14,27 @@ Search by process, scheme, switch name, or source module. Each entry traces mode
 - **Ground snow cover** compares the Niu and Yang and scale-aware AR25 schemes across snow depths, densities and grid spacings. [Open comparison](https://xlei1997.github.io/noahmp-mechanisms/?process=cover)
 - **Snowpack compaction** compares Anderson and AR24 as two layers of dry snow settle at constant snow water equivalent. [Open comparison](https://xlei1997.github.io/noahmp-mechanisms/?process=compaction)
 - **Snow albedo** compares BATS and CLASS for direct and diffuse light in the visible and near-infrared bands. An optional snowfall refreshes the snow at hour 24. [Open comparison](https://xlei1997.github.io/noahmp-mechanisms/?process=albedo)
-- **Rainfall sources and CSV** lets you replay the 20 July 2021 Zhengzhou storm or import your own series. The CSV uses `time` for the start of a continuous, evenly spaced interval and `precip_mm` for its rainfall amount. Timestamps without an explicit offset use China Standard Time (UTC+08:00). Import and calculation run locally in the browser.
+- **Storm replays** opens the runoff lab. Use **Rainfall input** to choose among observed events from China, the United States, Germany and Japan. Two runoff schemes share the same input and assumed soil conditions. The replay clock uses the station's local time.
+- **Rainfall sources and CSV** provides the selected observation record, its credits and license, and a CSV download or import. The CSV uses `time` for the interval start and `precip_mm` for its rainfall amount. Downloads use explicit UTC timestamps. Imports interpret times with no offset as UTC+08:00. Import and calculation run locally in the browser.
 
 Add `?event=demo` to open the uniform rainfall example or `?event=zhengzhou-2021#run-principles` to open the runoff diagnostics for Zhengzhou.
 
-## What the storm replay represents
+## Observed storm replays
+
+The examples use point measurements from one station per event. Totals and peak intensities describe the displayed observation window. The time series drive a teaching soil column with assumed initial wetness and conductivity. A catchment flood reconstruction additionally requires spatial rainfall, soil information, streamflow observations and channel routing.
+
+- **Hurricane Harvey, United States, 2017.** NOAA U.S. Climate Reference Network, Port Aransas 32 NNE in coastal Texas. The replay uses 48 consecutive Hourly02 precipitation records across first landfall. [Station data](https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/2017/CRNH0203-2017-TX_Port_Aransas_32_NNE.txt)
+- **Western Germany storm, 2021.** DWD Climate Data Center, Cologne-Stammheim station 02968. The selected 24-hour window totals 156.6 mm. The lab aligns the intervals against the station's ten-minute record and preserves the hourly amounts. [DWD historical station archive](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/historical/stundenwerte_RR_02968_20081201_20240902_hist.zip)
+- **Typhoon Hagibis, Japan, 2019.** Japan Meteorological Agency Hakone AMeDAS station. The replay uses 24 fixed-hour observations on 12 October, totaling 922.5 mm. [JMA hourly observations](https://www.data.jma.go.jp/stats/etrn/view/hourly_a1.php?block_no=0390&day=12&month=10&prec_no=46&view=p1&year=2019)
+
+### Zhengzhou, China, 2021
 
 The replay uses 24 observed hourly amounts at the Zhengzhou National Meteorological Station, from 08:00 on 20 July to 08:00 on 21 July 2021 (UTC+08:00). The total is 624.1 mm and the 16:00–17:00 interval has the highest intensity, 201.9 mm/h. The demo selects the 24 hourly observations from the supplementary sheet and formats interval-start timestamps. The reported rainfall amounts are retained.
 
 - Zhang, C., Wang, Z., and Kong, N. (2026). *Urban Flood Resilience in Climate Transition Zones: Diagnosing a Precipitation Regime Shift Towards Re-Benchmarking Design Standards—Evidence from Zhengzhou, China*. *Water*, 18(19), 2428. Supplementary Table S2, sheet `S2_hourly_720event`. The source article is licensed under Creative Commons Attribution 4.0 International. [DOI](https://doi.org/10.3390/w18192428) · [Supplement](https://pub.mdpi-res.com/water/water-18-02428/article_deploy/water-18-02428-s001.zip) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - State Council Disaster Investigation Team (2022). *Investigation report on the 20 July 2021 extreme rainfall disaster in Zhengzhou, Henan*, section I. The report corroborates the 24-hour and hourly rainfall benchmarks. [Official report in Chinese](https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/202201/P020220121639049697767.pdf)
 
-The runoff results and pathway contributions come from a four-layer teaching soil column with an idealized aquifer. The initial soil wetness and hydraulic conductivity are assumed. The actual site conditions remain unconfirmed in the demo. A catchment flood reconstruction additionally requires spatial rainfall, soil information, streamflow observations and channel routing.
+The station's actual initial wetness and hydraulic conductivity remain unconfirmed in the demo.
 
 ## Model references and software notices
 

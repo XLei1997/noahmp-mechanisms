@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Compass, Droplets, GitCompare, Pause, Play, RotateCcw } from "lucide-react";
 import { Range, SchemeMark, Select, fixed } from "./controls";
 import { EventCard, EventToolbar } from "./event-controls";
 import Plot from "./plot";
 import type { DataLine } from "./plot";
-import { dateAt, eventPeakTime, rainStats, zhengzhouEvent } from "./rainfall";
+import { dateAt, eventPeakTime, rainStats } from "./rainfall";
 import type { RainEvent } from "./rainfall";
+import { eventFromId, eventIdFromLocation } from "./observed-events";
 import RunPrinciples from "./run-principles";
 import { drainHours, runoffStep, scenarios, simulateRunoff } from "./runoff";
 import type { Boundary, Conditions, RunFrame } from "./runoff";
@@ -95,12 +96,13 @@ function valueAt(frame:RunFrame, metric:Metric,cumulative:boolean) {
   return display.surface+display.subsurface;
 }
 
-export default function RunLab({initialRealEvent=false}:{initialRealEvent?:boolean}){
+export default function RunLab(){
   const [conditions,setConditions]=useState<Conditions>({...scenarios[0],boundary:"closed"});
-  const [forcing,setForcing]=useState<RainEvent|null>(initialRealEvent?zhengzhouEvent:null);
+  const eventRoute = useRef(eventIdFromLocation());
+  const [forcing,setForcing]=useState<RainEvent|null>(()=>eventFromId(eventRoute.current));
   const [customRain,setCustomRain]=useState<RainEvent|null>(null);
   const [a,setA]=useState<RunId>("RUN3"),[b,setB]=useState<RunId>("RUN1");
-  const [time,setTime]=useState(initialRealEvent?eventPeakTime(zhengzhouEvent):.75),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1);
+  const [time,setTime]=useState(()=>forcing?eventPeakTime(forcing):.75),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1);
   const [camera,setCamera]=useState<Camera>(defaultCamera),[focus,setFocus]=useState<Flow|null>(null);
   const [metric,setMetric]=useState<Metric>("Total runoff"),[cumulative,setCumulative]=useState(false);
   const frames=useMemo(()=>[simulateRunoff(conditions,a,forcing??undefined),simulateRunoff(conditions,b,forcing??undefined)] as const,[conditions,a,b,forcing]);
@@ -112,7 +114,7 @@ export default function RunLab({initialRealEvent=false}:{initialRealEvent?:boole
   const hasMMF=a==="RUN5"||b==="RUN5";
   const inStorm=currentA.rain>1e-8;
   const eventClock=forcing?dateAt(forcing,currentA.time):null;
-  const clock=eventClock ? eventClock+" (UTC+08:00, end of step)" : "Hour "+fixed(currentA.time,2);
+  const clock=forcing ? eventClock+" ("+forcing.clockLabel+", end of step)" : "Hour "+fixed(currentA.time,2);
   const stageState=frameIndex===0 ? "Start" : forcing&&frameIndex===frames[0].length-1 ? "End of record" : inStorm?"Raining":forcing?"Dry interval":"After rain";
   const activePreset=scenarios.find(s=>s.rain===conditions.rain&&s.wetness===conditions.wetness&&s.duration===conditions.duration&&s.conductivity===conditions.conductivity)?.name;
   const series=useMemo<DataLine[]>(()=>frames.map((path,i)=>({label:i===0?a:b,color:plotColors[i],xs:path.map(frame=>frame.time),
@@ -148,10 +150,31 @@ export default function RunLab({initialRealEvent=false}:{initialRealEvent?:boole
     setPlaying(false);
     setTime(Math.max(0,Math.min(end,Math.round(value/step)*step)));
   }
+  useEffect(()=>{
+    const updateFromHistory = () => {
+      const id = eventIdFromLocation();
+      if (id === eventRoute.current) return;
+      const event = eventFromId(id);
+      eventRoute.current = id;
+      setPlaying(false);
+      setForcing(event);
+      setTime(event ? eventPeakTime(event) : Math.min(.75, conditions.duration));
+    };
+    window.addEventListener("popstate", updateFromHistory);
+    return ()=>window.removeEventListener("popstate", updateFromHistory);
+  },[conditions.duration]);
+
   function selectForcing(event: RainEvent|null){
     setPlaying(false);
     setForcing(event);
     setTime(event?eventPeakTime(event):Math.min(.75,conditions.duration));
+    if (event?.id !== "custom") {
+      const url = new URL(window.location.href);
+      const id = event?.id ?? "demo";
+      url.searchParams.set("event", id);
+      eventRoute.current = id;
+      window.history.replaceState(window.history.state, "", url);
+    }
   }
   function importForcing(event:RainEvent){
     setCustomRain(event);
@@ -213,7 +236,7 @@ export default function RunLab({initialRealEvent=false}:{initialRealEvent?:boole
             <i style={{background:colors[flow]}}/>{flowLabels[flow]}</button>)}
         </div>
         {focus&&<p className="ml-stage-note">{flowDescriptions[focus]}</p>}
-        {forcing&&<div className="ml-event-clock"><time>{eventClock}</time><span>UTC+08:00 · {frameIndex===0?"Start of rainfall record":<>Rainfall intensity <b>{fixed(currentA.rain,2)} mm/h</b></>}</span></div>}
+        {forcing&&<div className="ml-event-clock"><time>{eventClock}</time><span>{forcing.clockLabel} · {frameIndex===0?"Start of rainfall record":<>Rainfall intensity <b>{fixed(currentA.rain,2)} mm/h</b></>}</span></div>}
         <div className="ml-timeline">
           <div className="ml-play-controls">
             <button className="ml-play" type="button" onClick={togglePlayback}>{playing?<Pause size={16} fill="currentColor"/>:<Play size={16} fill="currentColor"/>}{playing?"Pause":time>=end?"Replay":"Play"}</button>

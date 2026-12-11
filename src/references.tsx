@@ -1,4 +1,5 @@
-import { eventSource } from "./rainfall";
+import { observedEvents } from "./observed-events";
+import { RainSourceLinks } from "./event-controls";
 import { manualUrl, paperUrl } from "./schemes";
 import { releaseUrl, revision, snowReferences, upstreamFile, version } from "./model-baseline";
 
@@ -7,20 +8,18 @@ export default function References() {
     <section className="ml-white-panel ml-references" id="references" aria-labelledby="references-title">
       <h2 id="references-title">Sources and licenses</h2>
       <div className="ml-reference-grid">
-        <div>
-          <h3>Zhengzhou rainfall</h3>
-          <p>
-            Rainfall is transcribed from Supplementary Table S2 by Chunxia Zhang, Ziyu Wang and Nana Kong (2026).
-            The demo selects 24 hourly observations, formats interval-start times in UTC+08:00 and retains the original rainfall amounts.
-            The source article is licensed under CC BY 4.0.
-          </p>
-          <div className="ml-sources">
-            <a href={eventSource.paper} target="_blank" rel="noreferrer">Water 18(19), 2428 · doi:10.3390/w18192428</a>
-            <a href={eventSource.supplement} target="_blank" rel="noreferrer">Supplementary Table S2</a>
-            <a href={eventSource.license} target="_blank" rel="noreferrer">CC BY 4.0</a>
-            <a href={eventSource.report} target="_blank" rel="noreferrer">State Council investigation report (2022)</a>
+        <section className="ml-reference-events" aria-labelledby="event-sources">
+          <h3 id="event-sources">Rainfall data and attribution</h3>
+          <div className="ml-reference-event-grid">
+            {observedEvents.map(event =>
+              <article key={event.id}>
+                <h4>{event.shortTitle}</h4>
+                <p>{event.source.credit}</p>
+                <div className="ml-sources"><RainSourceLinks source={event.source}/></div>
+              </article>
+            )}
           </div>
-        </div>
+        </section>
         <div>
           <h3>Noah-MP methods</h3>
           <p>
