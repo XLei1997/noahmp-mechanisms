@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Compass, Download, GitCompare, Link2, Pause, Play, RotateCcw } from "lucide-react";
 import { Range, Select, fixed } from "./controls";
 import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useComparison } from "./comparison";
+import CrossEventLab from "./cross-event-lab";
 import { EventCard, EventToolbar } from "./event-controls";
 import Plot from "./plot";
 import type { DataLine } from "./plot";
@@ -20,6 +21,8 @@ import { upstreamFile, version } from "./model-baseline";
 import type { RunId } from "./schemes";
 import Terrain, { colors, defaultCamera } from "./terrain";
 import type { Camera, Flow } from "./terrain";
+
+const EventComparison = memo(CrossEventLab);
 
 const flowLabels: Record<Flow,string> = {
   rain: "Rainfall", infiltration: "Infiltration", surface: "Surface runoff", subsurface: "Subsurface runoff", lateral: "Lateral exchange",
@@ -327,6 +330,7 @@ export default function RunLab(){
       aria-pressed={baseline===preset.baseline&&comparisons.length===1&&comparisons[0]===preset.alternative}
       onClick={()=>comparison.setGroup(preset.baseline,[preset.alternative])}>{preset.name}</button>)}
       <nav className="comparison-quick-links" aria-label="Runoff results">
+        <a className="ml-quick-principles" href="#run-cross-events" onClick={()=>setPlaying(false)}>Compare events</a>
         <a className="ml-quick-principles" href="#run-results" onClick={()=>setPlaying(false)}>View charts</a>
         <a className="ml-quick-principles" href="#run-principles" onClick={()=>setPlaying(false)}><BookOpen size={15}/>View process contributions</a>
       </nav>
@@ -428,6 +432,7 @@ export default function RunLab(){
     </section>
     <RunPrinciples snapshots={snapshots} boundary={conditions.boundary} clock={clock}
       onFocus={flow=>{setFocus(flow);setPlaying(false);}}/>
+    <EventComparison baseline={baseline} comparisons={comparisons} conditions={conditions} customRain={customRain}/>
     <details className="ml-method ml-white-panel">
       <summary>Calculation notes and references</summary>
       <p>All selected schemes share the liquid input, initial soil wetness and saturated hydraulic conductivity. Initial wetness is expressed as a fraction of saturated water content. The time step is {fixed(step*60,2)} minutes.{" "}{forcing?"Rainfall is spread uniformly within each recorded interval. The simulation ends with the record.":"The simulation continues for "+drainHours+" hours after the rain stops."} Each scheme partitions the incoming water. Water beyond the surface layer's storage and downward transfer capacity is tracked as overflow.</p>

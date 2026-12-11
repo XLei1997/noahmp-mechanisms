@@ -14,6 +14,8 @@ In the runoff lab, **Copy experiment link** captures the baseline, ordered compa
 
 Download the displayed runoff chart with **Chart PNG**, the values plotted over the full run with **Time-series CSV**, and the cumulative table through the selected time with **Water balance CSV**. Exported values represent the teaching soil column.
 
+Open **Compare events** in the runoff lab to run the current baseline and comparisons across selected rainfall records. Each run uses the same soil and boundary conditions for every event. Total runoff is surface plus subsurface runoff accumulated over that event's simulation window. Peak runoff is the maximum of the combined step rates, and peak time is elapsed hours from the start to the end of the first peak step. Differences subtract that event's baseline. Use **Cross-event CSV** to download the metrics and common inputs for each event and scheme.
+
 - **Runoff and groundwater (RUN)** compares eight options using teaching soil columns. Rotate the scene, play rainfall and flow, or select a time step. Open **View principles** to trace the simulated fluxes.
 - **Rain and snow (PTP)** compares the Jordan, BATS, freezing-point and wet-bulb parameterizations using the official `ProcessAtmosForcing` routine. The prescribed-phase option accepts an external solid fraction and reports **Unconfirmed** until an input is supplied.
 - **Canopy radiation (RAD) and evaporation resistance (SFR)** use teaching calculations to illustrate shortwave passage through canopy gaps and the surface resistance to vapor transfer.

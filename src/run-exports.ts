@@ -1,4 +1,5 @@
 import { comparisonDash } from "./comparison";
+import type { CrossEventBatch } from "./cross-event";
 import type { DataLine } from "./plot";
 import type { RainEvent } from "./rainfall";
 import type { RunFrame } from "./runoff";
@@ -86,6 +87,45 @@ export function buildBalanceCsv(snapshots: readonly BalanceSnapshot[], fields: r
   ], balanceRows(snapshots, fields));
 }
 
+function* crossEventRows(batch: CrossEventBatch): Iterable<readonly CsvCell[]> {
+  const { baseline, conditions } = batch;
+  for (const event of batch.events) {
+    const { id, label, forcing } = event.input;
+    const source = forcing?.source;
+    const forcingType = source ? "observed_station" : forcing ? "imported_series_unverified" : "uniform_teaching_rainfall";
+    const eventColumns = [
+      id, label, forcingType, source ? forcing?.location : null, source?.label, source?.url, source?.credit,
+      utcSampleTime(forcing, 0), utcSampleTime(forcing, event.durationHours), forcing?.timeZone,
+      forcing?.intervalMinutes, event.durationHours, event.stepMinutes, event.rainfallMm,
+      forcing ? null : conditions.rain, forcing ? null : conditions.duration,
+    ];
+    for (const row of event.rows) {
+      yield [
+        ...eventColumns,
+        row.scheme, row.scheme === baseline ? "baseline" : "comparison", baseline, "Noah-MP Process Lab teaching soil column",
+        row.totalRunoffMm, row.peakRunoffMmh, row.peakElapsedHours,
+        row.peakElapsedHours == null ? null : utcSampleTime(forcing, row.peakElapsedHours),
+        row.deltaTotalRunoffMm, row.deltaPeakRunoffMmh, row.deltaPeakHours,
+        conditions.wetness, conditions.conductivity, conditions.boundary,
+      ];
+    }
+  }
+}
+
+export function buildCrossEventCsv(batch: CrossEventBatch) {
+  return serializeCsv([
+    "event_id", "event_title", "precipitation_input_type", "precipitation_station",
+    "precipitation_source", "precipitation_source_url", "precipitation_credit",
+    "event_start_utc", "simulation_end_utc", "display_time_zone",
+    "record_interval_minutes", "simulation_window_hours", "simulation_step_minutes", "rainfall_mm",
+    "uniform_rain_rate_mm_per_hour", "uniform_rain_duration_hours",
+    "scheme", "comparison_role", "baseline_scheme", "runoff_model",
+    "total_runoff_mm", "peak_runoff_mm_per_hour", "peak_elapsed_hours", "peak_step_end_utc",
+    "delta_total_runoff_mm", "delta_peak_runoff_mm_per_hour", "delta_peak_hours",
+    "initial_soil_wetness_percent", "saturated_hydraulic_conductivity_mm_per_hour", "run5_neighbor_boundary",
+  ], crossEventRows(batch));
+}
+
 function downloadBlob(blob: Blob, file: string, extension: ".csv" | ".png") {
   const base = file.replace(/[<>:"/\\|?*\u0000-\u001f]/gu, "-").trim().slice(0, 140) || "noah-mp";
   const url = URL.createObjectURL(blob);
@@ -113,6 +153,10 @@ export function downloadCurveCsv(series: readonly DataLine[], metadata: CurveMet
 
 export function downloadBalanceCsv(snapshots: readonly BalanceSnapshot[], fields: readonly BalanceField[], name: string) {
   downloadCsv(buildBalanceCsv(snapshots, fields), name);
+}
+
+export function downloadCrossEventCsv(batch: CrossEventBatch) {
+  downloadCsv(buildCrossEventCsv(batch), "noah-mp-cross-event-summary.csv");
 }
 
 const titleFont = "600 20px system-ui, sans-serif";
