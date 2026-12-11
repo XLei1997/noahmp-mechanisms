@@ -61,9 +61,9 @@ async function drawSvg(
   }
 }
 
-export async function downloadCrossEventChartPng(
-  svg: SVGSVGElement, title: string, legend: readonly ChartLegendItem[], filename: string,
-): Promise<void> {
+export async function buildCrossEventChartPng(
+  svg: SVGSVGElement, title: string, legend: readonly ChartLegendItem[],
+): Promise<Blob> {
   // Use the full vector viewport even when the on-screen chart has horizontal scrolling.
   const { width: chartWidth, height: chartHeight } = svg.viewBox.baseVal;
   if (!Number.isFinite(chartWidth) || !Number.isFinite(chartHeight) || chartWidth <= 0 || chartHeight <= 0) {
@@ -121,11 +121,17 @@ export async function downloadCrossEventChartPng(
 
   const chartLeft = padding + (contentWidth - chartWidth) / 2;
   await drawSvg(context, svg, chartLeft, chartTop, chartWidth, chartHeight, scale);
-  const png = await new Promise<Blob>((resolve, reject) => {
+  return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(blob => {
       if (blob) resolve(blob);
       else reject(new Error("The browser could not encode the comparison chart as a PNG."));
     }, "image/png");
   });
+}
+
+export async function downloadCrossEventChartPng(
+  svg: SVGSVGElement, title: string, legend: readonly ChartLegendItem[], filename: string,
+): Promise<void> {
+  const png = await buildCrossEventChartPng(svg, title, legend);
   downloadBlob(png, filename, ".png");
 }

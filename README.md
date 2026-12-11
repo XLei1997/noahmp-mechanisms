@@ -20,6 +20,8 @@ Total runoff is surface plus subsurface runoff accumulated over the displayed si
 
 After running a batch and choosing a chart metric, use **Copy cross-event link**. Opening the link restores the selected records, baseline, comparison order, soil and boundary settings, and metric, then runs the batch and opens the results. If the batch includes an imported CSV, the link also contains its event name and rainfall series. After changing a rainfall input, soil setting, or scheme, rerun the batch before sharing.
 
+Use **Download comparison report** in the chart toolbar to get a ZIP archive of the current comparison. Extract it and open `report.html` to read the event sources, model settings and metric definitions, view the selected metric's charts, and follow the reproduction link. The archive also includes the PNG images, the full cross-event CSV, and the link in a text file. When the batch has only a baseline scheme, the report includes the grouped chart and explains which input the difference heatmap requires.
+
 - **Runoff and groundwater (RUN)** compares eight options using teaching soil columns. Rotate the scene, play rainfall and flow, or select a time step. Open **View principles** to trace the simulated fluxes.
 - **Rain and snow (PTP)** compares the Jordan, BATS, freezing-point and wet-bulb parameterizations using the official `ProcessAtmosForcing` routine. The prescribed-phase option accepts an external solid fraction and reports **Unconfirmed** until an input is supplied.
 - **Canopy radiation (RAD) and evaporation resistance (SFR)** use teaching calculations to illustrate shortwave passage through canopy gaps and the surface resistance to vapor transfer.

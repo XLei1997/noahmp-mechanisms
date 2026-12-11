@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { comparisonColor } from "./comparison";
 import type { CrossEventBatch, CrossEventMetrics, CrossEventResult } from "./cross-event";
 import { dateAt } from "./rainfall";
-import { downloadCrossEventChartPng } from "./cross-event-image";
+import { buildCrossEventChartPng, downloadCrossEventChartPng } from "./cross-event-image";
 import "./cross-event-charts.css";
 
 const metrics = {
@@ -270,13 +270,14 @@ function DifferenceHeatmap({ batch, data, metric, controls }: {
   </svg>;
 }
 
-export default function CrossEventCharts({ batch, exportEnabled, metricKey, onMetricChange }: {
+export default function CrossEventCharts({ batch, exportEnabled, metricKey, onMetricChange, onDownloadReport }: {
   batch: CrossEventBatch;
   exportEnabled: boolean;
   metricKey: CrossEventMetric;
   onMetricChange: (metric: CrossEventMetric) => void;
+  onDownloadReport?: (images: { bars: Blob; heatmap: Blob | null }) => Promise<void>;
 }) {
-  const [saving, setSaving] = useState<Chart | null>(null);
+  const [saving, setSaving] = useState<Chart | "report" | null>(null);
   const [message, setMessage] = useState("");
   const metric = metrics[metricKey];
   const schemes = [batch.baseline, ...batch.comparisons];
@@ -294,19 +295,44 @@ export default function CrossEventCharts({ batch, exportEnabled, metricKey, onMe
     setMessage("");
   }
 
+  function chartTitle(chart: Chart) {
+    const { wetness, conductivity, boundary } = batch.conditions;
+    const setup = wetness + "% initial soil wetness · Ksat " + conductivity + " mm/h"
+      + (schemes.includes("RUN5") ? " · RUN5 " + bounds[boundary] : "");
+    const title = metric.label + (chart === "bars" ? " by rainfall event" : " difference by rainfall event");
+    return title + " · " + setup;
+  }
+
   async function download(chart: Chart) {
     const svg = chart === "bars" ? bars.svg.current : heatmap.svg.current;
     if (!exportEnabled || !svg || saving) return;
     setMessage("");
     setSaving(chart);
-    const setup = batch.conditions.wetness + "% initial soil wetness · Ksat " + batch.conditions.conductivity + " mm/h"
-      + (schemes.includes("RUN5") ? " · RUN5 " + bounds[batch.conditions.boundary] : "");
-    const title = metric.label + (chart === "bars" ? " by rainfall event" : " difference by rainfall event");
     try {
-      await downloadCrossEventChartPng(svg, title + " · " + setup, chart === "bars" ? legend : [],
+      await downloadCrossEventChartPng(svg, chartTitle(chart), chart === "bars" ? legend : [],
         "noah-mp-cross-event-" + metricKey + "-" + chart + ".png");
     } catch {
       setMessage("The chart could not be downloaded. Try exporting it again.");
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  async function downloadReport() {
+    const barsSvg = bars.svg.current;
+    const heatmapSvg = differenceData.length ? heatmap.svg.current : null;
+    if (!exportEnabled || saving || !onDownloadReport || !barsSvg || (differenceData.length && !heatmapSvg)) return;
+    setMessage("");
+    setSaving("report");
+    try {
+      // Each rasterizer snapshots its SVG synchronously before starting image decoding.
+      const [barImage, heatmapImage] = await Promise.all([
+        buildCrossEventChartPng(barsSvg, chartTitle("bars"), legend),
+        heatmapSvg ? buildCrossEventChartPng(heatmapSvg, chartTitle("heatmap"), []) : null,
+      ]);
+      await onDownloadReport({ bars: barImage, heatmap: heatmapImage });
+    } catch {
+      setMessage("The comparison report could not be downloaded. Try exporting it again.");
     } finally {
       setSaving(null);
     }
@@ -317,10 +343,14 @@ export default function CrossEventCharts({ batch, exportEnabled, metricKey, onMe
       <h4 id="xec-title">Cross-event charts</h4>
       <label className="xec-metric">
         <span>Chart metric</span>
-        <select value={metricKey} onChange={event => setMetric(event.target.value as CrossEventMetric)}>
+        <select value={metricKey} disabled={saving === "report"} onChange={event => setMetric(event.target.value as CrossEventMetric)}>
           {Object.entries(metrics).map(([key, item]) => <option key={key} value={key}>{item.label} ({item.unit})</option>)}
         </select>
       </label>
+      {onDownloadReport && <button className="ml-export-button" type="button" onClick={() => void downloadReport()}
+        disabled={!exportEnabled || saving !== null} aria-label="Download comparison report">
+        <Download size={15} aria-hidden="true"/>{saving === "report" ? "Preparing report…" : "Download comparison report"}
+      </button>}
     </div>
     {message && <p className="ml-export-error" role="alert">{message}</p>}
     <div className="xec-charts" data-stack={batch.events.length > 4 || schemes.length > 5}>

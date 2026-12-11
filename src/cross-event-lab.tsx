@@ -8,13 +8,15 @@ import CrossEventCharts from "./cross-event-charts";
 import type { CrossEventMetric } from "./cross-event-charts";
 import { makeCrossEventLink } from "./cross-event-link";
 import type { CrossEventLinkState } from "./cross-event-link";
+import { buildCrossEventReportHtml } from "./cross-event-report";
 import { droughtEvents, stormEvents } from "./observed-events";
 import { dateAt, rainStats } from "./rainfall";
 import type { ObservedRainEvent, RainEvent } from "./rainfall";
-import { downloadCrossEventCsv } from "./run-exports";
+import { buildCrossEventCsv, downloadBlob, downloadCrossEventCsv } from "./run-exports";
 import { drainHours } from "./runoff";
 import type { Conditions } from "./runoff";
 import type { RunId } from "./schemes";
+import { makeZip } from "./zip";
 import "./cross-event.css";
 
 type CrossEventLabProps = {
@@ -57,6 +59,17 @@ function sameSetup(batch: CrossEventBatch, cases: readonly CrossEventCase[], pro
     && batch.conditions.wetness === conditions.wetness
     && batch.conditions.conductivity === conditions.conductivity
     && batch.conditions.boundary === conditions.boundary;
+}
+
+function comparisonLink(batch: CrossEventBatch, metric: CrossEventMetric) {
+  return makeCrossEventLink({
+    eventIds: batch.events.map(({ input }) => input.id),
+    baseline: batch.baseline,
+    comparisons: batch.comparisons,
+    conditions: batch.conditions,
+    customRain: batch.events.find(({ input }) => input.id === "custom")?.input.forcing ?? null,
+    metric,
+  }, window.location.href);
 }
 
 function CaseSummary({ input, conditions }: { input: CrossEventCase; conditions: Conditions }) {
@@ -230,14 +243,7 @@ export default function CrossEventLab(props: CrossEventLabProps) {
     if (!batch || stale) return;
     let url: string;
     try {
-      url = makeCrossEventLink({
-        eventIds: batch.events.map(({ input }) => input.id),
-        baseline: batch.baseline,
-        comparisons: batch.comparisons,
-        conditions: batch.conditions,
-        customRain: batch.events.find(({ input }) => input.id === "custom")?.input.forcing ?? null,
-        metric,
-      }, window.location.href);
+      url = comparisonLink(batch, metric);
     } catch (error) {
       const message = error instanceof Error ? error.message : "The comparison could not be saved as a link.";
       setShare({ batch, metric, url: "", message });
@@ -249,6 +255,22 @@ export default function CrossEventLab(props: CrossEventLabProps) {
     } catch {
       setShare({ batch, metric, url, message: "Select and copy the cross-event link below." });
     }
+  }
+
+  async function downloadReport(images: { bars: Blob; heatmap: Blob | null }) {
+    if (!batch || stale) return;
+    const url = comparisonLink(batch, metric);
+    const bars = "grouped-bars.png";
+    const heatmap = images.heatmap ? "difference-heatmap.png" : null;
+    const files: { name: string; data: string | Blob }[] = [
+      { name: "report.html", data: buildCrossEventReportHtml(batch, metric, url, { bars, heatmap }) },
+      { name: bars, data: images.bars },
+      { name: "cross-event-summary.csv", data: "\uFEFF" + buildCrossEventCsv(batch) },
+      { name: "reproduce-link.txt", data: url + "\r\n" },
+    ];
+    if (images.heatmap && heatmap) files.push({ name: heatmap, data: images.heatmap });
+    const zip = await makeZip(files);
+    downloadBlob(zip, "noah-mp-cross-event-report", ".zip");
   }
 
   return <section id="run-cross-events" className="ml-white-panel xe-panel" aria-labelledby="xe-title">
@@ -317,7 +339,8 @@ export default function CrossEventLab(props: CrossEventLabProps) {
         <p role="status">{showShared && "Shared comparison loaded · "}{batch.events.length} rainfall {batch.events.length === 1 ? "input" : "inputs"} · {batch.comparisons.length + 1} {batch.comparisons.length === 0 ? "scheme" : "schemes"}</p>
       </header>
       <SetupSummary {...batch}/>
-      <CrossEventCharts batch={batch} exportEnabled={!stale} metricKey={metric} onMetricChange={setMetric}/>
+      <CrossEventCharts batch={batch} exportEnabled={!stale} metricKey={metric} onMetricChange={setMetric}
+        onDownloadReport={downloadReport}/>
       <CrossEventTable batch={batch}/>
     </div>}
     <p className="xe-method">
