@@ -10,6 +10,10 @@ Search by process, scheme, switch name, or source module. Each entry traces mode
 
 Choose a **Baseline scheme** and add any available comparison schemes. Remove individual comparisons while keeping the baseline visible. The baseline uses a solid line and alternatives use numbered badges and dashed curves. The runoff lab offers **Show differences from baseline** and reports cumulative differences in the water-balance table.
 
+In the runoff lab, **Copy experiment link** captures the baseline, ordered comparison schemes, rainfall input, soil and boundary settings, selected time and chart view. The receiving browser restores the experiment paused at that time and recalculates the curves. Shared links for an imported event contain its name and rainfall observations. They can be long for dense time series.
+
+Download the displayed runoff chart with **Chart PNG**, the values plotted over the full run with **Time-series CSV**, and the cumulative table through the selected time with **Water balance CSV**. Exported values represent the teaching soil column.
+
 - **Runoff and groundwater (RUN)** compares eight options using teaching soil columns. Rotate the scene, play rainfall and flow, or select a time step. Open **View principles** to trace the simulated fluxes.
 - **Rain and snow (PTP)** compares the Jordan, BATS, freezing-point and wet-bulb parameterizations using the official `ProcessAtmosForcing` routine. The prescribed-phase option accepts an external solid fraction and reports **Unconfirmed** until an input is supplied.
 - **Canopy radiation (RAD) and evaporation resistance (SFR)** use teaching calculations to illustrate shortwave passage through canopy gaps and the surface resistance to vapor transfer.

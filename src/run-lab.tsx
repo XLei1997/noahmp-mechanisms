@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Compass, Droplets, GitCompare, Pause, Play, RotateCcw } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Compass, Download, GitCompare, Link2, Pause, Play, RotateCcw } from "lucide-react";
 import { Range, Select, fixed } from "./controls";
 import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useComparison } from "./comparison";
 import { EventCard, EventToolbar } from "./event-controls";
@@ -8,6 +8,9 @@ import type { DataLine } from "./plot";
 import { dateAt, eventPeakTime, rainStats } from "./rainfall";
 import type { RainEvent } from "./rainfall";
 import { eventFromId, eventIdFromLocation } from "./observed-events";
+import { makeExperimentLink, readExperimentHash, runMetrics } from "./run-experiment";
+import type { RunMetric } from "./run-experiment";
+import { balanceValue, downloadBalanceCsv, downloadCurveCsv, downloadCurvePng } from "./run-exports";
 import RunPrinciples from "./run-principles";
 import type { RunSnapshot } from "./run-principles";
 import { drainHours, runoffStep, scenarios, simulateRunoff } from "./runoff";
@@ -34,8 +37,6 @@ const comparePresets: {name:string;baseline:RunId;alternative:RunId}[] = [
   {name:"VIC / Dynamic VIC",baseline:"RUN6",alternative:"RUN8"},
 ];
 const comparisonOptions = schemeOptions.map(scheme=>({id:scheme.id,label:scheme.id+" · "+scheme.name}));
-const metrics = ["Total runoff","Surface runoff","Subsurface runoff","Infiltration","Storage change"] as const;
-type Metric = typeof metrics[number];
 
 function Scene({index,id,frame,camera,rotate,focus,playing}:{
   index:number;id:RunId;frame:RunFrame;camera:Camera;rotate:(yaw:number,tilt:number)=>void;focus:Flow|null;playing:boolean;
@@ -78,27 +79,25 @@ const budgetFields: {label:string; key:keyof RunFrame["totals"]|"totalRunoff"; d
   {label:"Residual",key:"residual"},
 ];
 
-function budgetValue(frame:RunFrame, key:typeof budgetFields[number]["key"]) {
-  return key==="totalRunoff" ? frame.totals.surface+frame.totals.subsurface : frame.totals[key];
-}
-
 function signedDifference(value:number) {
   if (Math.abs(value)<.05) return "0.0";
   return (value>0?"+":"−")+fixed(Math.abs(value));
 }
 
-function Budget({snapshots,showLateral}: {snapshots:readonly RunSnapshot[];showLateral:boolean}){
+function Budget({snapshots,showLateral,filename}: {snapshots:readonly RunSnapshot[];showLateral:boolean;filename:string}){
   const baseline=snapshots[0];
   const fields=budgetFields.filter(field=>field.key!=="lateral" || showLateral);
   return <section className="ml-white-panel ml-budget" aria-label="Cumulative water balance">
-    <div className="ml-panel-heading"><div><h3>Cumulative water balance</h3><p>0–{fixed(baseline.frame.time,2)} h · mm</p></div><Droplets size={20}/></div>
+    <div className="ml-panel-heading"><div><h3>Cumulative water balance</h3><p>0–{fixed(baseline.frame.time,2)} h · mm</p></div>
+      <button className="ml-export-button" type="button" onClick={()=>downloadBalanceCsv(snapshots,fields,filename)}><Download size={15}/> Water balance CSV</button>
+    </div>
     <div className="ml-budget-table-wrap" role="region" aria-label="Water balance by scheme" tabIndex={0}>
       <table><thead><tr><th scope="col">Component</th>{snapshots.map(({id},index)=><th scope="col" key={id}><SchemeBadge index={index}/> {id}</th>)}</tr></thead>
         <tbody>{fields.map(({label,key,difference})=><tr key={key}><th scope="row">{label}</th>
           {snapshots.map(({id,frame},index)=>{
-            const value=budgetValue(frame,key);
+            const value=balanceValue(frame,key);
             return <td key={id}>{fixed(value,key==="residual"?3:1)}
-              {index>0&&difference&&<> <small className="comparison-delta">({signedDifference(value-budgetValue(baseline.frame,key))})</small></>}
+              {index>0&&difference&&<> <small className="comparison-delta">({signedDifference(value-balanceValue(baseline.frame,key))})</small></>}
             </td>;
           })}
         </tr>)}</tbody>
@@ -109,7 +108,7 @@ function Budget({snapshots,showLateral}: {snapshots:readonly RunSnapshot[];showL
   </section>;
 }
 
-function valueAt(frame:RunFrame, metric:Metric,cumulative:boolean) {
+function valueAt(frame:RunFrame, metric:RunMetric,cumulative:boolean) {
   const display=cumulative||metric==="Storage change" ? frame.totals : frame;
   if(metric==="Surface runoff")return display.surface;
   if(metric==="Subsurface runoff")return display.subsurface;
@@ -119,17 +118,28 @@ function valueAt(frame:RunFrame, metric:Metric,cumulative:boolean) {
 }
 
 export default function RunLab(){
-  const [conditions,setConditions]=useState<Conditions>({...scenarios[0],boundary:"closed"});
+  const [initialLink] = useState(()=>readExperimentHash(window.location.hash));
+  const initial = initialLink.experiment;
+  const [conditions,setConditions]=useState<Conditions>(initial?.conditions ?? {...scenarios[0],boundary:"closed"});
   const eventRoute = useRef(eventIdFromLocation());
-  const [forcing,setForcing]=useState<RainEvent|null>(()=>eventFromId(eventRoute.current));
-  const [customRain,setCustomRain]=useState<RainEvent|null>(null);
-  const comparison=useComparison<RunId>("RUN3",["RUN1"]);
-  const {baseline,comparisons,selected}=comparison;
-  const [time,setTime]=useState(()=>forcing?eventPeakTime(forcing):.75),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1);
+  const experimentRoute = useRef(window.location.hash.startsWith("#experiment=") ? window.location.hash : "");
+  const [forcing,setForcing]=useState<RainEvent|null>(()=>initial ? initial.forcing : eventFromId(eventRoute.current));
+  const [customRain,setCustomRain]=useState<RainEvent|null>(()=>initial?.forcing?.id==="custom" ? initial.forcing : null);
+  const comparison=useComparison<RunId>(initial?.baseline ?? "RUN3",initial?.comparisons ?? ["RUN1"]);
+  const {baseline,comparisons,selected,setGroup}=comparison;
+  const [time,setTime]=useState(()=>initial?.time ?? (forcing ? eventPeakTime(forcing) : .75)),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1);
   const [camera,setCamera]=useState<Camera>(defaultCamera),[focus,setFocus]=useState<Flow|null>(null);
-  const [metric,setMetric]=useState<Metric>("Total runoff"),[cumulative,setCumulative]=useState(false);
-  const [difference,setDifference]=useState(false);
+  const [metric,setMetric]=useState<RunMetric>(initial?.metric ?? "Total runoff"),[cumulative,setCumulative]=useState(initial?.cumulative ?? false);
+  const [difference,setDifference]=useState(initial?.difference ?? false);
+  const [linkInvalid,setLinkInvalid]=useState(initialLink.invalid);
+  const [shareMessage,setShareMessage]=useState(initial ? "Shared experiment loaded." : "");
+  const [manualLink,setManualLink]=useState("");
+  const [chartMessage,setChartMessage]=useState("");
+  const curveCanvas=useRef<HTMLCanvasElement>(null);
   const showDifference=difference&&comparisons.length>0;
+  const cumulativeView=cumulative||metric==="Storage change";
+  const unit=cumulativeView?"mm":"mm/h";
+  const exportPrefix="noah-mp-"+(forcing?.id ?? "uniform-rainfall");
   const simulations=useMemo(()=>[baseline,...comparisons].map(id=>({
     id,frames:simulateRunoff(conditions,id,forcing??undefined),
   })),[conditions,baseline,comparisons,forcing]);
@@ -191,6 +201,34 @@ export default function RunLab(){
   useEffect(()=>{
     const updateFromHistory = () => {
       const id = eventIdFromLocation();
+      const hash = window.location.hash;
+      if (hash.startsWith("#experiment=")) {
+        if (hash === experimentRoute.current) return;
+        experimentRoute.current = hash;
+        eventRoute.current = id;
+        const decoded = readExperimentHash(hash);
+        setLinkInvalid(decoded.invalid);
+        setManualLink("");
+        const experiment = decoded.experiment;
+        if (!experiment) {
+          setShareMessage("");
+          return;
+        }
+        setPlaying(false);
+        setGroup(experiment.baseline, experiment.comparisons);
+        setConditions(experiment.conditions);
+        setForcing(experiment.forcing);
+        if (experiment.forcing?.id === "custom") setCustomRain(experiment.forcing);
+        setTime(experiment.time);
+        setMetric(experiment.metric);
+        setCumulative(experiment.cumulative);
+        setDifference(experiment.difference);
+        setShareMessage("Shared experiment loaded.");
+        setChartMessage("");
+        return;
+      }
+      experimentRoute.current = "";
+      setLinkInvalid(false);
       if (id === eventRoute.current) return;
       const event = eventFromId(id);
       eventRoute.current = id;
@@ -199,18 +237,32 @@ export default function RunLab(){
       setTime(event ? eventPeakTime(event) : Math.min(.75, conditions.duration));
     };
     window.addEventListener("popstate", updateFromHistory);
-    return ()=>window.removeEventListener("popstate", updateFromHistory);
-  },[conditions.duration]);
+    window.addEventListener("hashchange", updateFromHistory);
+    return ()=>{
+      window.removeEventListener("popstate", updateFromHistory);
+      window.removeEventListener("hashchange", updateFromHistory);
+    };
+  },[conditions.duration,setGroup]);
 
   function selectForcing(event: RainEvent|null){
     setPlaying(false);
     setForcing(event);
     setTime(event?eventPeakTime(event):Math.min(.75,conditions.duration));
+    setManualLink("");
+    setShareMessage("");
+    setLinkInvalid(false);
+    const url = new URL(window.location.href);
+    const hadExperiment = url.hash.startsWith("#experiment=");
+    if (hadExperiment) {
+      url.hash = "process-lab";
+      experimentRoute.current = "";
+    }
     if (event?.id !== "custom") {
-      const url = new URL(window.location.href);
       const id = event?.id ?? "demo";
       url.searchParams.set("event", id);
       eventRoute.current = id;
+      window.history.replaceState(window.history.state, "", url);
+    } else if (hadExperiment) {
       window.history.replaceState(window.history.state, "", url);
     }
   }
@@ -226,10 +278,51 @@ export default function RunLab(){
   function rotate(x:number,y:number){
     setCamera(old=>({yaw:Math.min(1.06,Math.max(-1.06,old.yaw+x)),tilt:Math.min(.82,Math.max(.34,old.tilt+y))}));
   }
+
+  async function copyExperiment() {
+    setPlaying(false);
+    setManualLink("");
+    setShareMessage("");
+    try {
+      const link = makeExperimentLink({
+        baseline, comparisons, forcing, conditions, time:currentBaseline.time, metric, cumulative, difference:showDifference,
+      },window.location.href);
+      setManualLink(link);
+      try {
+        await navigator.clipboard.writeText(link);
+        setShareMessage(link.length > 8000 ? "Experiment link copied. This link contains the imported rainfall record and may be long." : "Experiment link copied.");
+      } catch {
+        setShareMessage("Select and copy this experiment link.");
+      }
+    } catch {
+      setShareMessage("The current experiment could not be saved as a link.");
+    }
+  }
+
+  async function exportChart() {
+    const canvas = curveCanvas.current;
+    if (!canvas) return;
+    const label = (forcing?.title ?? "Uniform rainfall") + " | " + metric
+      + " (" + unit + ")" + (showDifference ? " · difference from " + baseline : "");
+    try {
+      await downloadCurvePng(canvas,label,series,exportPrefix+"-curve.png");
+      setChartMessage("");
+    } catch {
+      setChartMessage("The chart image could not be generated. The time-series CSV is available below.");
+    }
+  }
+
   return <section className="ml-run" aria-label="Runoff and groundwater">
     <EventToolbar event={forcing} custom={customRain} onSelect={selectForcing} onImport={importForcing} onPrinciples={()=>setPlaying(false)}/>
     {forcing&&<EventCard event={forcing} onTime={scrub}/>}
     <ComparisonPicker options={comparisonOptions} comparison={comparison}/>
+    <div className="ml-share-row">
+      <button type="button" className="ml-export-button" onClick={()=>void copyExperiment()}><Link2 size={16}/> Copy experiment link</button>
+      {!shareMessage && forcing?.id==="custom" && <p>Imported rainfall values and the event name are included in the link.</p>}
+      {shareMessage && <p role="status">{shareMessage}</p>}
+      {linkInvalid && <p role="alert">This experiment link could not be restored. Check that you have the complete link.</p>}
+      {manualLink && <textarea rows={2} readOnly aria-label="Experiment link" value={manualLink} onFocus={event=>event.currentTarget.select()}/>}
+    </div>
     <div className="ml-quick-compare"><GitCompare size={17}/><span>Preset comparisons</span>{comparePresets.map(preset=><button key={preset.name} type="button"
       aria-pressed={baseline===preset.baseline&&comparisons.length===1&&comparisons[0]===preset.alternative}
       onClick={()=>comparison.setGroup(preset.baseline,[preset.alternative])}>{preset.name}</button>)}
@@ -307,8 +400,8 @@ export default function RunLab(){
           <div><h3>Flux and storage over time</h3><p>{showDifference
             ? "Each line shows the scheme value minus the "+baseline+" baseline at the same time."
             : "Select a point on the chart to inspect the soil columns at that time."}</p></div>
-          <select aria-label="Chart variable" value={metric} onChange={event=>setMetric(event.target.value as Metric)}>
-            {metrics.map(value=><option key={value}>{value}</option>)}
+          <select aria-label="Chart variable" value={metric} onChange={event=>setMetric(event.target.value as RunMetric)}>
+            {runMetrics.map(value=><option key={value}>{value}</option>)}
           </select>
         </div>
         <div className="ml-chart-controls">
@@ -322,11 +415,16 @@ export default function RunLab(){
         </label>}
         {forcing&&<div className="ml-event-hyetograph"><h4>Shared rainfall input</h4><Plot series={rainSeries} minX={0} maxX={end} unit="mm/h" xUnit="Elapsed time (h)"
           cursor={currentBaseline.time} onScrub={scrub} label="Rainfall intensity by interval with the selected time highlighted"/></div>}
-        <Plot series={series} minX={0} maxX={end} rainEnd={forcing?undefined:conditions.duration} unit={cumulative||metric==="Storage change"?"mm":"mm/h"}
+        <Plot exportCanvas={curveCanvas} series={series} minX={0} maxX={end} rainEnd={forcing?undefined:conditions.duration} unit={unit}
           xUnit="Time (h)" cursor={currentBaseline.time} onScrub={scrub}
           label={metric+(showDifference?" difference from "+baseline:" for "+selected.join(", "))}/>
+        <div className="ml-curve-exports">
+          <button className="ml-export-button" type="button" onClick={()=>void exportChart()}><Download size={15}/> Chart PNG</button>
+          <button className="ml-export-button" type="button" onClick={()=>downloadCurveCsv(series,{metric,mode:cumulativeView?"cumulative":"rate",unit,forcing,difference:showDifference},exportPrefix+"-time-series.csv")}><Download size={15}/> Time-series CSV</button>
+        </div>
+        {chartMessage && <p className="ml-export-error" role="alert">{chartMessage}</p>}
       </div>
-      <Budget snapshots={snapshots} showLateral={includeLateral}/>
+      <Budget snapshots={snapshots} showLateral={includeLateral} filename={exportPrefix+"-water-balance.csv"}/>
     </section>
     <RunPrinciples snapshots={snapshots} boundary={conditions.boundary} clock={clock}
       onFocus={flow=>{setFocus(flow);setPlaying(false);}}/>

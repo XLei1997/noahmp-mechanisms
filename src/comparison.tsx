@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { LockKeyhole, Plus, X } from "lucide-react";
 import "./comparison.css";
@@ -28,7 +28,7 @@ export function useComparison<T extends SchemeId>(initialBaseline: T, initialCom
       : [...current.comparisons, id];
     return group(current.baseline, next);
   });
-  const setGroup = (id: T, next: readonly T[]) => setConfiguration(group(id, next));
+  const setGroup = useCallback((id: T, next: readonly T[]) => setConfiguration(group(id, next)), []);
 
   return { baseline, comparisons, selected, setBaseline, toggleComparison, removeComparison, setGroup };
 }

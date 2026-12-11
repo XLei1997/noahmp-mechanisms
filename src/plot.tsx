@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 import { comparisonDash } from "./comparison";
 
 export type DataLine = { label: string; color: string; xs: readonly number[]; values: readonly (number | null)[]; binHours?: number; comparison?: number };
@@ -13,6 +14,7 @@ type PlotProps = {
   rainEnd?: number;
   onScrub?: (x: number) => void;
   label: string;
+  exportCanvas?: RefObject<HTMLCanvasElement | null>;
 };
 
 const pad = { left: 51, right: 22, top: 23, bottom: 35 };
@@ -135,7 +137,8 @@ function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: Plot
 }
 
 export default function Plot(props: PlotProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const ownCanvas = useRef<HTMLCanvasElement>(null);
+  const canvasRef = props.exportCanvas ?? ownCanvas;
   const current = useRef(props);
   const refresh = useRef<(() => void) | null>(null);
   useEffect(() => { current.current=props;refresh.current?.(); },[props]);
@@ -155,7 +158,7 @@ export default function Plot(props: PlotProps) {
     };
     const ro=new ResizeObserver(setup);ro.observe(canvas);setup();
     return()=>{ro.disconnect();refresh.current=null;};
-  },[]);
+  },[canvasRef]);
   return <canvas ref={canvasRef} className={"ml-plot"+(props.onScrub ? " ml-plot-scrub" : "")} role="img" aria-label={props.label}
     onPointerDown={event=>{
       if(!props.onScrub)return;

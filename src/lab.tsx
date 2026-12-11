@@ -10,7 +10,7 @@ const OtherProcess = lazy(()=>import("./other-process"));
 const SnowLab = lazy(()=>import("./snow-lab"));
 
 function processFromUrl() {
-  const route = new URLSearchParams(window.location.search).get("process")?.toLowerCase();
+  const route = window.location.hash.startsWith("#experiment=") ? "run" : new URLSearchParams(window.location.search).get("process")?.toLowerCase();
   return processes.find(entry => entry.id === route) ?? processes.find(entry => entry.id === "run") ?? processes[0];
 }
 
@@ -22,12 +22,26 @@ export default function MechanismLab(){
   const stormHref = demo === "run" ? "#process-lab" : "./" + stormUrl.search + "#process-lab";
 
   useEffect(() => {
-    const section = document.getElementById(window.location.hash.slice(1));
+    const section = document.getElementById(window.location.hash.startsWith("#experiment=") ? "process-lab" : window.location.hash.slice(1));
     section?.scrollIntoView();
-    const onHistory = () => setProcess(processFromUrl());
+    const onHistory = () => {
+      setProcess(processFromUrl());
+      if (window.location.hash.startsWith("#experiment=")) {
+        document.getElementById("process-lab")?.scrollIntoView();
+      }
+    };
     window.addEventListener("popstate", onHistory);
-    return () => window.removeEventListener("popstate", onHistory);
+    window.addEventListener("hashchange", onHistory);
+    return () => {
+      window.removeEventListener("popstate", onHistory);
+      window.removeEventListener("hashchange", onHistory);
+    };
   }, []);
+  useEffect(() => {
+    if (window.location.hash.startsWith("#experiment=")) {
+      document.getElementById("process-lab")?.scrollIntoView();
+    }
+  }, [process]);
 
   const changeProcess = (id: string) => {
     const next = processes.find(entry => entry.id === id);
