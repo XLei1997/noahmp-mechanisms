@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Layers3 } from "lucide-react";
+import { ArrowUp, Layers3 } from "lucide-react";
 import RunLab from "./run-lab";
 import References from "./references";
 import { releaseUrl, version } from "./model-baseline";
@@ -54,12 +54,16 @@ export default function MechanismLab(){
       <section className="ml-intro">
         <div>
           <h1>Noah-MP Process Lab</h1>
-          <p>Explore {processes.length} entries across eight categories. Select a process to follow its inputs and outputs, compare model options, or open an interactive lab.</p>
+          <p>Explore {processes.length} entries across eight categories. Set a baseline and compare multiple schemes under shared inputs in the interactive labs.</p>
         </div>
         <a className="ml-version" href={releaseUrl} target="_blank" rel="noreferrer">Noah-MP {version}</a>
       </section>
       <ProcessCatalog selected={process} onSelect={changeProcess}/>
       <section id="process-lab" className="pc-existing-lab" aria-label="Interactive process lab" hidden={!demo}>
+        <nav className="pc-lab-nav" aria-label="Lab navigation">
+          <a href="#selected-process"><ArrowUp size={15} aria-hidden="true"/> Process guide</a>
+          <span>{process.title}</span>
+        </nav>
         <div hidden={demo !== "run"}><RunLab/></div>
         <Suspense fallback={<p className="ml-white-panel ml-loading" role="status">Loading comparison…</p>}>
           {demo === "ptp" && <OtherProcess kind="PTP" key={demo}/>}

@@ -2,16 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CloudSnow, Pause, Play, Sun, Wind } from "lucide-react";
 import Plot from "./plot";
 import ProcessVisual from "./process-visual";
-import { Range, SchemeMark, Select, fixed } from "./controls";
+import { Range, fixed } from "./controls";
+import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useComparison } from "./comparison";
 import { canopyGap, details, frozenFraction, soilResistance } from "./process-math";
 import type { Process } from "./process-math";
 import { manualUrl } from "./schemes";
 import { upstreamFile, version } from "./model-baseline";
 
 const configs = {
-  PTP: { label:"Rain and snow", a:"PTP2", b:"PTP5", icon:CloudSnow, start:-8,end:8, step:.1, manual:"#page=26", file:"AtmosForcingMod.F90" },
-  RAD: { label:"Canopy radiation", a:"RAD1", b:"RAD3", icon:Sun, start:0,end:80, step:1, manual:"#page=53", file:"CanopyRadiationTwoStreamMod.F90" },
-  SFR: { label:"Evaporation resistance", a:"SFR2", b:"SFR3", icon:Wind, start:10,end:100, step:1, manual:"#page=62", file:"ResistanceGroundEvaporationMod.F90" },
+  PTP: { label:"Rain and snow", baseline:"PTP2", alternative:"PTP5", metric:"Solid fraction", deltaUnit:"pp", digits:1, icon:CloudSnow, start:-8,end:8, step:.1, manual:"#page=26", file:"AtmosForcingMod.F90" },
+  RAD: { label:"Canopy radiation", baseline:"RAD1", alternative:"RAD3", metric:"Direct gap fraction", deltaUnit:"pp", digits:1, icon:Sun, start:0,end:80, step:1, manual:"#page=53", file:"CanopyRadiationTwoStreamMod.F90" },
+  SFR: { label:"Evaporation resistance", baseline:"SFR2", alternative:"SFR3", metric:"Surface resistance", deltaUnit:"s/m", digits:0, icon:Wind, start:10,end:100, step:1, manual:"#page=62", file:"ResistanceGroundEvaporationMod.F90" },
 };
 type Metrics = { label:string; value:string; unit:string }[];
 type Output = { curve:number|null; art:number|null; secondary:number; artParameter:number; metrics:Metrics };
@@ -31,14 +32,15 @@ function pathwaySummary(kind:Process,id:string,out:Output) {
 
 export default function OtherProcess({kind}:{kind:Process}){
   const config=configs[kind], info=details[kind];
-  const [left,setLeft]=useState(config.a),[right,setRight]=useState(config.b);
+  const comparison = useComparison(config.baseline, [config.alternative]);
   const [x,setX]=useState(kind==="PTP"?1.5:kind==="RAD"?55:43);
   const [precip,setPrecip]=useState(24),[humidity,setHumidity]=useState(70),[pressure,setPressure]=useState(90);
   const [externalReady,setExternalReady]=useState(false),[external,setExternal]=useState(45);
   const [cover,setCover]=useState(65),[index,setIndex]=useState(3.0);
   const [snow,setSnow]=useState(30),[snowResistance,setSnowResistance]=useState(150);
   const [playing,setPlaying]=useState(false);
-  const options=info.schemes, hasExternal=left==="PTP4"||right==="PTP4";
+  const options = info.schemes.map(([id, name]) => ({ id, label: id+" · "+name }));
+  const hasExternal = comparison.selected.includes("PTP4");
   useEffect(()=>{
     const id = "process-principles-"+kind;
     if (window.location.hash==="#"+id) document.getElementById(id)?.scrollIntoView();
@@ -80,8 +82,20 @@ export default function OtherProcess({kind}:{kind:Process}){
     };
   }
   const xs=useMemo(()=>Array.from({length:161},(_,i)=>config.start+i*(config.end-config.start)/160),[config]);
-  const selected=[{side:"A" as const,id:left,set:setLeft,out:result(left,x)},{side:"B" as const,id:right,set:setRight,out:result(right,x)}];
-  const series=[left,right].map((id,i)=>({label:id,color:i===0?"#087c68":"#ad601d",xs,values:xs.map(value=>result(id,value).curve)}));
+  const selected = comparison.selected.map((id, index) => ({
+    id,
+    index,
+    scheme: info.schemes.find(([key]) => key === id)!,
+    out: result(id, x),
+  }));
+  const baselineValue = selected[0].out.curve;
+  const series = selected.map(({ id, index }) => ({
+    label: id,
+    color: comparisonColor(index),
+    comparison: index,
+    xs,
+    values: xs.map(value => result(id, value).curve),
+  }));
   const changeX=(value:number)=>setX(Math.round(value/config.step)*config.step);
   const Icon=config.icon;
   return <section id={"process-"+kind} className="ml-other">
@@ -89,9 +103,10 @@ export default function OtherProcess({kind}:{kind:Process}){
       <div><h2>{info.title}</h2><p>{info.intro}</p></div>
       <a className="ml-principles-entry" href={"#process-principles-"+kind}><BookOpen size={16}/>View principles</a>
     </div>
+    <ComparisonPicker options={options} comparison={comparison}/>
     <div className="ml-main-grid">
       <section className="ml-control ml-white-panel" aria-label={config.label+" controls"}>
-        <div className="ml-panel-heading"><h3>Shared inputs</h3><span className="ml-pill">A / B</span></div>
+        <div className="ml-panel-heading"><h3>Shared inputs</h3></div>
         {kind==="PTP"&&<>
           <Range label="Near-surface temperature" min={-8} max={8} step={.1} value={x} unit="°C" onChange={changeX}/>
           <Range label="Precipitation water equivalent" min={2} max={60} step={1} value={precip} unit="mm" onChange={setPrecip}/>
@@ -112,7 +127,7 @@ export default function OtherProcess({kind}:{kind:Process}){
         {kind==="SFR"&&<>
           <Range label="Relative surface liquid water" min={10} max={100} step={1} value={x} unit="%" onChange={changeX}/>
           <Range label="Snow cover" min={0} max={100} step={1} value={snow} unit="%" onChange={setSnow}/>
-          {(left==="SFR4"||right==="SFR4")&&<Range label="Snow surface resistance (SFR4)" min={50} max={350} step={5} value={snowResistance} unit="s/m" onChange={setSnowResistance}/>}
+          {comparison.selected.includes("SFR4")&&<Range label="Snow surface resistance (SFR4)" min={50} max={350} step={5} value={snowResistance} unit="s/m" onChange={setSnowResistance}/>}
           <div className="ml-control-note">The surface layer is 0.10 m thick. Liquid water is expressed as a percentage of the saturated water content of 0.45 m³/m³.</div>
         </>}
       </section>
@@ -123,17 +138,28 @@ export default function OtherProcess({kind}:{kind:Process}){
             {playing?<Pause size={14}/>:<Play size={14}/>} {playing?"Pause motion":"Animate"}
           </button>
         </div>
-        <div className="ml-scenes">
-          {selected.map(({side,id,set,out})=>{
-            return <article className="ml-scene ml-process-scene" key={side}>
-              <div className="ml-scheme-select"><SchemeMark side={side}/><select aria-label={"Scheme "+side} value={id} onChange={e=>set(e.target.value)}>{options.map(row=><option value={row[0]} key={row[0]}>{row[0]} · {row[1]}</option>)}</select></div>
+        <div className="ml-scenes comparison-scenes" data-count={selected.length}>
+          {selected.map(({id,index,scheme,out})=>{
+            const delta = index > 0 && baselineValue != null && out.curve != null
+              ? fixed(out.curve - baselineValue, config.digits)
+              : null;
+            return <article className="ml-scene ml-process-scene" key={id}>
+              <div className="ml-scheme-select"><SchemeBadge index={index}/><strong>{id} · {scheme[1]}</strong></div>
               <ProcessVisual kind={kind} value={out.art} secondary={out.secondary} parameter={out.artParameter} playing={playing} label={id+" "+config.label+" illustration"}/>
               <div className="ml-process-metrics">{out.metrics.map(metric=><div key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong><small> {metric.unit}</small></div>)}</div>
+              {delta != null && <div className="ml-state-line">
+                <span>{config.metric} vs {comparison.baseline}</span>
+                <b>{Number(delta)>0?"+":""}{delta} {config.deltaUnit}</b>
+              </div>}
             </article>;
           })}
         </div>
         <p className="ml-stage-note ml-motion-note">{kind==="PTP" ? version+" Fortran samples · PTP4 uses a supplied solid fraction" : "Teaching calculation"}</p>
-        {kind==="PTP"&&hasExternal&&!externalReady&&<p className="ml-stage-note">PTP4 is unconfirmed until you supply a solid fraction.</p>}
+        {kind==="PTP"&&hasExternal&&!externalReady&&<p className="ml-stage-note">
+          {comparison.baseline==="PTP4" && comparison.comparisons.length
+            ? "Supply the PTP4 solid fraction to calculate differences against the baseline."
+            : "PTP4 is unconfirmed until you supply a solid fraction."}
+        </p>}
       </div>
     </div>
     <section id={"process-principles-"+kind} className="ml-diagnosis" aria-labelledby={"process-title-"+kind}>
@@ -141,11 +167,10 @@ export default function OtherProcess({kind}:{kind:Process}){
         <div><p className="ml-kicker"><BookOpen size={16}/>Scheme principles</p><h2 id={"process-title-"+kind}>How do the schemes respond to these inputs?</h2></div>
         <a className="ml-subtle-link" href={manualUrl+config.manual} target="_blank" rel="noreferrer">Technical note</a>
       </div>
-      <div className="ml-mechanism-grid">
-        {selected.map(({side,id,out})=>{
-          const scheme=options.find(row=>row[0]===id)!;
-          return <article className="ml-white-panel ml-diagnosis-card ml-process-principle" key={side}>
-            <h3><SchemeMark side={side}/>{id} · {scheme[1]}</h3>
+      <div className="ml-mechanism-grid comparison-cards" data-count={selected.length}>
+        {selected.map(({id,index,scheme,out})=>{
+          return <article className="ml-white-panel ml-diagnosis-card ml-process-principle" key={id}>
+            <h3><SchemeBadge index={index}/>{id} · {scheme[1]}</h3>
             <p className="ml-process-contribution">{pathwaySummary(kind,id,out)}</p>
             <p>{scheme[2]}</p>
           </article>;
@@ -154,7 +179,7 @@ export default function OtherProcess({kind}:{kind:Process}){
     </section>
     <div className="ml-white-panel ml-process-chart">
       <div className="ml-panel-heading"><div><h3>{info.unit}</h3><p>Select a point on the chart to change the input.</p></div></div>
-      <div className="ml-chart-legend">{series.map((line,i)=><span key={i}><i style={{background:line.color}}/>{i===0?"A":"B"} · {line.label}</span>)}</div>
+      <ComparisonLegend items={selected.map(({id,index}) => ({ index, label:id }))}/>
       <Plot series={series} minX={config.start} maxX={config.end} cursor={x} unit={info.unit} xUnit={info.xUnit} onScrub={changeX} maxY={kind==="SFR"?undefined:100} label={config.label+" response curves, selected value "+fixed(x,1)}/>
     </div>
     <details className="ml-method ml-white-panel">

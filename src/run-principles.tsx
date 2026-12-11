@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BookOpen, Compass } from "lucide-react";
-import { SchemeMark, fixed } from "./controls";
+import { fixed } from "./controls";
+import { SchemeBadge } from "./comparison";
 import type { Boundary, RunFrame } from "./runoff";
 import type { RunId } from "./schemes";
 import { runSchemes } from "./schemes";
@@ -79,8 +80,8 @@ function PathwayRow({label,amount,kind,unit,onFocus,detail,used=active(amount)}:
   </li>;
 }
 
-function PrincipleCard({side,id,frame,cumulative,boundary,onFocus}:{
-  side:"A"|"B";id:RunId;frame:RunFrame;cumulative:boolean;boundary:Boundary;onFocus:(flow:Flow)=>void;
+function PrincipleCard({index,id,frame,cumulative,boundary,onFocus}:{
+  index:number;id:RunId;frame:RunFrame;cumulative:boolean;boundary:Boundary;onFocus:(flow:Flow)=>void;
 }) {
   const scheme=runSchemes[id];
   const unit=cumulative?"mm":"mm/h";
@@ -93,7 +94,7 @@ function PrincipleCard({side,id,frame,cumulative,boundary,onFocus}:{
   const lateralOut=cumulative?frame.totals.lateralOut:Math.max(0,-frame.lateral);
   return <article className="ml-white-panel ml-diagnosis-card">
     <div className="ml-panel-heading">
-      <div><h3><SchemeMark side={side}/>{scheme.id} · {scheme.name}</h3><p>{scheme.family}</p></div>
+      <div><h3><SchemeBadge index={index}/>{scheme.id} · {scheme.name}</h3><p>{scheme.family}</p></div>
     </div>
     <div className="ml-diagnosis-feature">
       <span>Largest runoff contribution {cumulative?"through this time":"at this step"}</span>
@@ -127,8 +128,10 @@ function PrincipleCard({side,id,frame,cumulative,boundary,onFocus}:{
   </article>;
 }
 
-export default function RunPrinciples({a,b,left,right,boundary,clock,onFocus}:{
-  a:RunId;b:RunId;left:RunFrame;right:RunFrame;boundary:Boundary;clock:string;onFocus:(flow:Flow)=>void;
+export type RunSnapshot = {id:RunId;frame:RunFrame};
+
+export default function RunPrinciples({snapshots,boundary,clock,onFocus}:{
+  snapshots:readonly RunSnapshot[];boundary:Boundary;clock:string;onFocus:(flow:Flow)=>void;
 }) {
   const [cumulative,setCumulative]=useState(false);
   return <section id="run-principles" className="ml-diagnosis" aria-labelledby="run-principle-title">
@@ -136,7 +139,7 @@ export default function RunPrinciples({a,b,left,right,boundary,clock,onFocus}:{
       <div>
         <p className="ml-kicker"><BookOpen size={16}/>Process diagnostics</p>
         <h2 id="run-principle-title">Which processes produce runoff?</h2>
-        <p>{clock} · Select a flux to highlight its pathway in the soil column.</p>
+        <p>{clock} · Select a flux to highlight its pathway across the soil columns.</p>
       </div>
       <div className="ml-diagnosis-actions">
         <a href="#run-stage" className="ml-return-stage"><Compass size={15}/>Soil columns</a>
@@ -146,9 +149,9 @@ export default function RunPrinciples({a,b,left,right,boundary,clock,onFocus}:{
         </div>
       </div>
     </div>
-    <div className="ml-mechanism-grid">
-      <PrincipleCard side="A" id={a} frame={left} cumulative={cumulative} boundary={boundary} onFocus={onFocus}/>
-      <PrincipleCard side="B" id={b} frame={right} cumulative={cumulative} boundary={boundary} onFocus={onFocus}/>
+    <div className="ml-mechanism-grid comparison-cards" data-count={snapshots.length}>
+      {snapshots.map(({id,frame},index)=><PrincipleCard key={id} index={index} id={id} frame={frame}
+        cumulative={cumulative} boundary={boundary} onFocus={onFocus}/>)}
     </div>
     <p className="ml-diagnosis-note">Active pathways carry a simulated flux. Runoff shares use total surface and subsurface runoff as the denominator. The table shows infiltration, recharge and lateral exchange separately.</p>
   </section>;

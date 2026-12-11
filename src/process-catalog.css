@@ -72,12 +72,9 @@
 .pc-steps button[aria-pressed=true] { color:#1c5e47; font-weight:680; border-color:#9ccbb6; background:#d9efe3; }
 .pc-step-arrow { margin-left:auto; opacity:.7; }
 .pc-pathway p { margin-top:8px; color:#385d50; font-size:14px; max-width:90ch; }
-.pc-option-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+.pc-options > .comparison-picker { margin:8px 0; }
+.pc-option-grid { display:grid; gap:8px; margin-top:8px; }
 .pc-option { background:#f4f8f5; border:1px solid #e0ebe3; padding:8px 9px; border-radius:7px; min-width:0; }
-.pc-scheme { display:flex; gap:7px; align-items:center; }
-.pc-scheme select { flex:1; width:0; min-width:0; background-color:white; font-size:13px; }
-.pc-side { display:grid; place-items:center; flex:0 0 23px; height:24px; background:#c9eadb; color:#1e5744; border-radius:5px; font-size:12px; font-weight:750; }
-.pc-side-b { background:#efdfc7; color:#65451b; }
 .pc-option p { font-size:13px; color:#416456; margin-top:7px; }
 .pc-option .pc-condition, .pc-scope { color:#605133; background:#faf4e5; border-radius:5px; padding:6px 8px; }
 .pc-option code { display:block; margin-top:7px; font-size:11px; overflow-wrap:anywhere; color:#416456; }
@@ -85,6 +82,11 @@
 .pc-model-links { display:flex; flex-wrap:wrap; gap:5px 11px; align-items:center; padding:12px 22px 15px; color:#356e58; font-size:13px; }
 .pc-model-links a { display:inline-flex; gap:3px; align-items:center; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
 .pc-existing-lab { margin-top:22px; scroll-margin-top:16px; }
+.pc-lab-nav {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 10px;
+  margin-bottom:12px; padding:6px 9px; border-bottom:1px solid #d5e5dc; color:#3b6255; font-size:13px;
+}
+.pc-lab-nav a { display:inline-flex; align-items:center; gap:5px; color:#216a51; text-decoration:underline; text-underline-offset:3px; }
 
 @media (max-width:700px) {
   .pc-toolbar { padding:12px 11px 9px; align-items:stretch; flex-direction:column; }
@@ -98,9 +100,6 @@
   .pc-pathway, .pc-options { margin:0 13px; }
   .pc-scope { margin-inline:13px; }
   .pc-model-links { padding-inline:13px; }
-}
-@media (max-width:500px) {
-  .pc-option-pair { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:380px) {
   .pc-steps button { font-size:12px; gap:4px; padding-inline:5px; }

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
+import { comparisonDash } from "./comparison";
 
-export type DataLine = { label: string; color: string; xs: readonly number[]; values: readonly (number | null)[]; binHours?: number };
+export type DataLine = { label: string; color: string; xs: readonly number[]; values: readonly (number | null)[]; binHours?: number; comparison?: number };
 type PlotProps = {
   series: DataLine[];
   minX: number;
@@ -23,14 +24,34 @@ function ceiling(maximum: number) {
   return factor * magnitude * 4;
 }
 
+function nearestIndex(xs: readonly number[], value: number) {
+  let low = 0;
+  let high = xs.length - 1;
+  while (high - low > 1) {
+    const middle = (low + high) >>> 1;
+    if (xs[middle] < value) low = middle;
+    else high = middle;
+  }
+  return Math.abs(xs[high] - value) < Math.abs(xs[low] - value) ? high : low;
+}
+
 function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: PlotProps) {
+  if (w <= pad.left + pad.right || h <= pad.top + pad.bottom) return;
   const { series,minX,maxX,unit,xUnit,cursor,rainEnd } = options;
   const right = w-pad.right;
   const bottom = h-pad.bottom;
   const dx = right-pad.left, dy = bottom-pad.top;
-  const all = series.flatMap(line => line.values).filter((value): value is number => value != null && Number.isFinite(value));
-  const minY = all.some(v => v < 0) ? -ceiling(-Math.min(...all)) : 0;
-  const maxY = options.maxY ?? ceiling(Math.max(0,...all));
+  let minimum = 0;
+  let maximum = 0;
+  for (const line of series) {
+    for (const value of line.values) {
+      if (value == null || !Number.isFinite(value)) continue;
+      if (value < minimum) minimum = value;
+      if (value > maximum) maximum = value;
+    }
+  }
+  const minY = minimum < 0 ? -ceiling(-minimum) : 0;
+  const maxY = options.maxY ?? ceiling(maximum);
   const sx = (x: number) => pad.left + dx*(x-minX)/(maxX-minX);
   const sy = (y: number) => bottom - dy*(y-minY)/(maxY-minY);
   ctx.clearRect(0,0,w,h);
@@ -52,6 +73,10 @@ function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: Plot
     ctx.fillStyle = "#586a70";
     ctx.textAlign = "right";
     ctx.fillText(value.toLocaleString("en-US",{maximumFractionDigits:2}),pad.left-8,y+4);
+  }
+  if (minimum < 0 && maximum > 0) {
+    ctx.strokeStyle = "#9fb3b6";
+    ctx.beginPath();ctx.moveTo(pad.left,sy(0));ctx.lineTo(right,sy(0));ctx.stroke();
   }
   ctx.textAlign = "center";
   for (let i=0;i<=4;i++) {
@@ -79,7 +104,8 @@ function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: Plot
       continue;
     }
     ctx.strokeStyle = line.color;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = line.comparison === 0 ? 3.2 : 2.3;
+    ctx.setLineDash(line.comparison == null ? [] : comparisonDash(line.comparison));
     ctx.beginPath();
     let joined = false;
     for (let i=0;i<line.xs.length;i++) {
@@ -99,12 +125,11 @@ function plot(ctx: CanvasRenderingContext2D, w: number, h: number, options: Plot
   ctx.setLineDash([]);
   for (const line of series) {
     if (line.binHours != null || !line.xs.length) continue;
-    let nearest = 0;
-    for (let i=1;i<line.xs.length;i++) if(Math.abs(line.xs[i]-cursor)<Math.abs(line.xs[nearest]-cursor))nearest=i;
+    const nearest = nearestIndex(line.xs, cursor);
     const value=line.values[nearest];
     if(value==null || !Number.isFinite(value))continue;
     ctx.fillStyle=line.color;ctx.strokeStyle="#ffffff";ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.arc(sx(cursor),sy(value),5,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(sx(cursor),sy(value),line.comparison === 0 ? 5.5 : 4,0,Math.PI*2);ctx.fill();ctx.stroke();
   }
   ctx.restore();
 }

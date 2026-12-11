@@ -144,12 +144,10 @@
 .ml-scene { min-width:0; padding: 12px 13px 11px; position:relative; }
 .ml-scene + .ml-scene { border-left:1px solid #3a5957; }
 .ml-scheme-select { min-width:0; display:flex; align-items:center; gap:9px; }
-.ml-mark { width:25px; height:24px; display:inline-grid; place-items:center; border-radius:6px; flex-shrink:0; font-size:13px; font-weight:800; color:#075443; background:#a6eccc; }
-.ml-mark-b { background:#ffda9d; color:#77451c; }
 .ml-stage select { border:1px solid #4b6c66; background-color:#294543; background-image:linear-gradient(45deg,transparent 50%,#d1e9de 50%),linear-gradient(135deg,#d1e9de 50%,transparent 50%); color:#ebfff4; }
 .ml-scheme-select select { flex:1; font-weight:650; }
 .ml-stage select option { background:#244340; color:#f1fff7; }
-.ml-scene-subtitle { color:#b8d1c9; font-size:12px; margin:6px 0 0 34px; }
+.ml-scene-subtitle { color:#b8d1c9; font-size:12px; margin:6px 0 0; }
 .ml-terrain { display:block; width:100%; height:clamp(212px,20vw,310px); cursor:grab; touch-action:pan-y; }
 .ml-terrain:active { cursor:grabbing; }
 .ml-scene-metrics, .ml-process-metrics { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:6px; padding: 0; }

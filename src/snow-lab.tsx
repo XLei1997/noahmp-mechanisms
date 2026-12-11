@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, Layers3, Pause, Play, RotateCcw, Snowflake, Sun } from "lucide-react";
-import { Range, SchemeMark, Select, fixed } from "./controls";
+import { Range, Select, fixed } from "./controls";
+import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useComparison } from "./comparison";
 import { releaseUrl, revision, snowReferences, upstreamFile, version } from "./model-baseline";
 import Plot from "./plot";
 import SnowVisual from "./snow-visual";
 import samples from "./snow-samples.json";
 
 export type SnowProcess = "cover" | "compaction" | "albedo";
-type Option = 0 | 1;
+const sampledOptions = [0, 1] as const;
+type Option = typeof sampledOptions[number];
 type Metric = [label: string, value: number, unit: string];
 
 const configs = {
@@ -36,7 +38,7 @@ const configs = {
   albedo: {
     icon: Sun, name: "Snow albedo", flag: "OptSnowAlbedo",
     title: "How much sunlight does aging snow reflect?",
-    intro: "Follow two snow-albedo schemes as snow ages. Add a small snowfall at hour 24 to see how each scheme refreshes the surface.",
+    intro: "Follow snow albedo as the snow ages. Add a small snowfall at hour 24 to see how the schemes refresh the surface.",
     note: "The example holds snow surface temperature constant. Select a shortwave band and illumination type to compare the fraction of incident light reflected by snow.",
     x: "Elapsed time", unit: "h", y: "Snow albedo", yUnit: "%", initial: 36, limit: 72, play: "Play",
     schemes: [
@@ -50,7 +52,6 @@ const bands = ["Diffuse visible", "Diffuse near-infrared", "Direct visible", "Di
 const coverCases: Record<string, number[][]> = samples.cover;
 const compactionCases: Record<string, number[][][]> = samples.compaction;
 const albedoCases: Record<string, number[][][]> = samples.albedo;
-const colors = ["#087c68", "#ad601d"];
 
 function Numbers({label,values,value,unit,onChange}: {
   label:string; values:readonly number[]; value:number; unit:string; onChange:(number:number)=>void;
@@ -64,8 +65,7 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
   const config = configs[kind];
   const [cursor,setCursor] = useState<number>(config.initial);
   const [playing,setPlaying] = useState(false);
-  const [a,setA] = useState<Option>(0);
-  const [b,setB] = useState<Option>(1);
+  const comparison = useComparison<Option>(0,[1]);
   const [density,setDensity] = useState(kind==="compaction"?120:250);
   const [spacing,setSpacing] = useState(10);
   const [temperature,setTemperature] = useState(-8);
@@ -74,6 +74,7 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
   const [fresh,setFresh] = useState(false);
   const [band,setBand] = useState(2);
   const Icon = config.icon;
+  const schemeOptions = sampledOptions.map(id=>({id,label:`${id+1} · ${config.schemes[id].name}`}));
 
   useEffect(()=>{
     const id = "process-principles-"+kind;
@@ -94,10 +95,7 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
   const cover = coverCases[density+":"+spacing];
   const compaction = compactionCases[density+":"+temperature+":"+pressure];
   const albedo = albedoCases[temperature+":"+angle+":"+Number(fresh)];
-  const selected = ([
-    { side:"A", option:a, change:setA },
-    { side:"B", option:b, change:setB },
-  ] as const).map(({side,option,change}, index)=>{
+  const selected = comparison.selected.map((option,index)=>{
     let values: number[], metrics: Metric[];
     let caption: string, scene: Parameters<typeof SnowVisual>[0]["scene"];
     if (kind==="cover") {
@@ -122,7 +120,7 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
       caption = `${fixed(100*reflectance)}% of the selected incident shortwave component is reflected at hour ${cursor}.`;
       scene = {kind, reflectance, angle, direct:band>=2, flurries:fresh && cursor>=24 && cursor<=26};
     }
-    return { side, option, change, metrics, caption, scene, line: {xs,values,color:colors[index],label:config.schemes[option].name} };
+    return { index, option, metrics, caption, scene, line: {xs,values,color:comparisonColor(index),label:config.schemes[option].name,comparison:index} };
   });
   const seek = (n:number) => {
     setPlaying(false);
@@ -133,7 +131,8 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
     setPlaying(!playing);
   };
   const source = kind==="albedo" ? snowReferences.snicar : snowReferences[kind];
-  const contrast = selected[1].line.values[cursor]-selected[0].line.values[cursor];
+  const alternate = selected[1];
+  const contrast = alternate ? alternate.line.values[cursor]-selected[0].line.values[cursor] : undefined;
   return <section className="ml-other ml-snow" id={"process-"+kind}>
     <div className="ml-section-heading">
       <div>
@@ -142,6 +141,7 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
       </div>
       <a className="ml-principles-entry" href={"#process-principles-"+kind}><BookOpen size={16}/>View principles</a>
     </div>
+    <ComparisonPicker options={schemeOptions} comparison={comparison}/>
     <div className="ml-main-grid">
       <section className="ml-control ml-white-panel" aria-label="Shared snow inputs">
         <div className="ml-panel-heading"><h3>Shared inputs</h3><code>{config.flag}</code></div>
@@ -163,20 +163,21 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
           </select></Select>
           <label className="ml-check"><input type="checkbox" checked={fresh} onChange={e=>setFresh(e.target.checked)}/>Add 1 mm SWE of snowfall at hour 24</label>
         </>}
-        <p className="ml-control-note">{config.note}</p>
+        <p className="ml-control-note">
+          {config.note}
+          {kind==="albedo"&&<> SNICAR results remain unconfirmed for these inputs. <a href="#selected-process">View option 3 in the catalog.</a></>}
+        </p>
       </section>
       <div className="ml-stage" aria-label={config.name+" comparison"}>
         <div className="ml-stage-header">
           <div className="ml-stage-title"><Icon size={17}/>{config.name}</div>
           <a className="ml-stage-status ml-model-source" href={releaseUrl} target="_blank" rel="noreferrer">{version} Fortran output</a>
         </div>
-        <div className="ml-scenes">
-          {selected.map(({side,option,change,metrics,scene,caption})=><article className="ml-scene ml-process-scene" key={side}>
-            <div className="ml-scheme-select">
-              <SchemeMark side={side}/>
-              <select aria-label={"Scheme "+side} value={option} onChange={e=>change(Number(e.target.value) as Option)}>
-                {config.schemes.map((scheme,i)=><option key={scheme.name} value={i}>{i+1} · {scheme.name}</option>)}
-              </select>
+        <div className="ml-scenes comparison-scenes" data-count={selected.length}>
+          {selected.map(({index,option,metrics,scene,caption})=><article className="ml-scene ml-process-scene" key={option}>
+            <div className="comparison-scheme-title">
+              <SchemeBadge index={index}/>
+              <strong>{option+1} · {config.schemes[option].name}</strong>
             </div>
             <SnowVisual scene={scene} playing={playing} label={config.schemes[option].name+". "+caption}/>
             <div className={"ml-process-metrics"+(kind==="albedo"?" ml-two-metrics":"")}>
@@ -202,22 +203,24 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
     <div className="ml-white-panel ml-process-chart">
       <div className="ml-panel-heading">
         <div><h3>{config.y}</h3><p>Select a point on the chart or use the slider to examine a sample.</p></div>
-        <span className="ml-snow-delta">B − A <b>{contrast >= .05 ? "+" : ""}{fixed(contrast)} {config.yUnit==="%"?"pp":config.yUnit}</b></span>
+        {alternate&&contrast!==undefined&&<span className="ml-snow-delta" title={alternate.line.label+" − "+selected[0].line.label}>
+          Difference from baseline <b>{contrast >= .05 ? "+" : ""}{fixed(contrast)} {config.yUnit==="%"?"pp":config.yUnit}</b>
+        </span>}
       </div>
-      <div className="ml-chart-legend">{selected.map(({side,line})=><span key={side}><i style={{background:line.color}}/>{side} · {line.label}</span>)}</div>
+      <ComparisonLegend items={selected.map(({index,line})=>({index,label:line.label}))}/>
       <Plot series={selected.map(item=>item.line)} minX={0} maxX={config.limit} cursor={cursor} unit={config.yUnit} xUnit={config.x+" ("+config.unit+")"}
-        maxY={config.yUnit==="%"?100:undefined} onScrub={seek} label={config.y+" by "+config.x.toLowerCase()+", comparing both schemes"}/>
+        maxY={config.yUnit==="%"?100:undefined} onScrub={seek} label={config.y+" by "+config.x.toLowerCase()+" for "+selected.map(({line})=>line.label).join(" and ")}/>
     </div>
     <section id={"process-principles-"+kind} className="ml-diagnosis" aria-labelledby={"snow-principles-"+kind}>
       <div className="ml-diagnosis-heading">
-        <div><p className="ml-kicker"><BookOpen size={16}/>Scheme principles</p><h2 id={"snow-principles-"+kind}>What controls the difference?</h2></div>
+        <div><p className="ml-kicker"><BookOpen size={16}/>Scheme principles</p><h2 id={"snow-principles-"+kind}>{alternate?"What controls the difference?":"What controls the baseline response?"}</h2></div>
         <a className="ml-subtle-link" href={kind==="albedo"?upstreamFile("src/SurfaceAlbedoMod.F90"):source.url} target="_blank" rel="noreferrer">Model reference</a>
       </div>
-      <div className="ml-mechanism-grid">
-        {selected.map(({side,option,caption})=>{
+      <div className="ml-mechanism-grid comparison-cards" data-count={selected.length}>
+        {selected.map(({index,option,caption})=>{
           const scheme = config.schemes[option];
-          return <article className="ml-white-panel ml-diagnosis-card ml-process-principle" key={side}>
-            <h3><SchemeMark side={side}/>{scheme.name}</h3>
+          return <article className="ml-white-panel ml-diagnosis-card ml-process-principle" key={option}>
+            <h3><SchemeBadge index={index}/>{scheme.name}</h3>
             <p className="ml-process-contribution">{caption}</p>
             <p>{scheme.description}</p>
             <div className="ml-sources"><a href={upstreamFile("src/"+scheme.file)} target="_blank" rel="noreferrer">{scheme.file}</a></div>

@@ -4,6 +4,7 @@ import { catalogCore } from "./catalog-core";
 import { catalogOptions } from "./catalog-options";
 import type { CategoryId, ProcessEntry } from "./catalog-types";
 import { upstreamFile } from "./model-baseline";
+import { ComparisonPicker, SchemeBadge, useComparison } from "./comparison";
 
 const categories = [
   { id: "atmosphere", name: "Atmospheric forcing", Icon: CloudRain },
@@ -71,21 +72,16 @@ function Pathway({ entry }: { entry: ProcessEntry }) {
 }
 
 function OptionCompare({ flag, options }: { flag?: string; options: NonNullable<ProcessEntry["options"]> }) {
-  const [a, setA] = useState(0);
-  const [b, setB] = useState(1);
-  const sides = options.length > 1 ? [{ label: "A", index: a, select: setA }, { label: "B", index: b, select: setB }] : [{ label: "A", index: a, select: setA }];
+  const choices = options.map((option, id) => ({ id, label: option.value + " · " + option.name }));
+  const comparison = useComparison<number>(0, options.length > 1 ? [1] : []);
   return <section className="pc-options" aria-label="Model options">
     <h3>{options.length > 1 ? "Compare option principles" : "Model option"}</h3>
-    <div className="pc-option-pair">
-      {sides.map(({ label, index, select }) => {
-        const option = options[index];
-        return <div key={label} className="pc-option">
-          <label className="pc-scheme">
-            <span className={"pc-side pc-side-" + label.toLowerCase()} aria-hidden="true">{label}</span>
-            <select aria-label={"Option " + label} value={index} onChange={event => select(Number(event.target.value))}>
-              {options.map(({ value, name }, i) => <option key={value} value={i}>{value} · {name}</option>)}
-            </select>
-          </label>
+    <ComparisonPicker options={choices} comparison={comparison}/>
+    <div className="pc-option-grid comparison-cards">
+      {comparison.selected.map((id, index) => {
+        const option = options[id];
+        return <div key={id} className="pc-option">
+          <div className="comparison-scheme-title">{options.length > 1 && <SchemeBadge index={index}/>}<strong>{option.name}</strong></div>
           {option.detail && <p>{option.detail}</p>}
           {option.status && <p className="pc-condition">{option.status}</p>}
           {flag && <code>{flag} = {option.value}</code>}
