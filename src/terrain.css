@@ -1,0 +1,22 @@
+.ml-view-options,.ml-illustration-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; }
+.ml-view-options { gap:6px 14px; padding:4px 12px 10px; }
+.ml-view-options .ml-flow-legend { padding:0; }
+.ml-illustration-controls { gap:6px; }
+.ml-illustration-controls button {
+  display:flex; align-items:center; gap:5px; border:1px solid #527373; color:#d5e7e6;
+  min-height:30px; border-radius:6px; padding:4px 9px; font-size:12px;
+}
+.ml-illustration-controls button:hover { background:#2e5154; }
+.ml-illustration-controls [aria-pressed=true] { background:#225447; color:#cbffeb; border-color:#71bca3; }
+.ml .ml-terrain,.ml .ml-process-art { margin:10px 0; border-radius:8px; }
+.ml .ml-terrain { height:auto; aspect-ratio:1.48; max-height:435px; }
+.ml .ml-soil-profile { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; color:#c5deda; margin:11px 0; font-size:12px; }
+.ml-soil-profile > div { display:flex; flex:1 1 210px; gap:8px; font-variant-numeric:tabular-nums; }
+.ml-soil-profile > div span { flex:1; display:flex; flex-direction:column; gap:3px; }
+.ml-soil-profile i { height:4px; background:#415b5b; border-radius:2px; }
+.ml-soil-profile i b { height:100%; display:block; background:#7dcec8; border-radius:inherit; }
+.ml .ml-valley-note { padding:10px 15px; font-size:12px; line-height:1.6; color:#bfdbd6; border-top:1px solid #3a5957; }
+.ml-valley-note strong { color:#b5f5cf; }
+@media (prefers-reduced-motion:reduce) {
+  .ml-illustration-controls .ml-animate-step { display:none; }
+}

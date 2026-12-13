@@ -57,7 +57,7 @@ export default function OtherProcess({kind}:{kind:Process}){
       const f=frozenFraction(id,input,humidity,pressure,externalReady?external:null);
       const missing=f==null;
       return {
-        curve:missing?null:f*100, art:f, secondary:0, artParameter:0,
+        curve:missing?null:f*100, art:f, secondary:0, artParameter:precip,
         metrics:[
           {label:t("Liquid precipitation", "液态降水"),value:missing?t("Unconfirmed", "待确认"):fixed(precip*(1-f)),unit:missing?"":"mm"},
           {label:t("Solid water equivalent", "固态降水水当量"),value:missing?t("Unconfirmed", "待确认"):fixed(precip*f),unit:missing?"":"mm"},
@@ -151,7 +151,7 @@ export default function OtherProcess({kind}:{kind:Process}){
               : null;
             return <article className="ml-scene ml-process-scene" key={id}>
               <div className="ml-scheme-select"><SchemeBadge index={index}/><strong>{id} · {scheme[1]}</strong></div>
-              <ProcessVisual kind={kind} value={out.art} secondary={out.secondary} parameter={out.artParameter} playing={playing} label={t(`${id} ${label} illustration`, `${id} ${label}示意图`)}/>
+              <ProcessVisual kind={kind} value={out.art} secondary={out.secondary} parameter={out.artParameter} resistance={kind==="SFR"?out.curve:null} playing={playing} label={t(`${id} ${label} illustration`, `${id} ${label}示意图`)}/>
               <div className="ml-process-metrics">{out.metrics.map(metric=><div key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong><small> {metric.unit}</small></div>)}</div>
               {delta != null && <div className="ml-state-line">
                 <span>{t(`${metric} vs ${comparison.baseline}`, `${metric}相对 ${comparison.baseline} 的差值`)}</span>
@@ -160,7 +160,7 @@ export default function OtherProcess({kind}:{kind:Process}){
             </article>;
           })}
         </div>
-        <p className="ml-stage-note ml-motion-note">{kind==="PTP" ? t(`${version} Fortran samples · PTP4 uses a supplied solid fraction`, `${version} Fortran 样本 · PTP4 使用外部固态比例`) : t("Teaching calculation", "教学计算")}</p>
+        <p className="ml-stage-note ml-motion-note">{kind==="PTP" ? t(`${version} Fortran samples · PTP4 uses a supplied solid fraction`, `${version} Fortran 样本 · PTP4 使用外部固态比例`) : kind==="SFR" ? t("Vapor motion illustrates the effect of resistance under equal driving conditions.", "水汽运动示意相同驱动条件下阻力对蒸发的影响。") : t("Teaching calculation", "教学计算")}</p>
         {kind==="PTP"&&hasExternal&&!externalReady&&<p className="ml-stage-note">
           {comparison.baseline==="PTP4" && comparison.comparisons.length
             ? t("Supply the PTP4 solid fraction to calculate differences against the baseline.", "提供 PTP4 固态比例后，可计算相对基准的差值。")

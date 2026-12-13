@@ -10,6 +10,10 @@ Search by process, scheme, switch name, or source module. Each entry traces mode
 
 Choose a **Baseline scheme** and add any available comparison schemes. Remove individual comparisons while keeping the baseline visible. The baseline uses a solid line and alternatives use numbered badges and dashed curves. The runoff lab offers **Show differences from baseline** and reports cumulative differences in the water-balance table.
 
+In the [runoff scene](https://xlei1997.github.io/noahmp-mechanisms/?lang=en&event=zhengzhou-2021#run-stage), **Play** advances the rainfall record. **Animate this step** holds the selected time and repeats the motion at the current rates. Use **Flow arrows** to show or hide the direction markers. The four bars report relative soil wetness from top to bottom. Drag a scene to rotate all selected columns together. The animation honors the browser's reduced-motion preference.
+
+All landscapes, vegetation, clouds, and snow textures are procedurally drawn. Rain streaks and stream width illustrate the current input and surface runoff. The groundwater overlay is shown only for schemes that supply water-table depth. The terrain, flow velocities, and spatial arrangement of snow and wet patches are illustrative. This lab does not reconstruct local topography, river discharge, or flood inundation.
+
 In the runoff lab, **Copy experiment link** captures the baseline, ordered comparison schemes, rainfall input, soil and boundary settings, selected time and chart view. The receiving browser restores the experiment paused at that time and recalculates the curves. Shared links for an imported event contain its name and rainfall observations. They can be long for dense time series.
 
 Download the displayed runoff chart with **Chart PNG**, the values plotted over the full run with **Time-series CSV**, and the cumulative table through the selected time with **Water balance CSV**. Exported values represent the teaching soil column.

@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Compass, Download, GitCompare, Link2, Pause, Play, RotateCcw } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Compass, Download, GitCompare, Link2, MoveDownRight, Pause, Play, RotateCcw, Waves } from "lucide-react";
+import type { MotionClock } from "./canvas-animation";
 import { Range, Select, fixed } from "./controls";
 import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useComparison } from "./comparison";
 import CrossEventLab from "./cross-event-lab";
@@ -33,7 +34,7 @@ const flowLabels: Record<Flow,[string,string]> = {
 const flowDescriptions: Record<Flow,[string,string]> = {
   rain: ["All selected schemes receive the same liquid water input at the surface.","所选方案使用相同的地表液态水输入。"],
   infiltration: ["Infiltrated water enters the soil and can move between layers. Where the scheme represents an aquifer, drainage from the bottom layer recharges it.","降雨入渗后可在土层之间移动。若方案考虑含水层，底层土壤排水可补给含水层。"],
-  surface: ["Surface runoff includes water allocated by the scheme and overflow when the surface layer reaches its storage limit. Arrows show flow direction. Rates are expressed as grid-average water depths per hour.","地表径流包括由方案分配的径流和表层达到蓄水上限后的溢流。箭头表示流向，通量率以网格平均水深（毫米每小时）表示。"],
+  surface: ["Surface runoff includes the scheme's partition of rainfall and overflow from the top layer. The stream illustrates grid-average runoff in mm/h. Channel routing is omitted.","地表径流包括方案分配的径流和表层蓄水溢流。溪流示意网格平均产流强度（毫米每小时），未计算河道汇流。"],
   subsurface: ["The selected scheme determines how water leaves below the surface, for example through free drainage at the base of the soil column or through groundwater discharge.","各方案规定不同的地下排水路径，例如土柱底部自由排水或地下水排泄。"],
   lateral: ["The RUN5 teaching boundary allows groundwater exchange with a neighboring cell. Inflow is positive and outflow is negative.","RUN5 的演示边界允许地下水与相邻网格交换。流入为正，流出为负。"],
 };
@@ -52,8 +53,9 @@ const shareMessages: Record<string,string> = {
   "The current experiment could not be saved as a link.":"无法为当前试验生成链接。",
 };
 
-function Scene({index,id,frame,camera,rotate,focus,playing}:{
+function Scene({index,id,frame,camera,rotate,focus,playing,arrows,clock}:{
   index:number;id:RunId;frame:RunFrame;camera:Camera;rotate:(yaw:number,tilt:number)=>void;focus:Flow|null;playing:boolean;
+  arrows:boolean;clock:MotionClock;
 }){
   const { language,t }=useTranslation();
   const scheme=localizeScheme(id,language);
@@ -63,7 +65,7 @@ function Scene({index,id,frame,camera,rotate,focus,playing}:{
       <strong>{id} · {scheme.name}</strong>
     </div>
     <div className="ml-scene-subtitle">{scheme.family}</div>
-    <Terrain frame={frame} camera={camera} onRotate={rotate} focus={focus} playing={playing}
+    <Terrain frame={frame} camera={camera} onRotate={rotate} focus={focus} playing={playing} arrows={arrows} clock={clock}
       label={t(`${id} soil column, surface runoff ${fixed(frame.surface)}, infiltration ${fixed(frame.infiltration)}, subsurface runoff ${fixed(frame.subsurface)} mm/h`,`${id} 土柱，地表径流 ${fixed(frame.surface)}、入渗 ${fixed(frame.infiltration)}、地下径流 ${fixed(frame.subsurface)} mm/h`)}/>
     <div className="ml-scene-metrics">
       {(["surface","infiltration","subsurface"] as const).map(flow=><div key={flow}>
@@ -71,11 +73,16 @@ function Scene({index,id,frame,camera,rotate,focus,playing}:{
         <strong data-testid={id+"-"+flow}>{fixed(frame[flow])}</strong><small> mm/h</small>
       </div>)}
     </div>
+    <div className="ml-soil-profile">
+      <span>{t("Wetness · top to base","相对湿度 · 由浅至深")}</span>
+      <div>{frame.water.map((value,i)=><span key={i} aria-label={t(`Soil layer ${i+1}, ${fixed(value*100,1)}%`,`第 ${i+1} 层土壤相对湿度 ${fixed(value*100,1)}%`)}>
+        <i><b style={{width:value*100+"%"}}/></i>{fixed(value*100,0)}%
+      </span>)}</div>
+    </div>
     <div className="ml-state-line">
       {frame.depth!=null && <span>{t("Water-table depth","地下水位埋深")} <b>{fixed(frame.depth,2)} m</b></span>}
       {frame.area!=null && <span>{t("Saturated area","饱和面积占比")} <b>{fixed(frame.area*100,1)}%</b></span>}
       {frame.effectiveInfiltration!=null && <span>{id==="RUN3"?t("Effective infiltration capacity","有效入渗能力"):t("Philip-type infiltration capacity","Philip 型入渗能力")} <b>{fixed(frame.effectiveInfiltration)} mm/h</b></span>}
-      {frame.depth==null&&frame.area==null&&frame.effectiveInfiltration==null&&<span>{t("Top-layer relative wetness","表层土壤相对湿度")} <b>{fixed(frame.water[0]*100,1)}%</b></span>}
       {frame.saturationExcess!=null&&frame.infiltrationExcess!=null&&<span>{t("Saturation excess","蓄满产流")} <b>{fixed(frame.saturationExcess)}</b> + {t("infiltration excess","超渗产流")} <b>{fixed(frame.infiltrationExcess)} mm/h</b></span>}
       {frame.storageOverflow>=.05&&frame.saturationExcess==null&&<span>{t("Scheme runoff","方案产流")} <b>{fixed(frame.partitionRunoff)}</b> + {t("storage overflow","蓄水溢流")} <b>{fixed(frame.storageOverflow)} mm/h</b></span>}
       {frame.storageOverflow>=.05&&frame.saturationExcess!=null&&<span>{t("Additional storage overflow","额外蓄水溢流")} <b>{fixed(frame.storageOverflow)} mm/h</b></span>}
@@ -148,6 +155,8 @@ export default function RunLab({routeHash}: {routeHash: string}){
   const {baseline,comparisons,selected,setGroup}=comparison;
   const [time,setTime]=useState(()=>initial?.time ?? (forcing ? eventPeakTime(forcing) : .75)),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1);
   const [camera,setCamera]=useState<Camera>(defaultCamera),[focus,setFocus]=useState<Flow|null>(null);
+  const motionClock=useRef<MotionClock>({phase:0,lastAdvance:0});
+  const [animateStep,setAnimateStep]=useState(false),[arrows,setArrows]=useState(true);
   const [metric,setMetric]=useState<RunMetric>(initial?.metric ?? "Total runoff"),[cumulative,setCumulative]=useState(initial?.cumulative ?? false);
   const [difference,setDifference]=useState(initial?.difference ?? false);
   const [linkInvalid,setLinkInvalid]=useState(initialLink.invalid);
@@ -326,6 +335,7 @@ export default function RunLab({routeHash}: {routeHash: string}){
     selectForcing(event);
   }
   function togglePlayback(){
+    setAnimateStep(false);
     if(playing){setPlaying(false);return;}
     if(time>=end)setTime(0);
     setPlaying(true);
@@ -438,16 +448,29 @@ export default function RunLab({routeHash}: {routeHash: string}){
           </select>
         </div>
         {eventDisplay&&<div className="ml-event-clock"><time>{eventClock}</time><span>{eventDisplay.clockLabel} · {frameIndex===0?t("Start of rainfall record","降雨记录开始"):<>{t("Rainfall intensity","降雨强度")} <b>{fixed(currentBaseline.rain,2)} mm/h</b></>}</span></div>}
-        <div className="ml-flow-legend" aria-label={t("Flux legend","通量图例")}>
+        <div className="ml-view-options">
+          <div className="ml-flow-legend" aria-label={t("Flux legend","通量图例")}>
           {(Object.keys(flowLabels) as Flow[]).filter(flow=>flow!=="lateral"||includeLateral).map(flow=><button type="button" key={flow}
             aria-pressed={activeFocus===flow} onClick={()=>setFocus(old=>old===flow?null:flow)}>
             <i style={{background:colors[flow]}}/>{t(...flowLabels[flow])}</button>)}
+          </div>
+          <div className="ml-illustration-controls">
+            <button type="button" aria-pressed={arrows} onClick={()=>setArrows(value=>!value)}>
+              <MoveDownRight size={15}/>{t("Flow arrows","流向箭头")}
+            </button>
+            <button type="button" aria-pressed={animateStep} className="ml-animate-step"
+              title={t("Animate flows while keeping the simulation time fixed","固定当前模拟时间，循环展示此刻的水流")}
+              onClick={()=>{setPlaying(false);setAnimateStep(value=>!value);}}>
+              {animateStep?<Pause size={15}/>:<Waves size={15}/>}{t("Animate this step","定格演示")}
+            </button>
+          </div>
         </div>
         {activeFocus&&<p className="ml-stage-note">{t(...flowDescriptions[activeFocus])}</p>}
         <div className="ml-scenes comparison-scenes" data-count={selected.length}>
           {snapshots.map(({id,frame},index)=><Scene key={id} index={index} id={id} frame={frame}
-            camera={camera} rotate={rotate} focus={activeFocus} playing={playing}/>)}
+            camera={camera} rotate={rotate} focus={activeFocus} playing={playing||animateStep} arrows={arrows} clock={motionClock.current}/>)}
         </div>
+        <p className="ml-valley-note">{animateStep&&<strong>{t("Time held. ","时间已固定。")}</strong>}{t("Darker soil is wetter. Stream width illustrates surface runoff. Terrain and flow speeds are schematic. No channel routing is included.","土色越深表示土壤越湿，溪流宽度随地表产流强度变化。地形和流速为示意，未计算河道汇流。")}</p>
       </section>
     </div>
     <section id="run-results" className="ml-results-grid" aria-label={t("Time series and water balance","时间序列与水量平衡")} data-count={selected.length}>
