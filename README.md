@@ -8,12 +8,20 @@ Search by process, scheme, switch name, or source module. Each entry traces mode
 
 ## Start with one question
 
-The [Chinese start page](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh) and [English start page](https://xlei1997.github.io/noahmp-mechanisms/?lang=en) offer four short experiments. Each starts from a specified pair of schemes. The process guide and experimental controls share one selection per process during navigation.
+The [Chinese start page](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh) and [English start page](https://xlei1997.github.io/noahmp-mechanisms/?lang=en) offer four short experiments. Each starts with a specified set of schemes. The process guide and experimental controls share one selection per process during navigation.
 
 - [Where does the rain go?](https://xlei1997.github.io/noahmp-mechanisms/?event=demo&lesson=runoff#process-lab) Follow RUN1 and RUN6 through one storm, check the budget, and inspect published results by climate.
 - [Surface routines](https://xlei1997.github.io/noahmp-mechanisms/?event=demo&lesson=code#run-routines) Inspect precomputed single-step results under controlled inputs.
-- [Parameter sensitivity](https://xlei1997.github.io/noahmp-mechanisms/?event=demo&lesson=params#run-parameters) Vary one parameter at a time. Compare the change within each scheme to the differences between schemes. The lab labels teaching assumptions and table lookups separately.
+- [Schemes × parameter sets](https://xlei1997.github.io/noahmp-mechanisms/?lang=en&event=demo&lesson=params#run-factors) Run three schemes at four conductivities. Play through the groups or select any bar. The [single-parameter view](https://xlei1997.github.io/noahmp-mechanisms/?event=demo#run-parameters) also lets you inspect scheme-specific parameters.
 - [RUN and water stress](https://xlei1997.github.io/noahmp-mechanisms/?event=demo&lesson=bridge#run-bridge) Compare stress functions using the teaching column’s relative wetness, the selected STAS soil and a Jarvis conductance calculation. A four-way comparison shows how the sensitivity to RUN changes with the stress function. Relative transpiration is a one-way diagnostic under a fixed atmosphere. The lab omits feedback to the soil column and does not predict total ET.
+
+## Crossed runoff experiment
+
+[中文交叉试验](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh&event=demo&lesson=params#run-factors) starts with a 90 mm storm. Each of up to eight RUN schemes is tested with each of up to eight distinct soil settings. All combinations use the same rainfall, initial relative wetness and boundary choice. P0 uses the replay conductivity and a saturated water content of 0.42 m³/m³. Changing saturation capacity changes initial soil water in the 2 m profile. The lookup preset changes only SATDK and MAXSMC for [STAS classes 3, 6 and 12](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/parameters/NoahmpTable.TBL#L786-L821). SATDK is converted to mm/h and rounded to two decimals. Other presets are illustrative.
+
+The grouped bars show full-window results from the teaching column. For one bar `Yij`, the scheme effect is `Yi0 − Y00`, the parameter effect is `Y0j − Y00` and the interaction is `(Yij − Yi0) − (Y0j − Y00)`. Adding all three reconstructs the change from the reference. The top strip separately partitions the sum of squared deviations from the grand mean into row, column and residual terms with equal cell weights. A parameter set is treated as one factor even when two values change. Shares are undefined for constant or one-dimensional grids. They describe this design only and cannot establish predictive accuracy or parameter uncertainty in a basin.
+
+Download the current plot as SVG and the complete matrix with contrasts as UTF-8 CSV. A share link stores all parameter pairs, metric and selected cell with the replay inputs. Links for imported events include the event title and rainfall series. Run `node --test scripts/test-effects.mjs scripts/test-porosity.mjs` with Node 24 for the numeric checks.
 
 ## Published evaluations
 

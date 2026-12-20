@@ -24,11 +24,11 @@ export const lessons = {
     ]
   },
   params: {
-    heading:["What if the soil conducts water faster?","参数和方案，哪个影响更大？"],
-    intro:["Separate the effect of one parameter from a change of scheme.","只改一个参数，对比同一方案内的变化与不同方案间的差距。"],
-    pair:["RUN3","RUN1"],preset:0,hash:"run-parameters",
+    heading:["Which matters more, parameters or schemes?","参数和方案，哪个影响更大？"],
+    intro:["Test three runoff schemes against four soil settings under the same rainfall.","用同一场雨测试 3 个径流方案和 4 组土壤参数，看看两种影响能否简单相加。"],
+    pair:["RUN3","RUN1","RUN6"],preset:0,hash:"run-factors",
     hints:[
-      ["Adjust saturated hydraulic conductivity. Compare changes within each scheme, then compare schemes at the same conductivity.","调节饱和导水率。先看每个方案改变了多少，再看相同导水率下两种方案相差多少。"],
+      ["Play the parameter sets. Follow one color across groups, then compare different colors in one group. Try changing the metric to peak runoff.","点「逐组播放」，跟着同一种颜色看参数影响，再看同组不同颜色的方案差异。换成「产流峰值」，结论还一样吗？"],
       ["#run-routines","Look up soil-specific parameters","查不同土壤的查表值"],
       ["#study-wang-zha-2023","Read related studies","看相关研究"]
     ]
@@ -54,9 +54,10 @@ export function lessonPreset(){
   const id=activeLesson();
   if(!id)return null;
   const lesson=lessons[id];
-  return {baseline:lesson.pair[0] as RunId,comparisons:[lesson.pair[1]] as RunId[],conditions:{...scenarios[lesson.preset],boundary:"closed" as const}};
+  return {baseline:lesson.pair[0] as RunId,comparisons:lesson.pair.slice(1) as RunId[],conditions:{...scenarios[lesson.preset],boundary:"closed" as const}};
 }
 export function runSection(hash:string) {
+  if(hash==="#run-factors"||hash.startsWith("#run-factors="))return "run-factors";
   if(hash==="#run-bridge-check")return "run-bridge";
   if(hash.startsWith("#cross-events") || hash.startsWith("#run-cross-event"))return "run-cross-events";
   return ["#run-results","#run-principles","#run-bridge","#run-parameters","#run-routines"].includes(hash) ? hash.slice(1) : "process-lab";

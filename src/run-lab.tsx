@@ -1,6 +1,8 @@
 import { useSelectionsForLab } from "./lab-selection";
 import { lessonPreset, activeLesson } from "./lessons";
 import ProcessBridge from "./process-bridge";
+import FactorLab from "./factor-lab";
+import { readRunHash, factorPrefix } from "./factor-design";
 import ParameterLab from "./parameter-lab";
 import RoutineLab from "./routine-lab";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
@@ -18,7 +20,7 @@ import type { DataLine } from "./plot";
 import { dateAt, eventPeakTime, rainStats } from "./rainfall";
 import type { RainEvent } from "./rainfall";
 import { eventFromId, eventIdFromLocation } from "./observed-events";
-import { makeExperimentLink, readExperimentHash, runMetrics } from "./run-experiment";
+import { makeExperimentLink, runMetrics } from "./run-experiment";
 import type { RunMetric } from "./run-experiment";
 import { balanceValue, downloadBalanceCsv, downloadCurveCsv, downloadCurvePng } from "./run-exports";
 import RunPrinciples from "./run-principles";
@@ -153,7 +155,8 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     if(!active||!stage){setPlaying(false);setAnimateStep(false);}
   },[active,stage]);
   const { language,t }=useTranslation();
-  const [initialLink] = useState(()=>readExperimentHash(window.location.hash));
+  const [initialLink] = useState(()=>readRunHash(window.location.hash));
+  const [factorRoute,setFactorRoute] = useState(()=>({setup:initialLink.factor,revision:0}));
   const [crossRoute,setCrossRoute] = useState(()=>({...readCrossEventHash(window.location.hash),revision:0}));
   const initial = initialLink.experiment;
   const shared = crossRoute.comparison;
@@ -231,7 +234,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
   },[playing,end,speed]);
   useEffect(()=>{if(time>=end&&playing)setPlaying(false);},[time,end,playing]);
   useEffect(()=>{
-    if (!routeHash.startsWith("#experiment=") && !isCrossEventHash(routeHash)) experimentRoute.current = "";
+    if (!routeHash.startsWith("#experiment=") && !routeHash.startsWith(factorPrefix) && !isCrossEventHash(routeHash)) experimentRoute.current = "";
   },[routeHash]);
 
   function tune(key:keyof Conditions, value:number|Boundary){
@@ -275,11 +278,11 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
         return;
       }
       setCrossRoute(previous => previous.invalid ? {...previous,invalid:false} : previous);
-      if (hash.startsWith("#experiment=")) {
+      if (hash.startsWith("#experiment=") || hash.startsWith(factorPrefix)) {
         if (hash === experimentRoute.current) return;
         experimentRoute.current = hash;
         eventRoute.current = id;
-        const decoded = readExperimentHash(hash);
+        const decoded = readRunHash(hash);
         setLinkInvalid(decoded.invalid);
         setManualLink("");
         const experiment = decoded.experiment;
@@ -289,6 +292,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
         }
         setPlaying(false);
         setGroup(experiment.baseline, experiment.comparisons);
+        if (decoded.factor) setFactorRoute(previous=>({setup:decoded.factor,revision:previous.revision+1}));
         setConditions(experiment.conditions);
         setForcing(experiment.forcing);
         if (experiment.forcing?.id === "custom") setCustomRain(experiment.forcing);
@@ -326,9 +330,9 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     setLinkInvalid(false);
     const url = new URL(window.location.href);
     const hadCrossEvent = isCrossEventHash(url.hash);
-    const hadSharedSetup = url.hash.startsWith("#experiment=") || hadCrossEvent;
+    const hadSharedSetup = url.hash.startsWith("#experiment=") || url.hash.startsWith(factorPrefix) || hadCrossEvent;
     if (hadSharedSetup) {
-      url.hash = hadCrossEvent ? "run-cross-events" : "process-lab";
+      url.hash = hadCrossEvent ? "run-cross-events" : url.hash.startsWith(factorPrefix) ? "run-factors" : "process-lab";
       experimentRoute.current = "";
     }
     if (hadCrossEvent) setCrossRoute(previous => ({...previous,invalid:false}));
@@ -393,7 +397,8 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
       {[
         ["process-lab",t("Storm replay","单场演示")],["run-results",t("Curves & balance","曲线与水量")],
         ["run-principles",t("Flow paths","产流分解")],["run-cross-events",t("Compare events","跨事件对比")],
-        ["run-bridge",t("RUN → transpiration","过程联动")],["run-parameters",t("Sensitivity","参数敏感性")],
+        ["run-bridge",t("RUN → transpiration","过程联动")],["run-factors",t("Schemes × parameters","方案 × 参数")],
+        ["run-parameters",t("Single parameter","单参数调节")],
         ["run-routines",t("Fortran samples","源码算例")]
       ].map(([id,label])=><a key={id} href={"#"+id} aria-current={section===id?"page":undefined}>{label}</a>)}
     </nav>
@@ -500,6 +505,8 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     </div>
     </details>
     </div>
+    {linkInvalid&&routeHash.startsWith(factorPrefix) ? <p role="alert">{t("Incomplete experiment link.","试验链接不完整，无法还原。")} <a href={"./?lang="+language+"&event=demo&lesson=params#run-factors"}>{t("Open the example","打开默认示例")} →</a></p>
+      : <FactorLab key={factorRoute.revision} start={factorRoute.setup} active={active&&section==="run-factors"} selected={selected} conditions={conditions} forcing={forcing}/>}
     <div hidden={section!=="run-parameters"}><ParameterLab selected={selected} conditions={conditions} forcing={forcing}/></div>
     <div hidden={section!=="run-bridge"}><ProcessBridge snapshots={snapshots}/></div>
     <div hidden={!routine}><RoutineLab selected={selected}/></div>

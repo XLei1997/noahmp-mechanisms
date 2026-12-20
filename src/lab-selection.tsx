@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { useComparison } from "./comparison";
 import type { DemoId } from "./catalog-types";
 import type { RunId } from "./schemes";
-import { readExperimentHash } from "./run-experiment";
+import { readRunHash } from "./factor-design";
 import { readCrossEventHash } from "./cross-event-link";
 
 function useSelections() {
-  const [restored] = useState(()=>readExperimentHash(location.hash).experiment ?? readCrossEventHash(location.hash).comparison ?? lessonPreset());
+  const [restored] = useState(()=>readRunHash(location.hash).experiment ?? readCrossEventHash(location.hash).comparison ?? lessonPreset());
   const run = useComparison<RunId>(restored?.baseline ?? "RUN3",restored?.comparisons ?? ["RUN1"]);
   const ptp = useComparison<string>("PTP2",["PTP5"]);
   const rad = useComparison<string>("RAD1",["RAD3"]);

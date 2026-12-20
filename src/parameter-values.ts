@@ -83,10 +83,10 @@ export const parameters: Record<ParameterKey,Spec> = {
 };
 
 // Full-window quantities follow the replay and cross-event metric definitions.
-export function measure(id:RunId, conditions:Conditions, rain?:RainInput, parameter?:ParameterKey, value?:number) {
+export function measure(id:RunId, conditions:Conditions, rain?:RainInput, parameter?:ParameterKey, value?:number, thetaSat?:number) {
   const frames = parameter === "conductivity" && value !== undefined
-    ? simulateRunoff({...conditions,conductivity:value},id,rain)
-    : simulateRunoff(conditions,id,rain,parameter && parameter !== "conductivity" && value !== undefined ? {parameter,value} : undefined);
+    ? simulateRunoff({...conditions,conductivity:value},id,rain,undefined,thetaSat)
+    : simulateRunoff(conditions,id,rain,parameter && parameter !== "conductivity" && value !== undefined ? {parameter,value} : undefined,thetaSat);
   const totals = frames[frames.length-1].totals;
   let peak=0;
   for (const f of frames) peak=Math.max(peak,f.surface+f.subsurface);

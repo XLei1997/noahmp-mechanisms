@@ -19,18 +19,15 @@ export const scenarios = [
 
 export const timeStep = 0.05;
 export const drainHours = 5;
-// Parameters of this teaching column only. An optional, single change is
-// scoped to one sensitivity run. The normal replay uses these original values.
+// Scheme-specific teaching parameters. Overrides are local to one simulation.
 export const surfaceDefaults = Object.freeze({
   saturatedMax: .72, storageScale: 175, wetnessPower: 4,
   vicShape: .45, freeWaterPower: 1.4, dynamicVicShape: .4,
 });
 export type SurfaceParameter = keyof typeof surfaceDefaults;
-type SurfaceValues = Readonly<Record<SurfaceParameter, number>>;
+type SurfaceValues = Readonly<Record<SurfaceParameter | "soilCapacity" | "topCapacity", number>>;
 export type SurfaceChange = { parameter: SurfaceParameter; value: number };
-const storageLimits = [42, 126, 252, 420];
-const soilCapacity = storageLimits.reduce((total, value) => total + value, 0);
-const topCapacity = storageLimits[0] + storageLimits[1];
+const layerThicknessMm = [100, 300, 600, 1000];
 const clip = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const fraction = (value: number) => clip(value, 0, 1);
 
@@ -105,7 +102,7 @@ function surfacePartition(
       return { runoff: input * area, area };
     }
     case "RUN3": {
-      const potentialStorage = soilCapacity * (1 - relativeWater);
+      const potentialStorage = parameters.soilCapacity * (1 - relativeWater);
       const capacity = potentialStorage * -Math.expm1(-ksat * step / parameters.storageScale);
       const infiltrated = input + capacity > 0 ? input * capacity / (input + capacity) : 0;
       return { runoff: input - infiltrated, area: null, capacity: capacity / step };
@@ -117,7 +114,7 @@ function surfacePartition(
     case "RUN6": {
       const shape = parameters.vicShape;
       const area = 1 - (1 - shallowWetness) ** (shape / (1 + shape));
-      return { runoff: vicPartition(input, shallowWetness, topCapacity, shape), area };
+      return { runoff: vicPartition(input, shallowWetness, parameters.topCapacity, shape), area };
     }
     case "RUN7": {
       const fieldCapacity = 0.57;
@@ -136,7 +133,7 @@ function surfacePartition(
       const capacity = 0.62 * ksat + 0.55 * ksat * Math.sqrt(1 - initialWetness) / Math.sqrt(time + 0.08);
       const susceptibleInput = input * (1 - area);
       const excess = Math.max(0, susceptibleInput - capacity * step);
-      const saturated = vicPartition(input - excess, shallowWetness, topCapacity, shape);
+      const saturated = vicPartition(input - excess, shallowWetness, parameters.topCapacity, shape);
       return { runoff: saturated + excess, area, saturated, excess, capacity };
     }
   }
@@ -149,11 +146,21 @@ export function runoffStep(forcing?: RainInput) {
   return forcing.intervalMinutes / (60 * Math.ceil(forcing.intervalMinutes / (timeStep * 60)));
 }
 
-export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: RainInput, change?: SurfaceChange): RunFrame[] {
+export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: RainInput, change?: SurfaceChange, thetaSat = 0.42): RunFrame[] {
+  if (!Number.isFinite(thetaSat) || thetaSat < 0.3 || thetaSat > 0.6) {
+    throw new RangeError("Teaching saturated water content must be between 0.3 and 0.6 m³/m³");
+  }
   if (change && (!Number.isFinite(change.value) || change.value <= 0 || (change.parameter === "saturatedMax" && change.value > 1))) {
     throw new RangeError("Invalid teaching parameter");
   }
-  const parameters = change ? { ...surfaceDefaults, [change.parameter]: change.value } : surfaceDefaults;
+  // A single volumetric saturation (m³/m³) applies to all four layers.
+  // Relative wetness stays fixed, so absolute initial soil water varies with capacity.
+  const storageLimits = layerThicknessMm.map(thickness => thickness * thetaSat);
+  const soilCapacity = sum(storageLimits);
+  const topCapacity = storageLimits[0] + storageLimits[1];
+  const parameters: SurfaceValues = {
+    ...surfaceDefaults, ...(change && { [change.parameter]: change.value }), soilCapacity, topCapacity,
+  };
   const step = runoffStep(forcing);
   const substeps = forcing ? Math.ceil(forcing.intervalMinutes / (timeStep * 60)) : 1;
   const wetness = conditions.wetness / 100;

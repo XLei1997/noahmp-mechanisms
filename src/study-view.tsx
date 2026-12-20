@@ -33,7 +33,7 @@ export function StudyLink({process,compact=false,section}:{process:ProcessEntry;
   const codes=useCodes(process);
   const relevant=processStudies(process);
   const matches=relevant.filter(s=>s.schemes.some(code=>codes.includes(code)));
-  const featured=section==="run-bridge"?"zheng-2019":section==="run-parameters"?"wang-zha-2023":null;
+  const featured=section==="run-bridge"?"zheng-2019":(section==="run-parameters"||section==="run-factors")?"wang-zha-2023":null;
   const top=relevant.find(s=>s.id===featured)??matches[0]??relevant[0];
   if(compact)return <a href="#study-related"><BookOpen size={15}/>{t("Evaluations","文献评估")} · {relevant.length}</a>;
   if(!top)return <a className="study-callout" href="#study-index"><BookOpen size={18}/>{t("No study linked here yet. Browse the index.","该过程的评估证据待确认，浏览论文索引。")}</a>;
