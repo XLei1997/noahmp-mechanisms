@@ -6,6 +6,22 @@ Browse eight categories of land-surface physics in the NCAR Noah-MP [v5.2.1 rele
 
 Search by process, scheme, switch name, or source module. Each entry traces model inputs, physical relationships and outputs, with links to the pinned implementation. The catalog covers all 32 integer physics options and five SNICAR logical switches in [the configuration type](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/src/ConfigVarType.F90), plus the principal fixed processes and special surface branches. Option comparisons describe the model's behavior and identify dependencies on host configuration or external inputs. Use the **7 interactive labs** filter to explore the teaching animations and controlled Fortran samples.
 
+## Start with one question
+
+The [Chinese start page](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh) and [English start page](https://xlei1997.github.io/noahmp-mechanisms/?lang=en) offer four short experiments. Each starts from a specified pair of schemes. The process guide and experimental controls share one selection per process during navigation.
+
+- [Where does the rain go?](https://xlei1997.github.io/noahmp-mechanisms/?event=demo&lesson=runoff#process-lab) Follow RUN1 and RUN6 through one storm, check the budget, and inspect published results by climate.
+- [Surface routines](https://xlei1997.github.io/noahmp-mechanisms/?event=demo&lesson=code#run-routines) Inspect precomputed single-step results under controlled inputs.
+- [Parameter sensitivity](https://xlei1997.github.io/noahmp-mechanisms/?event=demo&lesson=params#run-parameters) Vary one parameter at a time. Compare the change within each scheme to the differences between schemes. The lab labels teaching assumptions and table lookups separately.
+- [RUN and water stress](https://xlei1997.github.io/noahmp-mechanisms/?event=demo&lesson=bridge#run-bridge) Compare stress functions using the teaching column’s relative wetness, the selected STAS soil and a Jarvis conductance calculation. A four-way comparison shows how the sensitivity to RUN changes with the stress function. Relative transpiration is a one-way diagnostic under a fixed atmosphere. The lab omits feedback to the soil column and does not predict total ET.
+
+## Published evaluations
+
+The bilingual [study index](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh#study-index) contains a curated selection of 13 published studies. Each entry in [study-data.ts](src/study-data.ts) records its DOI, experimental setting, finding, limits, process IDs, related schemes and a separate classroom exercise. Tags are cross-version links between formulations. Entries with unverified scheme numbers link only to processes. Loading a set of tags changes the scheme selections in the respective independent labs. It does not import forcing, routing, validation data, or the full model setup.
+
+- [Daily discharge by climate](https://xlei1997.github.io/noahmp-mechanisms/?event=demo&lesson=runoff#papers) uses the published KGE, RMSE and MAE from [Hamitouche et al. (2025), Tables 1–3](https://hess.copernicus.org/articles/29/1221/2025/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The display calculates within-column ranks and signed differences from the rounded table entries. RUN5 was outside the study.
+- [Sensitivity by flux](https://xlei1997.github.io/noahmp-mechanisms/#study-sensitivity) plots Sobol total-effect indices reported by [Zheng et al. (2019), Table 2](https://doi.org/10.1029/2017WR022236). These indices describe variation within the authors’ ensemble. They cannot establish the accuracy of the teaching model.
+
 ## Explore the lab
 
 Choose a **Baseline scheme** and add any available comparison schemes. Remove individual comparisons while keeping the baseline visible. The baseline uses a solid line and alternatives use numbered badges and dashed curves. The runoff lab offers **Show differences from baseline** and reports cumulative differences in the water-balance table.
@@ -32,7 +48,7 @@ Open **Possible sources of scheme differences** to compare surface partitioning,
 
 Use the header language selector to switch between **English** and **简体中文**. Charts, CSV headers, and HTML and PDF reports follow the selected language. Both rainfall CSV header languages can be imported. Copied links also include the selected language, along with the same event and scheme identifiers.
 
-- **Runoff and groundwater (RUN)** compares eight options using teaching soil columns. Rotate the scene, play rainfall and flow, or select a time step. Open **View principles** to trace the simulated fluxes.
+- **Runoff and groundwater (RUN)** compares eight options using teaching soil columns. Rotate the scene, play rainfall and flow, or select a time step. Open **Flow paths** to trace the simulated fluxes.
 - **Rain and snow (PTP)** compares the Jordan, BATS, freezing-point and wet-bulb parameterizations using the official `ProcessAtmosForcing` routine. The prescribed-phase option accepts an external solid fraction and reports **Unconfirmed** until an input is supplied.
 - **Canopy radiation (RAD) and evaporation resistance (SFR)** use teaching calculations to illustrate shortwave passage through canopy gaps and the surface resistance to vapor transfer.
 - **Ground snow cover** compares the Niu and Yang and scale-aware AR25 schemes across snow depths, densities and grid spacings. [Open comparison](https://xlei1997.github.io/noahmp-mechanisms/?process=cover)
@@ -84,6 +100,18 @@ python scripts/build-model-samples.py ../noahmp-v5.2.1 --work ../noahmp-sample-b
 ```
 
 The generator checks the Git blob hashes of the model inputs and writes `src/snow-samples.json` and `src/phase-samples.json`. On Windows with a Fortran compiler that requires ASCII file paths, run the two files in `scripts/` and the build in an ASCII directory and set `--output-dir` to this project's `src` directory. The generated data are included for browser use. The website build requires Node.js alone.
+
+### Surface partition samples
+
+Run the independent surface experiment from the repository root with the same checked-out NCAR revision.
+
+```sh
+python scripts/sample-runoff.py ../noahmp-v5.2.1 --work ../noahmp-surface-build
+```
+
+The generator checks 22 upstream files, reads STAS classes 3, 6 and 12 and compiles [a prescribed-state driver](scripts/sample-runoff.f90). It calls each of the eight surface routines at 270 combinations of texture, water input, wetness and depth. Each call handles a single 1,800 s surface partition. Later soil redistribution, overflow and channel routing are excluded. The 2,130 retained samples pass the input–runoff–infiltration closure check within 0.0001 mm/h.
+
+Thirty Dynamic VIC samples enter a branch where the initial value of [DepthYTmp at line 157](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/src/RunoffSurfaceDynamicVicMod.F90#L157) is uncertain. The generator flags these as unconfirmed in [run-samples.json](src/run-samples.json). The display and CSV withhold their numbers and dependent differences. This precaution applies only to this prescribed-state sample grid.
 
 ## Build and publish
 

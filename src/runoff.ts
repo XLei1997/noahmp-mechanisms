@@ -19,6 +19,15 @@ export const scenarios = [
 
 export const timeStep = 0.05;
 export const drainHours = 5;
+// Parameters of this teaching column only. An optional, single change is
+// scoped to one sensitivity run. The normal replay uses these original values.
+export const surfaceDefaults = Object.freeze({
+  saturatedMax: .72, storageScale: 175, wetnessPower: 4,
+  vicShape: .45, freeWaterPower: 1.4, dynamicVicShape: .4,
+});
+export type SurfaceParameter = keyof typeof surfaceDefaults;
+type SurfaceValues = Readonly<Record<SurfaceParameter, number>>;
+export type SurfaceChange = { parameter: SurfaceParameter; value: number };
 const storageLimits = [42, 126, 252, 420];
 const soilCapacity = storageLimits.reduce((total, value) => total + value, 0);
 const topCapacity = storageLimits[0] + storageLimits[1];
@@ -85,27 +94,28 @@ function surfacePartition(
   ksat: number,
   initialWetness: number,
   step: number,
+  parameters: SurfaceValues,
 ): Partition {
   switch (id) {
     case "RUN1":
     case "RUN2":
     case "RUN5": {
       const effectiveDepth = id === "RUN5" ? Math.max(0, depth! - 2) : depth!;
-      const area = fraction(0.72 * Math.exp(-0.85 * effectiveDepth));
+      const area = fraction(parameters.saturatedMax * Math.exp(-0.85 * effectiveDepth));
       return { runoff: input * area, area };
     }
     case "RUN3": {
       const potentialStorage = soilCapacity * (1 - relativeWater);
-      const capacity = potentialStorage * -Math.expm1(-ksat * step / 175);
+      const capacity = potentialStorage * -Math.expm1(-ksat * step / parameters.storageScale);
       const infiltrated = input + capacity > 0 ? input * capacity / (input + capacity) : 0;
       return { runoff: input - infiltrated, area: null, capacity: capacity / step };
     }
     case "RUN4": {
-      const area = fraction(Math.max(0.01, relativeWater) ** 4);
+      const area = fraction(Math.max(0.01, relativeWater) ** parameters.wetnessPower);
       return { runoff: input * area, area };
     }
     case "RUN6": {
-      const shape = 0.45;
+      const shape = parameters.vicShape;
       const area = 1 - (1 - shallowWetness) ** (shape / (1 + shape));
       return { runoff: vicPartition(input, shallowWetness, topCapacity, shape), area };
     }
@@ -116,11 +126,11 @@ function surfacePartition(
       const saturatedGeneration = tension < 0.5
         ? Math.sqrt(0.5 * tension)
         : 1 - Math.sqrt(0.5 * (1 - tension));
-      const freeWaterFraction = 1 - (1 - free) ** 1.4;
+      const freeWaterFraction = 1 - (1 - free) ** parameters.freeWaterPower;
       return { runoff: input * saturatedGeneration * freeWaterFraction, area: null };
     }
     case "RUN8": {
-      const shape = 0.4;
+      const shape = parameters.dynamicVicShape;
       const area = 1 - (1 - shallowWetness) ** (shape / (1 + shape));
       // Philip-shaped teaching limit. The full model integrates the subgrid closure.
       const capacity = 0.62 * ksat + 0.55 * ksat * Math.sqrt(1 - initialWetness) / Math.sqrt(time + 0.08);
@@ -139,7 +149,11 @@ export function runoffStep(forcing?: RainInput) {
   return forcing.intervalMinutes / (60 * Math.ceil(forcing.intervalMinutes / (timeStep * 60)));
 }
 
-export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: RainInput): RunFrame[] {
+export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: RainInput, change?: SurfaceChange): RunFrame[] {
+  if (change && (!Number.isFinite(change.value) || change.value <= 0 || (change.parameter === "saturatedMax" && change.value > 1))) {
+    throw new RangeError("Invalid teaching parameter");
+  }
+  const parameters = change ? { ...surfaceDefaults, [change.parameter]: change.value } : surfaceDefaults;
   const step = runoffStep(forcing);
   const substeps = forcing ? Math.ceil(forcing.intervalMinutes / (timeStep * 60)) : 1;
   const wetness = conditions.wetness / 100;
@@ -173,7 +187,7 @@ export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: Rain
     totals: { ...totals },
   });
   const initialDrivers = driversAtStart();
-  const initialPartition = surfacePartition(id, 0, wetness, wetness, initialDrivers.depth, 0, conditions.conductivity, wetness, step);
+  const initialPartition = surfacePartition(id, 0, wetness, wetness, initialDrivers.depth, 0, conditions.conductivity, wetness, step, parameters);
   const frames: RunFrame[] = [snapshot(0, 0, 0, 0, 0, 0, 0, initialPartition, 0, initialDrivers)];
   const numSteps = forcing ? forcing.amounts.length * substeps : Math.round((conditions.duration + drainHours) / step);
   let wettingHours = 0;
@@ -185,7 +199,7 @@ export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: Rain
     const drivers = driversAtStart();
     const depth = drivers.depth;
     const ksat = conditions.conductivity;
-    const partition = surfacePartition(id, input, drivers.wetness, drivers.shallowWetness, depth, wettingHours, ksat, wetness, step);
+    const partition = surfacePartition(id, input, drivers.wetness, drivers.shallowWetness, depth, wettingHours, ksat, wetness, step, parameters);
     if (input > 0) wettingHours += step;
     const desiredInfiltration = input - partition.runoff;
     const immediateTransfer = Math.min(ksat * step * fraction(water[0] / storageLimits[0]) ** 3 * 1.3, storageLimits[1] - water[1]);

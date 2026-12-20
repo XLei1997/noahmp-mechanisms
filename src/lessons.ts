@@ -1,0 +1,63 @@
+import { scenarios } from "./runoff";
+import type { RunId } from "./schemes";
+
+export const lessons = {
+  runoff: {
+    heading:["Where does the rain go?","同一场雨，水去了哪里？"],
+    intro:["Compare TOPMODEL and VIC under one storm.","让 TOPMODEL 和 VIC 接收同一场雨，看看有多少水进入土壤。"],
+    pair:["RUN1","RUN6"], preset:0, hash:"process-lab",
+    hints:[
+      ["Choose Animate this step. Compare infiltration and surface runoff, then move the clock past hour 3.","点「定格演示」，比较入渗和地表径流。再将时间拖到第 3 小时以后。"],
+      ["#run-results","Compare the curves and the water balance","看曲线与水量平衡"],
+      ["#run-principles","Trace the runoff components","追踪产流分量"],
+      ["#papers","Check performance by climate","查分气候区评估"]
+    ]
+  },
+  code: {
+    heading:["Explore the model routines","用模型例程检验产流分配"],
+    intro:["Use precomputed Fortran results to vary soil texture or water-table depth.","选一种土壤，改变地下水位，比较源码例程的入渗和产流。"],
+    pair:["RUN1","RUN6"],preset:0,hash:"run-routines",
+    hints:[
+      ["Change the prescribed water-table depth while holding the other inputs fixed. Which partition responds?","固定其他输入，切换地下水埋深。哪种方案的产流发生了变化？"],
+      ["#selected-process","Read how the schemes use water table depth","查方案如何使用地下水位"],
+      ["#papers","Check the published evaluation","查已发表的评价结果"]
+    ]
+  },
+  params: {
+    heading:["What if the soil conducts water faster?","参数和方案，哪个影响更大？"],
+    intro:["Separate the effect of one parameter from a change of scheme.","只改一个参数，对比同一方案内的变化与不同方案间的差距。"],
+    pair:["RUN3","RUN1"],preset:0,hash:"run-parameters",
+    hints:[
+      ["Adjust saturated hydraulic conductivity. Compare changes within each scheme, then compare schemes at the same conductivity.","调节饱和导水率。先看每个方案改变了多少，再看相同导水率下两种方案相差多少。"],
+      ["#run-routines","Look up soil-specific parameters","查不同土壤的查表值"],
+      ["#study-wang-zha-2023","Read related studies","看相关研究"]
+    ]
+  },
+  bridge: {
+    heading:["Can changes offset each other?","产流差异怎样传到蒸腾？"],
+    intro:["Follow soil water through β and stomatal conductance to transpiration.","跟踪土壤水分、β 因子和气孔导度，检查两项变化能否相互抵消。"],
+    pair:["RUN3","RUN1"],preset:1,hash:"run-bridge",
+    hints:[
+      ["Keep the dry-soil example and compare Noah and CLM stress functions. Inspect the signs of the two changes.","保持干土情景，对比 Noah 与 CLM 水分胁迫函数。看两项改变对相对蒸腾的影响是否同向。"],
+      ["#process-lab","Change the soil wetness","改变初始湿度"],
+      ["#run-bridge-check","Recheck the interaction","再看交互效应"],
+      ["#study-sensitivity","Find evidence from evaluations","看文献如何评估"]
+    ]
+  }
+} as const;
+export type LessonKey=keyof typeof lessons;
+export function activeLesson(){
+  const id=new URLSearchParams(location.search).get("lesson");
+  return id && Object.hasOwn(lessons,id) ? id as LessonKey : null;
+}
+export function lessonPreset(){
+  const id=activeLesson();
+  if(!id)return null;
+  const lesson=lessons[id];
+  return {baseline:lesson.pair[0] as RunId,comparisons:[lesson.pair[1]] as RunId[],conditions:{...scenarios[lesson.preset],boundary:"closed" as const}};
+}
+export function runSection(hash:string) {
+  if(hash==="#run-bridge-check")return "run-bridge";
+  if(hash.startsWith("#cross-events") || hash.startsWith("#run-cross-event"))return "run-cross-events";
+  return ["#run-results","#run-principles","#run-bridge","#run-parameters","#run-routines"].includes(hash) ? hash.slice(1) : "process-lab";
+}

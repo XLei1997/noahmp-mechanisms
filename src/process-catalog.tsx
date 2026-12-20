@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpen, CloudRain, Droplets, Layers3, Leaf, Mountain, Pause, Play, Search, Snowflake, Sun, Trees } from "lucide-react";
 import { catalogCore } from "./catalog-core";
 import { catalogOptions } from "./catalog-options";
-import type { CategoryId, ProcessEntry } from "./catalog-types";
+import type { CategoryId, DemoId, ProcessEntry } from "./catalog-types";
 import { upstreamFile } from "./model-baseline";
-import { ComparisonPicker, SchemeBadge, useComparison } from "./comparison";
+import { sampledOption, useGuideSelection } from "./lab-selection";
+import { StudyLink } from "./study-view";
+import { ComparisonPicker, SchemeBadge } from "./comparison";
 import { localizeProcess } from "./catalog-zh";
 import { useTranslation } from "./i18n";
 
@@ -80,16 +82,19 @@ function Pathway({ entry }: { entry: ProcessEntry }) {
   </section>;
 }
 
-function OptionCompare({ flag, options }: { flag?: string; options: NonNullable<ProcessEntry["options"]> }) {
+function OptionCompare({ flag, options, demo }: { demo?:DemoId; flag?: string; options: NonNullable<ProcessEntry["options"]> }) {
   const { t } = useTranslation();
-  const choices = options.map((option, id) => ({ id, label: option.value + " · " + option.name }));
-  const comparison = useComparison<number>(0, options.length > 1 ? [1] : []);
+  const all=options.map((option,i)=>({id:demo?sampledOption(demo,option.value):i,label:option.value+" · "+option.name,option}));
+  const choices=all.filter(item=>demo!=="albedo"||item.id!==2);
+  const comparison=useGuideSelection(demo,options.length);
   return <section className="pc-options" aria-label={t("Model options", "模型方案")}>
     <h3>{options.length > 1 ? t("Compare option principles", "比较方案原理") : t("Model option", "模型方案")}</h3>
+    {demo&&<p className="pc-synced">{t("The lab uses this same selection. Changes in either view apply to both.","这里和交互实验共用同一组方案，修改任一处都会同步。")}</p>}
     <ComparisonPicker options={choices} comparison={comparison}/>
     <div className="pc-option-grid comparison-cards">
       {comparison.selected.map((id, index) => {
-        const option = options[id];
+        const option = choices.find(item=>item.id===id)?.option;
+        if(!option)return null;
         return <div key={id} className="pc-option">
           <div className="comparison-scheme-title">{options.length > 1 && <SchemeBadge index={index}/>}<strong>{option.name}</strong></div>
           {option.detail && <p>{option.detail}</p>}
@@ -98,6 +103,7 @@ function OptionCompare({ flag, options }: { flag?: string; options: NonNullable<
         </div>;
       })}
     </div>
+    {demo==="albedo"&&all.slice(2).map(({option})=><details className="pc-scope" key={option.value}><summary>{option.name} · {t("Guide only","仅提供原理")}</summary><p>{option.detail} {option.status}</p><code>{flag} = {option.value}</code></details>)}
   </section>;
 }
 
@@ -171,7 +177,8 @@ export default function ProcessCatalog({ selected, onSelect }: { selected: Proce
           {selected.demo && <a className="pc-lab-link" href="#process-lab"><Play size={15}/> {t("Open interactive lab", "打开交互演示")} <ArrowDown size={15}/></a>}
         </div>
         <Pathway key={"pathway-" + selected.id} entry={detail}/>
-        {detail.options?.length ? <OptionCompare key={"options-" + selected.id} flag={selected.flag} options={detail.options}/> : null}
+        {detail.options?.length ? <OptionCompare key={"options-" + selected.id} demo={selected.demo} flag={selected.flag} options={detail.options}/> : null}
+        <StudyLink process={selected}/>
         {detail.scope && <p className="pc-scope">{detail.scope}</p>}
         <div className="pc-model-links">
           <BookOpen size={17} aria-hidden="true"/>

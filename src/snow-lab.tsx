@@ -1,7 +1,8 @@
+import { useSelectionsForLab } from "./lab-selection";
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, Layers3, Pause, Play, RotateCcw, Snowflake, Sun } from "lucide-react";
 import { Range, Select, fixed } from "./controls";
-import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useComparison } from "./comparison";
+import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor } from "./comparison";
 import { releaseUrl, revision, snowReferences, upstreamFile, version } from "./model-baseline";
 import Plot from "./plot";
 import SnowVisual from "./snow-visual";
@@ -101,7 +102,7 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
   const config = (language === "zh" ? configsZh : configs)[kind];
   const [cursor,setCursor] = useState<number>(config.initial);
   const [playing,setPlaying] = useState(false);
-  const comparison = useComparison<Option>(0,[1]);
+  const comparison = useSelectionsForLab()[kind];
   const [density,setDensity] = useState(kind==="compaction"?120:250);
   const [spacing,setSpacing] = useState(10);
   const [temperature,setTemperature] = useState(-8);

@@ -1,8 +1,13 @@
+import { useSelectionsForLab } from "./lab-selection";
+import { lessonPreset, activeLesson } from "./lessons";
+import ProcessBridge from "./process-bridge";
+import ParameterLab from "./parameter-lab";
+import RoutineLab from "./routine-lab";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Compass, Download, GitCompare, Link2, MoveDownRight, Pause, Play, RotateCcw, Waves } from "lucide-react";
 import type { MotionClock } from "./canvas-animation";
 import { Range, Select, fixed } from "./controls";
-import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useComparison } from "./comparison";
+import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor } from "./comparison";
 import CrossEventLab from "./cross-event-lab";
 import { isCrossEventHash, readCrossEventHash } from "./cross-event-link";
 import { EventCard, EventToolbar } from "./event-controls";
@@ -140,18 +145,24 @@ function valueAt(frame:RunFrame, metric:RunMetric,cumulative:boolean) {
   return display.surface+display.subsurface;
 }
 
-export default function RunLab({routeHash}: {routeHash: string}){
+export default function RunLab({routeHash,section,active}: {routeHash:string;section:string;active:boolean}){
+  const stage=section==="process-lab", routine=section==="run-routines", batch=section==="run-cross-events";
+  const [showConfig,setShowConfig]=useState(()=>!activeLesson()&&window.innerWidth>700);
+  const showTimeline=section==="run-bridge"||section==="run-principles";
+  useEffect(()=>{
+    if(!active||!stage){setPlaying(false);setAnimateStep(false);}
+  },[active,stage]);
   const { language,t }=useTranslation();
   const [initialLink] = useState(()=>readExperimentHash(window.location.hash));
   const [crossRoute,setCrossRoute] = useState(()=>({...readCrossEventHash(window.location.hash),revision:0}));
   const initial = initialLink.experiment;
   const shared = crossRoute.comparison;
-  const [conditions,setConditions]=useState<Conditions>(initial?.conditions ?? shared?.conditions ?? {...scenarios[0],boundary:"closed"});
+  const [conditions,setConditions]=useState<Conditions>(initial?.conditions ?? shared?.conditions ?? lessonPreset()?.conditions ?? {...scenarios[0],boundary:"closed"});
   const eventRoute = useRef(eventIdFromLocation());
   const experimentRoute = useRef(window.location.hash);
   const [forcing,setForcing]=useState<RainEvent|null>(()=>initial ? initial.forcing : eventFromId(eventRoute.current));
   const [customRain,setCustomRain]=useState<RainEvent|null>(()=>initial?.forcing?.id==="custom" ? initial.forcing : shared?.customRain ?? null);
-  const comparison=useComparison<RunId>(initial?.baseline ?? shared?.baseline ?? "RUN3",initial?.comparisons ?? shared?.comparisons ?? ["RUN1"]);
+  const comparison=useSelectionsForLab().run;
   const {baseline,comparisons,selected,setGroup}=comparison;
   const [time,setTime]=useState(()=>initial?.time ?? (forcing ? eventPeakTime(forcing) : .75)),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1);
   const [camera,setCamera]=useState<Camera>(defaultCamera),[focus,setFocus]=useState<Flow|null>(null);
@@ -378,25 +389,34 @@ export default function RunLab({routeHash}: {routeHash: string}){
   }
 
   return <section className="ml-run" aria-label={t("Runoff and groundwater","径流与地下水")}>
-    <EventToolbar event={forcing} custom={customRain} onSelect={selectForcing} onImport={importForcing} onPrinciples={()=>setPlaying(false)}/>
-    {forcing&&<EventCard event={forcing} onTime={scrub}/>}
-    <ComparisonPicker options={comparisonOptions} comparison={comparison}/>
-    <div className="ml-share-row">
-      <button type="button" className="ml-export-button" onClick={()=>void copyExperiment()}><Link2 size={16}/> {t("Copy experiment link","复制试验链接")}</button>
-      {!shareMessage && forcing?.id==="custom" && <p>{t("Imported rainfall values and the event name are included in the link.","链接包含导入的降雨量和事件名称。")}</p>}
-      {shareMessage && <p role="status">{t(shareMessage,shareMessages[shareMessage]??shareMessage)}</p>}
-      {linkInvalid && <p role="alert">{t("This experiment link could not be restored. Check that you have the complete link.","无法恢复此试验。请检查链接是否完整。")}</p>}
-      {manualLink && <textarea rows={2} readOnly aria-label={t("Experiment link","试验链接")} value={localizeShareUrl(manualLink,language)} onFocus={event=>event.currentTarget.select()}/>}
+    <nav className="run-tabs" aria-label={t("Runoff tools","径流实验功能")}>
+      {[
+        ["process-lab",t("Storm replay","单场演示")],["run-results",t("Curves & balance","曲线与水量")],
+        ["run-principles",t("Flow paths","产流分解")],["run-cross-events",t("Compare events","跨事件对比")],
+        ["run-bridge",t("RUN → transpiration","过程联动")],["run-parameters",t("Sensitivity","参数敏感性")],
+        ["run-routines",t("Fortran samples","源码算例")]
+      ].map(([id,label])=><a key={id} href={"#"+id} aria-current={section===id?"page":undefined}>{label}</a>)}
+    </nav>
+    <div className="run-scope">
+      <strong>{routine?t("Fortran · v5.2.1","Fortran · v5.2.1"):t("Teaching model","简化教学模型")}</strong>
+      <span>{routine?t("Independent single-step surface partition. Only the scheme selection is shared.","单步地表水量分配。与事件演示只共用方案选择，输入单独设置。"):t("Paired surface and subsurface schemes in a four-layer column. No full Noah-MP integration or river routing.","四层土柱，同编号地表与地下方案配对。未运行完整 Noah-MP，也未计算河道汇流。")}</span>
+      {!routine&&<a href="#run-routines">{t("See Fortran results","对照源码算例")} →</a>}
     </div>
-    <div className="ml-quick-compare"><GitCompare size={17}/><span>{t("Preset comparisons","预设对比")}</span>{comparePresets.map(preset=><button key={preset.name} type="button"
-      aria-pressed={baseline===preset.baseline&&comparisons.length===1&&comparisons[0]===preset.alternative}
-      onClick={()=>comparison.setGroup(preset.baseline,[preset.alternative])}>{t(preset.name,preset.zh)}</button>)}
-      <nav className="comparison-quick-links" aria-label={t("Runoff results","径流结果")}>
-        <a className="ml-quick-principles" href="#run-cross-events" onClick={()=>setPlaying(false)}>{t("Compare events","比较降雨事件")}</a>
-        <a className="ml-quick-principles" href="#run-results" onClick={()=>setPlaying(false)}>{t("View charts","查看图表")}</a>
-        <a className="ml-quick-principles" href="#run-principles" onClick={()=>setPlaying(false)}><BookOpen size={15}/>{t("View process contributions","查看各过程的贡献")}</a>
-      </nav>
+    <details className="run-settings" open={showConfig} onToggle={e=>setShowConfig(e.currentTarget.open)}>
+      <summary>{t("Scheme and input settings","方案与输入设置")} <span>{selected.join(" · ")}{!routine&&!batch&&"　"+(eventDisplay?.title??t("Uniform rain","均匀降雨"))}</span></summary>
+    <div className="run-config">
+      <ComparisonPicker options={comparisonOptions} comparison={comparison}/>
+      {!routine&&!batch&&<EventToolbar event={forcing} custom={customRain} onSelect={selectForcing} onImport={importForcing} onPrinciples={()=>setPlaying(false)}/>}
+      {(batch||routine)&&<a className="back-rain" href="#process-lab">{t("Back to rainfall and soil settings","返回降雨与土壤设置")} →</a>}
     </div>
+    {!routine&&!batch&&forcing&&<details className="run-event-detail"><summary>{t("Station, rainfall totals and peak","查看站点、降雨总量与峰值")} · {eventDisplay?.title}</summary><EventCard event={forcing} onTime={scrub}/></details>}
+    </details>
+    {showTimeline&&<div className="run-point">
+      <label>{t("Inspect time","查看时刻")} <input type="range" min={0} max={baselineFrames.length-1} value={frameIndex} step={1}
+         aria-valuetext={clock} onChange={event=>scrub(+event.target.value*step)}/></label>
+      <strong>{clock}</strong><span>{t("Rain","降雨")} {fixed(currentBaseline.rain,2)} mm/h</span>
+    </div>}
+    <div hidden={!stage}>
     <div className="ml-main-grid">
       <section className="ml-white-panel ml-control" aria-label={t("Shared conditions","共同条件")}>
         <div className="ml-panel-heading"><h2>{t("Shared conditions","共同条件")}</h2></div>
@@ -473,7 +493,17 @@ export default function RunLab({routeHash}: {routeHash: string}){
         <p className="ml-valley-note">{animateStep&&<strong>{t("Time held. ","时间已固定。")}</strong>}{t("Darker soil is wetter. Stream width illustrates surface runoff. Terrain and flow speeds are schematic. No channel routing is included.","土色越深表示土壤越湿，溪流宽度随地表产流强度变化。地形和流速为示意，未计算河道汇流。")}</p>
       </section>
     </div>
-    <section id="run-results" className="ml-results-grid" aria-label={t("Time series and water balance","时间序列与水量平衡")} data-count={selected.length}>
+    <details className="run-presets"><summary>{t("More preset comparisons","更多预设对比")}</summary>
+    <div className="ml-quick-compare"><GitCompare size={17}/><span>{t("Preset comparisons","预设对比")}</span>{comparePresets.map(preset=><button key={preset.name} type="button"
+      aria-pressed={baseline===preset.baseline&&comparisons.length===1&&comparisons[0]===preset.alternative}
+      onClick={()=>comparison.setGroup(preset.baseline,[preset.alternative])}>{t(preset.name,preset.zh)}</button>)}
+    </div>
+    </details>
+    </div>
+    <div hidden={section!=="run-parameters"}><ParameterLab selected={selected} conditions={conditions} forcing={forcing}/></div>
+    <div hidden={section!=="run-bridge"}><ProcessBridge snapshots={snapshots}/></div>
+    <div hidden={!routine}><RoutineLab selected={selected}/></div>
+    <section id="run-results" hidden={section!=="run-results"} className="ml-results-grid" aria-label={t("Time series and water balance","时间序列与水量平衡")} data-count={selected.length}>
       <div className="ml-white-panel ml-chart-panel">
         <div className="ml-panel-heading">
           <div><h3>{t("Flux and storage over time","通量与蓄水量的时间变化")}</h3><p>{showDifference
@@ -505,11 +535,22 @@ export default function RunLab({routeHash}: {routeHash: string}){
       </div>
       <Budget snapshots={snapshots} showLateral={includeLateral} filename={exportPrefix+t("-water-balance.csv","-水量平衡.csv")}/>
     </section>
-    <RunPrinciples snapshots={snapshots} boundary={conditions.boundary} clock={clock}
-      onFocus={flow=>{setFocus(flow);setPlaying(false);}}/>
+    {section==="run-principles"&&<RunPrinciples snapshots={snapshots} boundary={conditions.boundary} clock={clock}
+      onFocus={flow=>{setFocus(flow);setPlaying(false);}}/>}
+    <div hidden={!batch}>
     <EventComparison key={crossRoute.revision} baseline={baseline} comparisons={comparisons} conditions={conditions}
       customRain={customRain} restored={shared} restoreInvalid={crossRoute.invalid}/>
-    <details className="ml-method ml-white-panel">
+    </div>
+    {(stage||section==="run-results"||section==="run-principles")&&<>
+    <div className="ml-share-row">
+      <button type="button" className="ml-export-button" onClick={()=>void copyExperiment()}><Link2 size={16}/> {t("Copy experiment link","复制试验链接")}</button>
+      {!shareMessage && forcing?.id==="custom" && <p>{t("Imported rainfall values and the event name are included in the link.","链接包含导入的降雨量和事件名称。")}</p>}
+      {shareMessage && <p role="status">{t(shareMessage,shareMessages[shareMessage]??shareMessage)}</p>}
+      {linkInvalid && <p role="alert">{t("This experiment link could not be restored. Check that you have the complete link.","无法恢复此试验。请检查链接是否完整。")}</p>}
+      {manualLink && <textarea rows={2} readOnly aria-label={t("Experiment link","试验链接")} value={localizeShareUrl(manualLink,language)} onFocus={event=>event.currentTarget.select()}/>}
+    </div>
+    </>}
+    {!routine&&<details className="ml-method ml-white-panel">
       <summary>{t("Calculation notes and references","计算说明与参考资料")}</summary>
       <p>{t(`All selected schemes share the liquid input, initial soil wetness and saturated hydraulic conductivity. Initial wetness is expressed as a fraction of saturated water content. The time step is ${fixed(step*60,2)} minutes.`,`所选方案的液态水输入、初始土壤湿度和饱和导水率相同。初始湿度以饱和含水量的百分比表示。时间步长为 ${fixed(step*60,2)} 分钟。`)}{" "}{forcing?t("Rainfall is spread uniformly within each recorded interval. The simulation ends with the record.","各记录时段内部采用均匀降雨，模拟在记录结束时停止。"):t(`The simulation continues for ${drainHours} hours after the rain stops.`,`降雨停止后继续模拟 ${drainHours} 小时。`)}{" "}{t("Each scheme partitions the incoming water. Water beyond the surface layer's storage and downward transfer capacity is tracked as overflow.","各方案分别分配输入水量。超过表层蓄水和向下传输容量的水量计为溢流。")}</p>
       <p>{t(`The demo pairs surface and subsurface schemes with the same number. Noah-MP ${version} configures these through`,`演示将编号相同的地表和地下方案配对。Noah-MP ${version} 的对应开关为`)} <code>OptRunoffSurface</code> {t("and","与")} <code>OptRunoffSubsurface</code>{t(". The diagrams represent processes within a grid cell. The calculations use a simplified four-layer soil column and aquifer. This setup omits evapotranspiration, frozen soil, canopy interception and channel routing.","。图示对应网格单元内的过程。计算采用简化的四层土柱和含水层，省略蒸散发、冻土、冠层截留和河道汇流。")}</p>
@@ -519,6 +560,6 @@ export default function RunLab({routeHash}: {routeHash: string}){
         <a href={paperUrl} target="_blank" rel="noreferrer">{t("Model description (He et al., 2023)","模型说明（He 等，2023）")}</a>
         <a href={upstreamFile("src/SoilWaterMainMod.F90")} target="_blank" rel="noreferrer">{version} · {t("Runoff scheme dispatch","径流方案调用源码")}</a>
       </div>
-    </details>
+    </details>}
   </section>;
 }

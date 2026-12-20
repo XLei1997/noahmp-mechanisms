@@ -1,9 +1,10 @@
+import { useSelectionsForLab } from "./lab-selection";
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CloudSnow, Pause, Play, Sun, Wind } from "lucide-react";
 import Plot from "./plot";
 import ProcessVisual from "./process-visual";
 import { Range, fixed } from "./controls";
-import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor, useComparison } from "./comparison";
+import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor } from "./comparison";
 import { canopyGap, details, detailsZh, frozenFraction, soilResistance } from "./process-math";
 import type { Process } from "./process-math";
 import { manualUrl } from "./schemes";
@@ -38,7 +39,7 @@ export default function OtherProcess({kind}:{kind:Process}){
   const config=configs[kind], info=(language === "zh" ? detailsZh : details)[kind];
   const label = t(config.label, { PTP:"雨雪分配", RAD:"冠层辐射", SFR:"蒸发阻力" }[kind]);
   const metric = t(config.metric, { PTP:"固态降水比例", RAD:"直射辐射穿隙比例", SFR:"地表阻力" }[kind]);
-  const comparison = useComparison(config.baseline, [config.alternative]);
+  const comparison = useSelectionsForLab()[kind==="PTP"?"ptp":kind==="RAD"?"rad":"sfr"];
   const [x,setX]=useState(kind==="PTP"?1.5:kind==="RAD"?55:43);
   const [precip,setPrecip]=useState(24),[humidity,setHumidity]=useState(70),[pressure,setPressure]=useState(90);
   const [externalReady,setExternalReady]=useState(false),[external,setExternal]=useState(45);
