@@ -5,6 +5,7 @@ import { LanguageProvider } from "./i18n";
 import "./global.css";
 import "./mechanisms.css";
 import "./journey.css";
+import "./atlas.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("The demo container is missing.");

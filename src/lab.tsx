@@ -7,7 +7,8 @@ import References from "./references";
 import ProcessCatalog, { processes } from "./process-catalog";
 import { processTitle } from "./catalog-zh";
 import { Start, Coach } from "./start";
-import StudyView, { StudyLink } from "./study-view";
+import StudyView, { StudyLink, FromStudy } from "./study-view";
+import { refreshIndex } from "./atlas-data";
 import { runSection } from "./lessons";
 import "./process-catalog.css";
 
@@ -32,6 +33,8 @@ function readRoute() {
 export default function MechanismLab(){
   const { language, setLanguage, t }=useTranslation();
   const [route,setRoute]=useState(readRoute);
+  const [,refresh]=useState(false);
+  useEffect(()=>{void refreshIndex().then(()=>refresh(true));},[]);
   const {process,view,hash}=route;
   const demo=process.demo;
   const isRun=view==="lab"&&demo==="run";
@@ -40,7 +43,7 @@ export default function MechanismLab(){
     const url=new URL(location.href);
     if(id==="run")url.searchParams.delete("process");
     else url.searchParams.set("process",id);
-    if(id!=="run"||process.id!==id)url.searchParams.delete("lesson");
+    if(id!=="run"||process.id!==id||view==="papers"&&section==="process-lab")url.searchParams.delete("lesson");
     url.hash=section;
     return url;
   };
@@ -72,7 +75,7 @@ export default function MechanismLab(){
   },[route]);
   const nav=[
     ["home","home",t("Start","入门")],["lab","process-lab",t("Experiments","交互实验")],
-    ["guide","process-catalog",t("Processes","过程原理")],["papers","papers",t("Evaluations","文献评估")],
+    ["guide","process-catalog",t("Processes","过程原理")],["papers","study-map",t("Evaluations","文献评估")],
     ["sources","references",t("Sources","来源")]
   ];
   const section=runSection(hash);
@@ -117,6 +120,7 @@ export default function MechanismLab(){
           <a href="#selected-process"><BookOpen size={15}/>{t("Scheme guide","方案原理")}</a>
           <StudyLink process={process} compact/>
         </nav>
+        {view==="lab"&&<FromStudy navigate={navigate}/>}
         <div hidden={!isRun}>{(visited||isRun)&&<RunLab routeHash={hash} active={isRun} section={section}/>}</div>
         <Suspense fallback={<p className="ml-white-panel ml-loading" role="status">{t("Loading comparison…","正在加载对比…")}</p>}>
           {demo==="ptp"&&<OtherProcess kind="PTP" key={demo}/>}

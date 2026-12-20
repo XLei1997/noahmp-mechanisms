@@ -22,15 +22,15 @@ export function Start(){
   return <div className="welcome">
     <section className="welcome-hero">
       <div className="welcome-copy">
-        <div className="welcome-label"><Droplets size={17}/>{t("Guided experiment 01  ·  Surface runoff","入门实验 01  ·  地表产流")}</div>
-        <h1>{t(...lessons.runoff.heading)}</h1>
-        <p>{t("Start with one storm. Follow the water into the soil and compare how TOPMODEL and VIC divide it between infiltration and runoff.","给 TOPMODEL 和 VIC 同样的降雨，观察雨水有多少流过地表、有多少渗入土壤。")}</p>
-        <div className="welcome-actions"><a href={href("runoff")}>{t("Start the experiment","开始第一个实验")} <ArrowRight size={18}/></a>
-          <a href="#process-lab">{t("Explore freely","自由探索")}</a></div>
+        <div className="welcome-label"><Droplets size={17}/>{t("Created by","设计与维护")} <a href="https://github.com/XLei1997" target="_blank" rel="noreferrer">{t("Xiangyong Lei","雷享勇")} · @XLei1997 ↗</a></div>
+        <h1>{t("Noah-MP Process Lab","Noah-MP 物理过程实验室")}</h1>
+        <p>{t("Explore how land models turn rain into runoff, snow and evaporation. Compare schemes in guided experiments, then look up field and basin evaluations to plan your own simulation.","用动画看懂产流、积雪和蒸散发，动手比较不同参数化方案。准备做区域模拟时，还可以在地图上查找已发表的评估结果，选择值得先试的方案组合。")}</p>
+        <div className="welcome-actions"><a href={href("runoff")}>{t("Start with one storm","从一场雨开始")} <ArrowRight size={18}/></a>
+          <a href="#study-map">{t("Find a regional study","按地区找方案")} <ArrowUpRight size={16}/></a></div>
       </div>
       <ValleyPreview/>
     </section>
-    <div className="welcome-row"><h2>{t("Try another question","换一个问题试试")}</h2>
+    <div className="welcome-row"><h2>{t("More guided experiments","更多入门实验")}</h2>
       <a href="#process-catalog">{t("All processes","浏览全部物理过程")} <ArrowRight size={16}/></a></div>
     <section className="welcome-trials">
       {keys.slice(1).map((id,i)=>{
@@ -46,7 +46,7 @@ export function Start(){
       <h3>{t("Does the better-performing scheme change with climate?","换一个气候区，方案的表现排序会变吗？")}</h3></div>
       <strong>{t("Explore the study","查看论文数据")} <ArrowRight size={17}/></strong>
     </a>
-    <p className="welcome-meta">{t("Independent teaching lab. Compare examples, results from pinned routines and published studies in separate views.","独立教学平台，分别展示教学试验、源码例程算例和已发表的文献评估。")} <a href={releaseUrl} target="_blank" rel="noreferrer">Noah-MP {version}</a></p>
+    <p className="welcome-meta">{t("Independent teaching site built with Codex. Teaching simulations, routine samples and published evaluations are shown separately.","本站由雷享勇借助 Codex 开发，供教学和研究选型参考。教学试验、源码算例和论文评估分开展示。")} <a href={releaseUrl} target="_blank" rel="noreferrer">Noah-MP {version}</a></p>
   </div>;
 }
 

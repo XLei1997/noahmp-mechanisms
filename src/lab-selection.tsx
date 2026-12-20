@@ -16,7 +16,8 @@ function useSelections() {
   const albedo = useComparison<0|1>(0,[1]);
   const cover = useComparison<0|1>(0,[1]);
   const compaction = useComparison<0|1>(0,[1]);
-  return {run,ptp,rad,sfr,albedo,cover,compaction};
+  const [origin,setOrigin]=useState<{id:string;codes:string[]}|null>(null);
+  return {run,ptp,rad,sfr,albedo,cover,compaction,origin,setOrigin};
 }
 
 const LabContext = createContext<ReturnType<typeof useSelections>|null>(null);

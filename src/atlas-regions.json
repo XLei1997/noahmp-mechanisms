@@ -1,0 +1,298 @@
+{
+  "hamitouche-2025": {
+    "lon": null,
+    "lat": null,
+    "aliases": [
+      "全球",
+      "世界",
+      "global",
+      "worldwide",
+      "干旱区",
+      "arid",
+      "寒冷区",
+      "赤道区",
+      "暖温带"
+    ],
+    "topics": [
+      "runoff",
+      "flow"
+    ],
+    "advice": [
+      "For global daily discharge, start with RUN4 (KGE 0.89). Compare climates before transferring this result.",
+      "全球汇流后日流量以 RUN4 的 KGE 最高（0.89）。换到单一气候区，需重新比较。"
+    ]
+  },
+  "lei-2025": {
+    "lon": 94.57,
+    "lat": 29.46,
+    "aliases": [
+      "雅江",
+      "雅鲁藏布江",
+      "雅鲁藏布",
+      "雅鲁藏布江流域",
+      "西藏雅江",
+      "雅江流域",
+      "奴下",
+      "努下",
+      "Nuxia",
+      "Nüxia",
+      "Yarlung",
+      "Yarlung Tsangpo",
+      "Yarlung Zangbo",
+      "Brahmaputra",
+      "Upper Brahmaputra",
+      "UBB"
+    ],
+    "topics": [
+      "runoff",
+      "flow",
+      "et",
+      "snow"
+    ],
+    "advice": [
+      "At Nuxia, start with PTP2 + RAD3 + RUN4 using TPHiPr precipitation. Keep the forcing fixed when testing alternatives.",
+      "模拟奴下子流域月径流时，可先用 TPHiPr 降水配合 PTP2、RAD3 和 RUN4。比较方案时先固定降水驱动。"
+    ],
+    "candidate": [
+      "PTP2",
+      "RAD3",
+      "RUN4"
+    ]
+  },
+  "li-2024": {
+    "lon": 88.5,
+    "lat": 33.8,
+    "aliases": [
+      "青藏高原",
+      "青藏",
+      "青藏高原冻土区",
+      "Tibetan plateau",
+      "Tibet plateau",
+      "Qinghai Tibet Plateau",
+      "TP"
+    ],
+    "topics": [
+      "runoff"
+    ],
+    "advice": [
+      "Cross runoff schemes with frozen-soil permeability options. The study isolates interactions without ranking accuracy.",
+      "在冻土区交叉比较产流和冻土渗透性方案。该研究量化了交互作用，未给出精度最优组合。"
+    ]
+  },
+  "zheng-2019": {
+    "lon": -99,
+    "lat": 38.5,
+    "aliases": [
+      "美国",
+      "全美",
+      "美国本土",
+      "USA",
+      "U.S.",
+      "United States",
+      "CONUS",
+      "US"
+    ],
+    "topics": [
+      "runoff",
+      "et",
+      "energy"
+    ],
+    "advice": [
+      "Compare stomatal conductance and runoff choices jointly for ET. Their sensitivity indices do not rank predictive skill.",
+      "若关注蒸散发，可联合比较气孔导度和产流方案。敏感度指数无法确定哪种组合模拟更准。"
+    ]
+  },
+  "wang-zha-2023": {
+    "lon": 115.9,
+    "lat": 37.3,
+    "aliases": [
+      "华北",
+      "华北平原",
+      "禹城",
+      "栾城",
+      "Yucheng",
+      "Luancheng",
+      "North China Plain"
+    ],
+    "topics": [
+      "et",
+      "soil",
+      "energy"
+    ],
+    "advice": [
+      "Compare Noah and CLM stress functions at fixed soil parameters before varying field capacity and wilting point.",
+      "先固定土壤参数，对比 Noah 与 CLM 胁迫函数，再改变田间持水量和凋萎点。"
+    ]
+  },
+  "li-2026": {
+    "lon": 104.6,
+    "lat": 35.5,
+    "aliases": [
+      "中国",
+      "全国",
+      "中国大陆",
+      "China",
+      "mainland China"
+    ],
+    "topics": [
+      "soil",
+      "groundwater",
+      "et",
+      "vegetation"
+    ],
+    "advice": [
+      "Test RUN5 against RUN3 and check both water-table depth and surface fluxes. Allow for groundwater spin-up.",
+      "以 RUN3 为对照检验 RUN5，分别核对地下水埋深和地表通量，留足地下水预热期。"
+    ]
+  },
+  "wang-2026": {
+    "lon": -99,
+    "lat": 38.5,
+    "aliases": [
+      "美国",
+      "全美",
+      "美国本土",
+      "USA",
+      "U.S.",
+      "United States",
+      "CONUS",
+      "US"
+    ],
+    "topics": [
+      "lowflow",
+      "flow"
+    ],
+    "advice": [
+      "For low flows identified with Q80 or T30, test Schaake96 (RUN3) first. The best performer depends on the metric.",
+      "研究 Q80 或 T30 定义的低流量时，可先试 Schaake96（RUN3），再按目标指标比较。"
+    ],
+    "candidate": [
+      "RUN3"
+    ]
+  },
+  "gan-2019": {
+    "lon": 104.6,
+    "lat": 35.5,
+    "aliases": [
+      "全国",
+      "中国",
+      "中国大陆",
+      "China",
+      "mainland China"
+    ],
+    "topics": [
+      "energy",
+      "et"
+    ],
+    "advice": [
+      "Compare radiation and runoff choices by hydrological region. National averages hide changes in the ranking.",
+      "按水文分区交叉比较冠层辐射和径流方案。全国平均表现会掩盖分区排序差异。"
+    ]
+  },
+  "cuntz-2016": {
+    "lon": -99,
+    "lat": 38.5,
+    "aliases": [
+      "全美",
+      "美国",
+      "美国本土",
+      "USA",
+      "U.S.",
+      "United States",
+      "CONUS",
+      "US",
+      "MOPEX"
+    ],
+    "topics": [
+      "et",
+      "runoff",
+      "soil"
+    ],
+    "advice": [
+      "Check the surface resistance formulation and its coefficients before comparing evaporation. Scheme numbers remain unconfirmed.",
+      "先核对土壤蒸发阻力公式和系数。具体开关编号待确认。"
+    ]
+  },
+  "wang-2019": {
+    "lon": -115.5,
+    "lat": 41.8,
+    "aliases": [
+      "美国西部",
+      "美国西部干旱区",
+      "美西",
+      "Western US",
+      "Western United States",
+      "western USA",
+      "Western U.S.",
+      "western u.s.a."
+    ],
+    "topics": [
+      "snow"
+    ],
+    "advice": [
+      "For dry western sites, compare wet-bulb partitioning (PTP5) with the temperature rule (PTP1). Check humidity quality.",
+      "美国西部较干燥地点可优先检验湿球温度方案 PTP5，以 PTP1 为对照，同时核查湿度数据质量。"
+    ],
+    "candidate": [
+      "PTP5"
+    ]
+  },
+  "you-2020": {
+    "lon": null,
+    "lat": null,
+    "aliases": [
+      "积雪站点",
+      "snow sites",
+      "snow climates"
+    ],
+    "topics": [
+      "snow"
+    ],
+    "advice": [
+      "Screen precipitation phase first. Test whether changing albedo matters at your site.",
+      "先比较雨雪划分，再检验反照率在本地是否敏感。"
+    ]
+  },
+  "ar-2024": {
+    "lon": -115.5,
+    "lat": 41.8,
+    "aliases": [
+      "美国西部",
+      "美西",
+      "Western US",
+      "Western United States",
+      "western USA",
+      "Western U.S.",
+      "SNOTEL"
+    ],
+    "topics": [
+      "snow"
+    ],
+    "advice": [
+      "Test the updated compaction for melt-season snow depth. Check accumulation separately because the trade-off changes.",
+      "消融期雪深可试改进压实方案。积累期误差变化方向不同，应分期核验。"
+    ]
+  },
+  "ar-2025": {
+    "lon": -115.5,
+    "lat": 41.8,
+    "aliases": [
+      "美国西部",
+      "美西",
+      "Western US",
+      "Western United States",
+      "western USA",
+      "Western U.S."
+    ],
+    "topics": [
+      "snow"
+    ],
+    "advice": [
+      "For snow cover at multiple resolutions, test scale-aware COVER2 against COVER1 in the coupled configuration.",
+      "跨分辨率模拟积雪覆盖率时，可在完整模式中对照考虑尺度的 COVER2 与 COVER1。"
+    ],
+    "candidate": [
+      "COVER2"
+    ]
+  }
+}

@@ -1,0 +1,315 @@
+{
+  "checked": "2026-12-20",
+  "records": [
+    {
+      "added": "2026-12-20",
+      "study": {
+        "id": "su-2025",
+        "cite": "Su et al.",
+        "year": 2025,
+        "title": "Improving National Water Model Flood Forecast Skill over Coastal Western U.S. River Basins",
+        "doi": "10.1175/JHM-D-24-0072.1",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "soil-properties"
+        ],
+        "schemes": [
+          "RUN3",
+          "RUN1",
+          "RUN2",
+          "RUN4"
+        ],
+        "region": [
+          "Coastal western United States",
+          "美国西部沿海流域"
+        ],
+        "design": [
+          "With WRF-Hydro and Noah-MP, the authors compared four runoff options in seven coastal basins. They evaluated 3-hourly flood flows using gauge-specific thresholds averaging three events per year.",
+          "研究用 WRF-Hydro 和 Noah-MP 对比 7 个沿海流域的 4 种径流方案。使用各站流量阈值选取平均每年 3 场洪水，评价 3 小时流量。"
+        ],
+        "finding": [
+          "With the default soil and runoff parameters, option 3 (free drainage) gave the best overall KGE for the selected floods across the seven basins (Fig. 2).",
+          "在默认土壤和产流参数条件下，自由排水方案（选项 3）在 7 个流域入选洪水事件中的 KGE 总体最高（原文图 2）。"
+        ],
+        "scope": [
+          "The comparison preceded basin-specific calibration and included routing. A soil column cannot test the timing of a river flood peak.",
+          "这项比较在各流域单独率定之前完成，包含河道汇流。单土柱试验无法检验河道洪峰到达时间。"
+        ],
+        "tryIt": [
+          "Use RUN3 as the baseline. Hold the rain and initial wetness fixed and compare the peak runoff rate and post-storm drainage.",
+          "用 RUN3 作基准，固定降雨和初始湿度，对比产流峰值和雨后排水。"
+        ]
+      },
+      "area": {
+        "lon": -123,
+        "lat": 42.3,
+        "aliases": [
+          "美西沿海",
+          "美国西部沿海",
+          "美国西海岸",
+          "美国西部",
+          "美西",
+          "West Coast",
+          "western US",
+          "coastal western US",
+          "western United States",
+          "Pacific coast",
+          "Western U.S."
+        ],
+        "topics": [
+          "flood",
+          "flow",
+          "runoff"
+        ],
+        "advice": [
+          "For a comparable coastal flood study, start with RUN3 and evaluate routed flow before tuning soil parameters.",
+          "对相似的沿海洪水事件，可将 RUN3 设为基准，先核验汇流后的流量，再率定土壤参数。"
+        ],
+        "candidate": [
+          "RUN3"
+        ]
+      }
+    },
+    {
+      "added": "2026-12-20",
+      "study": {
+        "id": "su-2024",
+        "cite": "Su et al.",
+        "year": 2024,
+        "title": "Improving runoff simulation in the Western United States with Noah-MP and VIC models",
+        "doi": "10.5194/hess-28-3079-2024",
+        "processes": [
+          "run",
+          "soil-properties",
+          "subsurface-runoff"
+        ],
+        "schemes": [],
+        "region": [
+          "Western United States",
+          "美国西部"
+        ],
+        "design": [
+          "The authors calibrated two land models against daily streamflow in 263 western U.S. basins at 1/16° and tested parameter transfer.",
+          "研究在 1/16° 网格上，利用美国西部 263 个流域的日流量率定两个陆面模型，并检验参数区域化效果。"
+        ],
+        "finding": [
+          "Median daily streamflow KGE for Noah-MP rose from 0.22 to 0.54 with calibration. Both models lost skill when transferring parameters, especially in dry inland basins.",
+          "率定后 Noah-MP 日流量 KGE 中位数从 0.22 升至 0.54。两个模型的参数区域化结果均较当地率定差，内陆干旱流域降幅较大。"
+        ],
+        "scope": [
+          "VIC here is a separate model. The comparison cannot be interpreted as a test of the RUN6 option within Noah-MP.",
+          "该文的 VIC 是独立水文模型。这项对比不能用于评判 Noah-MP 内部的 RUN6 方案。"
+        ],
+        "tryIt": [
+          "Hold the runoff formulation fixed and vary hydraulic conductivity. Compare this change with the spread across schemes.",
+          "固定产流方案，调整饱和导水率，再与不同产流方案之间的差距比较。"
+        ]
+      },
+      "area": {
+        "lon": -115.5,
+        "lat": 41.8,
+        "aliases": [
+          "美西",
+          "美国西部",
+          "Western US",
+          "Western United States",
+          "western USA",
+          "Western U.S."
+        ],
+        "topics": [
+          "runoff",
+          "flow"
+        ],
+        "advice": [
+          "Check local parameter sensitivity before transferring a calibrated configuration. The paper does not rank RUN switches.",
+          "跨流域移用参数前先检验当地参数敏感性。该文没有给出 RUN 开关排名。"
+        ]
+      }
+    },
+    {
+      "added": "2026-12-20",
+      "study": {
+        "id": "bieri-2025",
+        "cite": "Bieri et al.",
+        "year": 2025,
+        "title": "Implementing deep soil and dynamic root uptake in Noah-MP (v4.5): impact on Amazon dry-season transpiration",
+        "doi": "10.5194/gmd-18-3755-2025",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "soil-water-stress",
+          "evapotranspiration-budget",
+          "groundwater-recharge"
+        ],
+        "schemes": [
+          "RUN3",
+          "RUN5"
+        ],
+        "region": [
+          "Rondônia, southern Amazon",
+          "巴西南亚马孙朗多尼亚州"
+        ],
+        "design": [
+          "A 4 km Noah-MP v4.5 experiment compared free drainage, groundwater, deeper soil and dynamic root uptake. The authors evaluated dry-season fluxes against GLEAM v3.8a.",
+          "4 km Noah-MP v4.5 试验逐步改变自由排水、地下水、土层深度与动态根系吸水，采用 GLEAM v3.8a 评价旱季通量。"
+        ],
+        "finding": [
+          "From SOIL to ROOT the spatial correlation of the transpiration trend over days 150–250 rose from 0.592 to 0.649. The correlation for total ET changed only from 0.586 to 0.588 (Fig. 9).",
+          "从 SOIL 改为 ROOT 后，年内第 150–250 天蒸腾变化斜率的空间相关系数由 0.592 升至 0.649，总蒸散发对应系数仅由 0.586 升至 0.588（图 9）。"
+        ],
+        "scope": [
+          "ROOT includes model developments beyond a groundwater switch. GLEAM is an estimate. The lab does not implement DynaRoot.",
+          "ROOT 包含额外的模式开发，单改地下水开关无法实现。GLEAM 属于估算产品。本站未实现 DynaRoot。"
+        ],
+        "tryIt": [
+          "Compare RUN3 and RUN5 in the teaching lab, then follow soil wetness through the stress diagnostic. Keep transpiration distinct from total ET.",
+          "比较 RUN3 和 RUN5，跟踪土壤湿度如何影响胁迫函数。分别理解蒸腾和总蒸散发。"
+        ]
+      },
+      "area": {
+        "lon": -63,
+        "lat": -11,
+        "aliases": [
+          "南美",
+          "巴西",
+          "亚马逊",
+          "亚马孙",
+          "朗多尼亚",
+          "南亚马孙",
+          "Amazon",
+          "Rondônia",
+          "Rondonia",
+          "Brazil",
+          "South America"
+        ],
+        "topics": [
+          "et",
+          "vegetation",
+          "soil",
+          "groundwater"
+        ],
+        "advice": [
+          "Check rooting depth and water uptake together with groundwater. RUN5 alone cannot stand in for ROOT.",
+          "检验旱季蒸腾时，同时考虑根系吸水深度与地下水。单独采用 RUN5 无法复现 ROOT。"
+        ]
+      }
+    },
+    {
+      "added": "2026-12-20",
+      "study": {
+        "id": "devanand-2025",
+        "cite": "Devanand et al.",
+        "year": 2025,
+        "title": "The influence of lateral flow on land surface fluxes in southeast Australia varies with model resolution",
+        "doi": "10.5194/hess-29-4491-2025",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "evapotranspiration-budget",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Southeast Australia",
+          "澳大利亚东南部"
+        ],
+        "design": [
+          "The study toggled surface and shallow subsurface lateral flow in a Noah-MP and WRF-Hydro setup at 1, 4 and 10 km from December 2015 to November 2017. ET references included CMRSET and DOLCE.",
+          "2015 年 12 月至 2017 年 11 月，在 1、4、10 km 的 Noah-MP 与 WRF-Hydro 试验中开关地表和浅层地下侧向流。蒸散发参照包括 CMRSET 和 DOLCE。"
+        ],
+        "finding": [
+          "At 1 and 4 km, lateral flow increased ET near major channels, locally by more than 50% in warm months following a wet winter. At 10 km the response was concentrated in mountain areas.",
+          "1 和 4 km 下，考虑侧向流使主要河道附近蒸散发增加，湿冬后的暖季局地增幅超过 50%。10 km 下的响应主要出现在山区。"
+        ],
+        "scope": [
+          "These changes compare simulated fluxes, not gains in accuracy. Resolving lateral flow in WRF-Hydro is distinct from selecting RUN5.",
+          "增幅描述模拟通量的变化，不能解读为精度提升。WRF-Hydro 的侧向汇流与单独打开 RUN5 有区别。"
+        ],
+        "tryIt": [
+          "Inspect how root-zone moisture affects water stress. Evaluating lateral transport needs a distributed experiment.",
+          "观察根区水分如何影响水分胁迫。侧向输移需另用分布式试验检验。"
+        ]
+      },
+      "area": {
+        "lon": 147,
+        "lat": -36,
+        "aliases": [
+          "澳大利亚",
+          "澳大利亚东南部",
+          "澳洲",
+          "澳洲东南部",
+          "Australia",
+          "southeast Australia"
+        ],
+        "topics": [
+          "et",
+          "soil"
+        ],
+        "advice": [
+          "Test lateral transport at the intended resolution and compare channels and uplands separately. A preferred RUN code is unconfirmed.",
+          "按实际模拟分辨率检验侧向输移，分开比较河道附近和高地。适用的 RUN 编号待确认。"
+        ]
+      }
+    },
+    {
+      "added": "2026-12-20",
+      "study": {
+        "id": "zhang-2024-sa",
+        "cite": "Zhang et al.",
+        "year": 2024,
+        "title": "Sensitivity of joint atmospheric-terrestrial water balance simulations to soil representation: Convection-permitting coupled WRF-Hydro simulations for southern Africa",
+        "doi": "10.1016/j.agrformet.2024.110127",
+        "processes": [
+          "run",
+          "soil-properties",
+          "soil-water-stress",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [
+          "RUN3"
+        ],
+        "region": [
+          "Southern Africa",
+          "非洲南部"
+        ],
+        "design": [
+          "The authors compared four soil datasets in 4 km WRF-Hydro and Noah-MP simulations of austral summers during 2015–2018. They held Schaake96 runoff, Noah water stress and Ball–Berry stomatal conductance fixed.",
+          "研究在 2015–2018 年南半球夏季开展 4 km WRF-Hydro 与 Noah-MP 模拟，比较 4 套土壤资料，固定 Schaake96 产流、Noah 胁迫与 Ball–Berry 气孔导度方案。"
+        ],
+        "finding": [
+          "With the default FAO soil data, spatial correlations with CRU temperature, MSWEP precipitation and GLEAM ET were 0.94, 0.89 and 0.85. Changing the soil dataset affected soil moisture and latent heat flux.",
+          "采用默认 FAO 土壤数据时，气温、降水与蒸散发相对 CRU、MSWEP 和 GLEAM 的空间相关系数分别为 0.94、0.89 和 0.85。更换土壤数据会改变土壤水分和潜热通量。"
+        ],
+        "scope": [
+          "The study varied soil inputs while holding runoff physics fixed. It cannot establish superiority of RUN3 or FAO.",
+          "试验改变的是土壤资料，产流方案保持固定。上述结果不能证明 RUN3 或 FAO 最优。"
+        ],
+        "tryIt": [
+          "Keep RUN3 fixed. Change saturated conductivity and inspect which runoff components respond.",
+          "固定 RUN3，改变饱和导水率，观察哪些径流分量发生变化。"
+        ]
+      },
+      "area": {
+        "lat": -25,
+        "lon": 26,
+        "aliases": [
+          "南部非洲",
+          "非洲南部",
+          "非洲",
+          "southern Africa",
+          "Africa"
+        ],
+        "topics": [
+          "et",
+          "soil",
+          "energy"
+        ],
+        "advice": [
+          "Evaluate soil inputs at fixed physics before interpreting differences between schemes.",
+          "先固定物理方案检验土壤输入，再解释方案之间的差异。"
+        ]
+      }
+    }
+  ]
+}

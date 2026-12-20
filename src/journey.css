@@ -168,3 +168,7 @@
 .run-settings > summary{font-size:13px}
 .ml .run-settings:not([open]){padding:3px 9px}
 }
+.welcome-label a:hover{text-decoration:underline;text-underline-offset:4px}
+.welcome-copy h1{font-size:clamp(28px,3.05vw,43px)}
+.welcome-copy p{max-width:30em;line-height:1.75}
+@media(max-width:700px){.welcome-copy h1{font-size:clamp(21px,6vw,30px)}.welcome-label{font-size:13px}.welcome-actions{column-gap:14px}}
