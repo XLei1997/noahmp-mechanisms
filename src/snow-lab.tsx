@@ -18,7 +18,7 @@ const configs = {
   cover: {
     icon: Snowflake, name: "Ground snow cover", flag: "OptSnowCoverGround",
     title: "How much of the ground is covered by snow?",
-    intro: "Compare the snow-covered area for the same snow depth and density at three grid spacings.",
+    intro: "Move the snow depth slider to see how much ground is covered. Try a different grid spacing at the same depth.",
     note: "The example uses the MODIS grassland parameters. Snow cover describes the fraction of the ground beneath any canopy.",
     x: "Snow depth", unit: "cm", y: "Snow-covered ground", yUnit: "%", initial: 12, limit: 60, play: "Sweep depth",
     schemes: [
@@ -53,7 +53,7 @@ const configs = {
 const configsZh = {
   cover: {
     ...configs.cover, name: "地面积雪覆盖", title: "地面有多少被积雪覆盖？",
-    intro: "固定雪深和积雪密度，比较三种网格间距下的积雪覆盖面积。",
+    intro: "拖动雪深滑块，看积雪覆盖率怎样变化。再换一个网格间距，对比同一雪深下的结果。",
     note: "示例采用 MODIS 草地参数。积雪覆盖率指冠层下方的地面被积雪覆盖的比例。",
     x: "雪深", y: "地面积雪覆盖率", play: "扫描雪深",
     schemes: [
@@ -63,7 +63,7 @@ const configsZh = {
   },
   compaction: {
     ...configs.compaction, name: "雪层压实", title: "干雪层以多快的速度沉降？",
-    intro: "从相同的两层积雪开始，比较自重作用下厚度和密度的变化。",
+    intro: "点播放，观察两层积雪如何在自重作用下变薄。调整雪温，再比较压实速度。",
     note: "上层雪水当量为 30 mm，下层为 60 mm。示例固定温度和气压，省略降雪、融化和液态水的作用。",
     x: "经过时间", y: "积雪总厚度", play: "播放",
     schemes: [
@@ -178,9 +178,13 @@ export default function SnowLab({kind}:{kind:SnowProcess}) {
         <h2>{config.title}</h2>
         <p>{config.intro}</p>
       </div>
-      <a className="ml-principles-entry" href={"#process-principles-"+kind}><BookOpen size={16}/>{t("View principles", "查看原理")}</a>
+      <a className="ml-principles-entry" href={"#process-principles-"+kind}><BookOpen size={16}/>{t("Explain results", "解读结果")}</a>
     </div>
-    <ComparisonPicker options={schemeOptions} comparison={comparison}/>
+    <details className="lab-choices">
+      <summary>{t("Change schemes","更换方案")} <span>{comparison.selected.map(i=>config.schemes[i].name).join(" · ")}</span>
+        <small>{t("Fortran samples","源码算例")}</small></summary>
+      <ComparisonPicker options={schemeOptions} comparison={comparison}/>
+    </details>
     <div className="ml-main-grid">
       <section className="ml-control ml-white-panel" aria-label={t("Shared snow inputs", "共享积雪输入")}>
         <div className="ml-panel-heading"><h3>{t("Shared inputs", "共享输入")}</h3><code>{config.flag}</code></div>

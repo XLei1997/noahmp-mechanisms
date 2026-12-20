@@ -6,6 +6,14 @@ Browse eight categories of land-surface physics in the NCAR Noah-MP [v5.2.1 rele
 
 Search by process, scheme, switch name, or source module. Each entry traces model inputs, physical relationships and outputs, with links to the pinned implementation. The catalog covers all 32 integer physics options and five SNICAR logical switches in [the configuration type](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/src/ConfigVarType.F90), plus the principal fixed processes and special surface branches. Option comparisons describe the model's behavior and identify dependencies on host configuration or external inputs. Use the **7 interactive labs** filter to explore the teaching animations and controlled Fortran samples.
 
+## Find your way around
+
+Start from the [home page](https://xlei1997.github.io/noahmp-mechanisms/?lang=en) to watch a storm, compare schemes, or look up a region. The [feature directory](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh#features) separates available tools, ongoing work on regional coverage and capabilities outside this site. Expand an available category for all its links. The counts follow the catalog and validated study index.
+
+Press `/` outside a form field to search in either language. Search by a question, scheme code, region, event, or DOI. Try `RUN3 vs RUN6` to open a paired replay. The process guide distinguishes interactive experiments from entries with explanatory material only. The runoff lab keeps the animation, results and flow paths in the main row. **More tools** opens the five remaining tools. **Key terms** explains the baseline, parameters and schemes.
+
+Explicit language links take precedence over saved preferences. A new visitor with a Chinese browser locale starts in Chinese. All other new visitors start in English. Run `node --test scripts/test-site-search.mjs` with Node 24 to check the index and destinations.
+
 ## Start with one question
 
 The [Chinese start page](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh) and [English start page](https://xlei1997.github.io/noahmp-mechanisms/?lang=en) offer four short experiments. Each starts with a specified set of schemes. The process guide and experimental controls share one selection per process during navigation.

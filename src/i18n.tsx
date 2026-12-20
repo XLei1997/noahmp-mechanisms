@@ -13,10 +13,10 @@ function initialLanguage(): Language {
   const explicit = urlLanguage();
   if (explicit) return explicit;
   try {
-    return window.localStorage.getItem(storageKey) === "zh" ? "zh" : "en";
-  } catch {
-    return "en";
-  }
+    const saved=window.localStorage.getItem(storageKey);
+    if(saved==="en"||saved==="zh")return saved;
+  } catch { /* A private browser may disable storage. */ }
+  return /^zh\b/i.test(navigator.language)?"zh":"en";
 }
 
 const LanguageContext = createContext({ language: "en" as Language, setLanguage: (_language: Language) => {} });

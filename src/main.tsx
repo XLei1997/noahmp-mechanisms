@@ -6,6 +6,7 @@ import "./global.css";
 import "./mechanisms.css";
 import "./journey.css";
 import "./atlas.css";
+import "./entry.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("The demo container is missing.");

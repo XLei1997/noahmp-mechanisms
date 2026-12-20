@@ -8,30 +8,35 @@ import { releaseUrl, revision, snowReferences, upstreamFile, version } from "./m
 export default function References() {
   const { language, t } = useTranslation();
   return (
-    <section className="ml-white-panel ml-references" id="references" aria-labelledby="references-title">
-      <h2 id="references-title">{t("Sources and licenses", "来源与许可")}</h2>
+    <section className="ml-references" id="references" aria-labelledby="references-title">
+      <div className="journey-heading"><div><h1 id="references-title">{t("Sources and licenses", "来源与许可")}</h1>
+        <p>{t("Open an event for data and credits. The methods below identify which experiments use model code.","展开事件可查原始降水数据和引用信息。下方的模型方法说明了各实验的计算依据。")}</p></div>
+        <a href="#study-index">{t("Study index","评估论文索引")} →</a>
+      </div>
       <div className="ml-reference-grid">
         <section className="ml-reference-events" aria-labelledby="event-sources">
           <h3 id="event-sources">{t("Rainfall data and attribution", "降水数据及署名")}</h3>
           <div className="ml-reference-event-grid">
             {observedEvents.map(event => {
               const display = localizeEvent(event, language);
-              return <article key={event.id}>
-                <h4>{display.shortTitle}</h4>
+              return <details key={event.id}>
+                <summary>{display.shortTitle}</summary>
                 {droughtEvents.includes(event) && <p>{display.context}</p>}
                 <p>{display.source.credit}</p>
                 <div className="ml-sources"><RainSourceLinks source={display.source}/></div>
-              </article>;
+                <a className="source-play" href={"./?lang="+language+"&event="+event.id+"#process-lab"}>{t("Open with these rainfall data","用这组降雨做实验")} →</a>
+              </details>;
             })}
           </div>
         </section>
         <div>
           <h3>{t("Noah-MP methods", "Noah-MP 方法")}</h3>
           <p>
-            {t(`Ground snow cover, snow compaction, snow albedo and rain–snow partitioning use selected Fortran routines from Noah-MP ${version} (${revision.slice(0,10)}). The runoff, canopy-gap and evaporation-resistance comparisons use teaching calculations.`,
-              `地面积雪覆盖、雪层压实、积雪反照率和雨雪分配采用 Noah-MP ${version}（${revision.slice(0,10)}）的相应 Fortran 例程。径流、冠层空隙和蒸发阻力采用教学计算。`)}
+            {t(`Ground snow cover, snow compaction, snow albedo and rain–snow partitioning use selected Fortran routines from Noah-MP ${version} (${revision.slice(0,10)}). Runoff animations, canopy gaps and evaporation resistance use teaching calculations. Separate single-step runoff samples come from the Fortran code.`,
+              `地面积雪覆盖、雪层压实、积雪反照率和雨雪分配使用 Noah-MP ${version}（${revision.slice(0,10)}）的 Fortran 预计算结果。径流动画、冠层空隙和蒸发阻力采用教学计算。另可查看径流源码的单步预计算结果。`)}
           </p>
           <div className="ml-sources">
+            <a href="#run-routines">{t("Fortran examples","径流源码算例")} →</a>
             <a href={releaseUrl} target="_blank" rel="noreferrer">{t(`NCAR release ${version}`, `NCAR ${version} 发布记录`)}</a>
             <a href={manualUrl} target="_blank" rel="noreferrer">{t("V5.0 technical note (He et al., 2023)", "V5.0 技术说明（He 等，2023）")}</a>
             <a href={paperUrl} target="_blank" rel="noreferrer">{t("V5.0 model description (He et al., 2023)", "V5.0 模型描述（He 等，2023）")}</a>

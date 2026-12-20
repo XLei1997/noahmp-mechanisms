@@ -1,12 +1,13 @@
 import { useSelectionsForLab } from "./lab-selection";
-import { lessonPreset, activeLesson } from "./lessons";
+import { lessonPreset } from "./lessons";
+import RunNavigation from "./run-navigation";
 import ProcessBridge from "./process-bridge";
 import FactorLab from "./factor-lab";
 import { readRunHash, factorPrefix } from "./factor-design";
 import ParameterLab from "./parameter-lab";
 import RoutineLab from "./routine-lab";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, CloudRain, Compass, Download, GitCompare, Link2, MoveDownRight, Pause, Play, RotateCcw, Waves } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, CloudRain, Download, Link2, Settings2, MoveDownRight, Pause, Play, RotateCcw, Waves } from "lucide-react";
 import type { MotionClock } from "./canvas-animation";
 import { Range, Select, fixed } from "./controls";
 import { ComparisonLegend, ComparisonPicker, SchemeBadge, comparisonColor } from "./comparison";
@@ -69,9 +70,9 @@ function Scene({index,id,frame,camera,rotate,focus,playing,arrows,clock}:{
   return <article className="ml-scene">
     <div className="comparison-scheme-title">
       <SchemeBadge index={index}/>
-      <strong>{id} · {scheme.name}</strong>
+      <strong>{id}<span> · {scheme.name}</span></strong>
     </div>
-    <div className="ml-scene-subtitle">{scheme.family}</div>
+    <div className="rn-name">{scheme.name}</div>
     <Terrain frame={frame} camera={camera} onRotate={rotate} focus={focus} playing={playing} arrows={arrows} clock={clock}
       label={t(`${id} soil column, surface runoff ${fixed(frame.surface)}, infiltration ${fixed(frame.infiltration)}, subsurface runoff ${fixed(frame.subsurface)} mm/h`,`${id} 土柱，地表径流 ${fixed(frame.surface)}、入渗 ${fixed(frame.infiltration)}、地下径流 ${fixed(frame.subsurface)} mm/h`)}/>
     <div className="ml-scene-metrics">
@@ -80,6 +81,9 @@ function Scene({index,id,frame,camera,rotate,focus,playing,arrows,clock}:{
         <strong data-testid={id+"-"+flow}>{fixed(frame[flow])}</strong><small> mm/h</small>
       </div>)}
     </div>
+    <details className="rn-soil">
+    <summary aria-label={id+" · "+t("Soil details","土层详情")}>{t("Soil details","土层详情")}</summary>
+    <div className="ml-scene-subtitle">{scheme.family}</div>
     <div className="ml-soil-profile">
       <span>{t("Wetness · top to base","相对湿度 · 由浅至深")}</span>
       <div>{frame.water.map((value,i)=><span key={i} aria-label={t(`Soil layer ${i+1}, ${fixed(value*100,1)}%`,`第 ${i+1} 层土壤相对湿度 ${fixed(value*100,1)}%`)}>
@@ -95,6 +99,7 @@ function Scene({index,id,frame,camera,rotate,focus,playing,arrows,clock}:{
       {frame.storageOverflow>=.05&&frame.saturationExcess!=null&&<span>{t("Additional storage overflow","额外蓄水溢流")} <b>{fixed(frame.storageOverflow)} mm/h</b></span>}
       {id==="RUN5"&&<span>{t("Lateral exchange","侧向交换")} <b>{fixed(frame.lateral)} mm/h</b></span>}
     </div>
+    </details>
   </article>;
 }
 
@@ -149,7 +154,8 @@ function valueAt(frame:RunFrame, metric:RunMetric,cumulative:boolean) {
 
 export default function RunLab({routeHash,section,active}: {routeHash:string;section:string;active:boolean}){
   const stage=section==="process-lab", routine=section==="run-routines", batch=section==="run-cross-events";
-  const [showConfig,setShowConfig]=useState(()=>!activeLesson()&&window.innerWidth>700);
+  const [showConfig,setShowConfig]=useState(false);
+  const [enlarged,setEnlarged]=useState(false);
   const showTimeline=section==="run-bridge"||section==="run-principles";
   useEffect(()=>{
     if(!active||!stage){setPlaying(false);setAnimateStep(false);}
@@ -167,6 +173,11 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
   const [customRain,setCustomRain]=useState<RainEvent|null>(()=>initial?.forcing?.id==="custom" ? initial.forcing : shared?.customRain ?? null);
   const comparison=useSelectionsForLab().run;
   const {baseline,comparisons,selected,setGroup}=comparison;
+  // The provider may already exist when a search result first mounts this lab.
+  const [openingGroup]=useState(()=>initial??shared);
+  useEffect(()=>{
+    if(openingGroup)setGroup(openingGroup.baseline,openingGroup.comparisons);
+  },[openingGroup,setGroup]);
   const [time,setTime]=useState(()=>initial?.time ?? (forcing ? eventPeakTime(forcing) : .75)),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1);
   const [camera,setCamera]=useState<Camera>(defaultCamera),[focus,setFocus]=useState<Flow|null>(null);
   const motionClock=useRef<MotionClock>({phase:0,lastAdvance:0});
@@ -353,6 +364,12 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     setAnimateStep(false);
     if(playing){setPlaying(false);return;}
     if(time>=end)setTime(0);
+    // Keep the play controls and the first plot together on a short phone screen.
+    const panel = document.getElementById("run-stage");
+    const metrics = panel?.querySelector(".ml-scene-metrics");
+    if (panel && metrics && window.innerWidth <= 700 && metrics.getBoundingClientRect().bottom > window.innerHeight) {
+      panel.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    }
     setPlaying(true);
   }
   function rotate(x:number,y:number){
@@ -393,24 +410,25 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
   }
 
   return <section className="ml-run" aria-label={t("Runoff and groundwater","径流与地下水")}>
-    <nav className="run-tabs" aria-label={t("Runoff tools","径流实验功能")}>
-      {[
-        ["process-lab",t("Storm replay","单场演示")],["run-results",t("Curves & balance","曲线与水量")],
-        ["run-principles",t("Flow paths","产流分解")],["run-cross-events",t("Compare events","跨事件对比")],
-        ["run-bridge",t("RUN → transpiration","过程联动")],["run-factors",t("Schemes × parameters","方案 × 参数")],
-        ["run-parameters",t("Single parameter","单参数调节")],
-        ["run-routines",t("Fortran samples","源码算例")]
-      ].map(([id,label])=><a key={id} href={"#"+id} aria-current={section===id?"page":undefined}>{label}</a>)}
-    </nav>
-    <div className="run-scope">
-      <strong>{routine?t("Fortran · v5.2.1","Fortran · v5.2.1"):t("Teaching model","简化教学模型")}</strong>
-      <span>{routine?t("Independent single-step surface partition. Only the scheme selection is shared.","单步地表水量分配。与事件演示只共用方案选择，输入单独设置。"):t("Paired surface and subsurface schemes in a four-layer column. No full Noah-MP integration or river routing.","四层土柱，同编号地表与地下方案配对。未运行完整 Noah-MP，也未计算河道汇流。")}</span>
-      {!routine&&<a href="#run-routines">{t("See Fortran results","对照源码算例")} →</a>}
-    </div>
+    <RunNavigation section={section} active={active}/>
     <details className="run-settings" open={showConfig} onToggle={e=>setShowConfig(e.currentTarget.open)}>
-      <summary>{t("Scheme and input settings","方案与输入设置")} <span>{selected.join(" · ")}{!routine&&!batch&&"　"+(eventDisplay?.title??t("Uniform rain","均匀降雨"))}</span></summary>
+      <summary>
+        <Settings2 size={16} aria-hidden="true"/>{batch||routine?t("Change schemes","更换方案"):t("Schemes & inputs","方案与输入设置")}
+        <span>{selected.join(" · ")}{!routine&&!batch&&"　"+(eventDisplay?.title??t("Uniform rain","均匀降雨"))}</span>
+        <strong>{routine?"Fortran "+version:t("Teaching model","简化教学模型")}</strong><ChevronDown size={16} aria-hidden="true"/>
+      </summary>
+      <p className="rn-scope">{routine?t("Only the scheme selection is shared. Set the inputs for each Fortran sample below.","与降雨动画共用方案选择。源码算例的输入条件请在下方单独设置。")
+        :t("Each scheme uses the same rain and initial relative wetness. The four-layer demo omits channel routing and the full Noah-MP integration.","同一次对比中，各方案共用降雨和初始相对湿度。演示使用四层土柱，不计算河道汇流，未运行完整 Noah-MP。")}</p>
     <div className="run-config">
-      <ComparisonPicker options={comparisonOptions} comparison={comparison}/>
+      <div className="rn-choice">
+        <ComparisonPicker options={comparisonOptions} comparison={comparison}/>
+        <details className="run-presets"><summary>{t("Try a pair of schemes","试试预设方案组合")}</summary>
+          <div className="ml-quick-compare">{comparePresets.map(preset=><button key={preset.name} type="button"
+            aria-pressed={baseline===preset.baseline&&comparisons.length===1&&comparisons[0]===preset.alternative}
+            onClick={()=>comparison.setGroup(preset.baseline,[preset.alternative])}>{t(preset.name,preset.zh)}</button>)}
+          </div>
+        </details>
+      </div>
       {!routine&&!batch&&<EventToolbar event={forcing} custom={customRain} onSelect={selectForcing} onImport={importForcing} onPrinciples={()=>setPlaying(false)}/>}
       {(batch||routine)&&<a className="back-rain" href="#process-lab">{t("Back to rainfall and soil settings","返回降雨与土壤设置")} →</a>}
     </div>
@@ -424,7 +442,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     <div hidden={!stage}>
     <div className="ml-main-grid">
       <section className="ml-white-panel ml-control" aria-label={t("Shared conditions","共同条件")}>
-        <div className="ml-panel-heading"><h2>{t("Shared conditions","共同条件")}</h2></div>
+        <div className="ml-panel-heading"><h2>{forcing?t("Soil settings","土壤设置"):t("Rain and soil","降雨与土壤")}</h2></div>
         {!forcing&&<><div className="ml-presets" aria-label={t("Rainfall and soil scenarios","降雨与土壤情景")}>
           {scenarios.map(s=><button type="button" key={s.name} aria-pressed={activePreset===s.name} onClick={()=>{
             setPlaying(false);
@@ -448,15 +466,6 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
         </div>}
       </section>
       <section id="run-stage" className="ml-stage" aria-label={t("Synchronized soil column comparison","同步对比土柱")}>
-        <div className="ml-stage-header">
-          <div className="ml-stage-title"><Compass size={19}/><span>{t("Teaching soil columns","土柱演示")}</span><small>{t("Drag to rotate","拖动旋转")}</small></div>
-          <div className="ml-stage-tools" aria-label={t("View controls","视角控制")}>
-            <button type="button" aria-label={t("Rotate left","向左旋转")} title={t("Rotate left","向左旋转")} onClick={()=>rotate(-.2,0)}><ChevronLeft size={17}/></button>
-            <button type="button" aria-label={t("Rotate right","向右旋转")} title={t("Rotate right","向右旋转")} onClick={()=>rotate(.2,0)}><ChevronRight size={17}/></button>
-            <button type="button" aria-label={t("Reset view","重置视角")} title={t("Reset view","重置视角")} onClick={()=>setCamera(defaultCamera)}><RotateCcw size={15}/></button>
-          </div>
-          <div className={"ml-stage-status"+(inStorm?" ml-in-storm":"")}><span/>{stageState}</div>
-        </div>
         <div className="ml-timeline comparison-timeline">
           <div className="ml-play-controls">
             <button className="ml-play" type="button" onClick={togglePlayback}>{playing?<Pause size={16} fill="currentColor"/>:<Play size={16} fill="currentColor"/>}{playing?t("Pause","暂停"):time>=end?t("Replay","重播"):t("Play","播放")}</button>
@@ -467,6 +476,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
               aria-valuetext={clock} onChange={event=>scrub(Number(event.target.value)*step)}/>
             <div className="ml-time-labels"><span>0 h</span><span>{forcing?t("Rainfall record","降雨记录"):t(`${conditions.duration} h of rain`,`降雨 ${conditions.duration} 小时`)}</span><span>{fixed(end,2)} h</span></div>
           </div>
+          <div className={"ml-stage-status"+(inStorm?" ml-in-storm":"")}><span/>{stageState}</div>
           <output className="ml-clock" aria-label={t("Elapsed time","已过时间")} aria-live="off">{fixed(currentBaseline.time,2)} <small>h</small></output>
           <select className="ml-speed" aria-label={t("Playback speed","播放速度")} value={speed} onChange={event=>setSpeed(Number(event.target.value))}>
             <option value={.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
@@ -474,15 +484,16 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
         </div>
         {eventDisplay&&<div className="ml-event-clock"><time>{eventClock}</time><span>{eventDisplay.clockLabel} · {frameIndex===0?t("Start of rainfall record","降雨记录开始"):<>{t("Rainfall intensity","降雨强度")} <b>{fixed(currentBaseline.rain,2)} mm/h</b></>}</span></div>}
         <div className="ml-view-options">
-          <div className="ml-flow-legend" aria-label={t("Flux legend","通量图例")}>
+          <div className="ml-flow-legend" role="group" aria-label={t("Flux legend","通量图例")}>
+          <span className="rn-trace">{t("Highlight","突出显示")}</span>
           {(Object.keys(flowLabels) as Flow[]).filter(flow=>flow!=="lateral"||includeLateral).map(flow=><button type="button" key={flow}
             aria-pressed={activeFocus===flow} onClick={()=>setFocus(old=>old===flow?null:flow)}>
             <i style={{background:colors[flow]}}/>{t(...flowLabels[flow])}</button>)}
           </div>
           <div className="ml-illustration-controls">
-            <button type="button" aria-pressed={arrows} onClick={()=>setArrows(value=>!value)}>
-              <MoveDownRight size={15}/>{t("Flow arrows","流向箭头")}
-            </button>
+            {selected.length>1&&<button type="button" className="rn-enlarge" aria-pressed={enlarged} onClick={()=>setEnlarged(v=>!v)}>
+              {enlarged?t("Side by side","并排"):t("Enlarge","放大")}
+            </button>}
             <button type="button" aria-pressed={animateStep} className="ml-animate-step"
               title={t("Animate flows while keeping the simulation time fixed","固定当前模拟时间，循环展示此刻的水流")}
               onClick={()=>{setPlaying(false);setAnimateStep(value=>!value);}}>
@@ -491,19 +502,26 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
           </div>
         </div>
         {activeFocus&&<p className="ml-stage-note">{t(...flowDescriptions[activeFocus])}</p>}
-        <div className="ml-scenes comparison-scenes" data-count={selected.length}>
+        <div className="ml-scenes comparison-scenes" data-count={selected.length} data-enlarged={enlarged}>
           {snapshots.map(({id,frame},index)=><Scene key={id} index={index} id={id} frame={frame}
             camera={camera} rotate={rotate} focus={activeFocus} playing={playing||animateStep} arrows={arrows} clock={motionClock.current}/>)}
+        </div>
+        <div className="rn-view">
+          <div className="ml-illustration-controls">
+            <button type="button" aria-pressed={arrows} onClick={()=>setArrows(value=>!value)}>
+              <MoveDownRight size={15}/>{t("Flow arrows","流向箭头")}
+            </button>
+          </div>
+          <span>{t("Drag to rotate","拖动旋转")}</span>
+          <div className="ml-stage-tools" role="group" aria-label={t("View controls","视角控制")}>
+            <button type="button" aria-label={t("Rotate left","向左旋转")} title={t("Rotate left","向左旋转")} onClick={()=>rotate(-.2,0)}><ChevronLeft size={17}/></button>
+            <button type="button" aria-label={t("Rotate right","向右旋转")} title={t("Rotate right","向右旋转")} onClick={()=>rotate(.2,0)}><ChevronRight size={17}/></button>
+            <button type="button" aria-label={t("Reset view","重置视角")} title={t("Reset view","重置视角")} onClick={()=>setCamera(defaultCamera)}><RotateCcw size={15}/></button>
+          </div>
         </div>
         <p className="ml-valley-note">{animateStep&&<strong>{t("Time held. ","时间已固定。")}</strong>}{t("Darker soil is wetter. Stream width illustrates surface runoff. Terrain and flow speeds are schematic. No channel routing is included.","土色越深表示土壤越湿，溪流宽度随地表产流强度变化。地形和流速为示意，未计算河道汇流。")}</p>
       </section>
     </div>
-    <details className="run-presets"><summary>{t("More preset comparisons","更多预设对比")}</summary>
-    <div className="ml-quick-compare"><GitCompare size={17}/><span>{t("Preset comparisons","预设对比")}</span>{comparePresets.map(preset=><button key={preset.name} type="button"
-      aria-pressed={baseline===preset.baseline&&comparisons.length===1&&comparisons[0]===preset.alternative}
-      onClick={()=>comparison.setGroup(preset.baseline,[preset.alternative])}>{t(preset.name,preset.zh)}</button>)}
-    </div>
-    </details>
     </div>
     {linkInvalid&&routeHash.startsWith(factorPrefix) ? <p role="alert">{t("Incomplete experiment link.","试验链接不完整，无法还原。")} <a href={"./?lang="+language+"&event=demo&lesson=params#run-factors"}>{t("Open the example","打开默认示例")} →</a></p>
       : <FactorLab key={factorRoute.revision} start={factorRoute.setup} active={active&&section==="run-factors"} selected={selected} conditions={conditions} forcing={forcing}/>}
@@ -515,7 +533,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
         <div className="ml-panel-heading">
           <div><h3>{t("Flux and storage over time","通量与蓄水量的时间变化")}</h3><p>{showDifference
             ? t(`Each line shows the scheme value minus the ${baseline} baseline at the same time.`,`各曲线表示各方案相对于基准方案 ${baseline} 同一时刻的差值。`)
-            : t("Select a point on the chart to inspect the soil columns at that time.","在图上选择一个时刻，查看该时刻的土柱状态。")}</p></div>
+            : t("Pick a time to update the water balance. Return to Animation to inspect that moment.","点选图中时刻，同步更新水量平衡。回到「降雨动画」可查看那一刻的土柱。")}</p></div>
           <select aria-label={t("Chart variable","图表变量")} value={metric} onChange={event=>setMetric(event.target.value as RunMetric)}>
             {runMetrics.map(value=><option key={value} value={value}>{t(value,metricNames[value])}</option>)}
           </select>
@@ -550,6 +568,8 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     </div>
     {(stage||section==="run-results"||section==="run-principles")&&<>
     <div className="ml-share-row">
+      {stage?<a className="rn-next" href="#run-results">{t("See results and export data","查看结果与导出数据")} →</a>:
+        <a className="rn-next" href="#process-lab">{t("Back to animation","返回降雨动画")} →</a>}
       <button type="button" className="ml-export-button" onClick={()=>void copyExperiment()}><Link2 size={16}/> {t("Copy experiment link","复制试验链接")}</button>
       {!shareMessage && forcing?.id==="custom" && <p>{t("Imported rainfall values and the event name are included in the link.","链接包含导入的降雨量和事件名称。")}</p>}
       {shareMessage && <p role="status">{t(shareMessage,shareMessages[shareMessage]??shareMessage)}</p>}

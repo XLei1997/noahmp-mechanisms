@@ -107,10 +107,17 @@ export default function OtherProcess({kind}:{kind:Process}){
   const Icon=config.icon;
   return <section id={"process-"+kind} className="ml-other">
     <div className="ml-section-heading">
-      <div><h2>{info.title}</h2><p>{info.intro}</p></div>
-      <a className="ml-principles-entry" href={"#process-principles-"+kind}><BookOpen size={16}/>{t("View principles", "查看原理")}</a>
+      <div><h2>{info.title}</h2><p>{kind==="PTP"?t("Move the air temperature through 0 °C. At the same temperature, do the schemes predict the same amount of snow?","把近地面气温从零下调到零上。在同一温度下，各方案算出的降雪量一样吗？"):
+        kind==="RAD"?t("Change the solar zenith angle. Watch how much direct sunlight reaches the ground through canopy gaps.","改变太阳天顶角，看看有多少直射阳光能穿过树冠的空隙。"):
+        t("Reduce surface soil water. Do all schemes increase the resistance to evaporation at the same rate?","调低地表相对液态含水量，看看各方案的蒸发阻力变化是否一致。")}</p></div>
+      <a className="ml-principles-entry" href={"#process-principles-"+kind}><BookOpen size={16}/>{t("Explain results", "解读结果")}</a>
     </div>
-    <ComparisonPicker options={options} comparison={comparison}/>
+    <details className="lab-choices">
+      <summary>{t("Change schemes","更换方案")} <span>{comparison.selected.join(" · ")}</span>
+        <small>{kind==="PTP"?t("Fortran samples","源码算例"):t("Teaching model","简化教学模型")}</small></summary>
+      <p>{info.intro}</p>
+      <ComparisonPicker options={options} comparison={comparison}/>
+    </details>
     <div className="ml-main-grid">
       <section className="ml-control ml-white-panel" aria-label={t(label+" controls", label+"设置")}>
         <div className="ml-panel-heading"><h3>{t("Shared inputs", "共享输入")}</h3></div>

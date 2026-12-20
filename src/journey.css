@@ -1,49 +1,10 @@
 .ml{background:#f3f7f5}
 .ml-top-inner{min-height:65px}
-.journey-nav,.run-tabs,.lab-tools,.journey-heading,.welcome-row,.welcome-actions,.welcome-paper,.welcome-label,.run-point,.run-scope,.coach{display:flex;align-items:center;gap:12px}
-.journey-nav{gap:clamp(8px,2.3vw,35px);align-self:stretch}
-.journey-nav a{display:flex;align-items:center;font-size:14px;font-weight:650;color:#455f56;border-bottom:3px solid transparent;padding-top:3px}
-.journey-nav a:hover,.journey-nav a[aria-current]{color:#046854;border-color:#0e846b}
 .ml .ml-language{padding-left:14px}
 .ml .ml-language select{background-color:#fff;font-size:13px}
 .ml-container{padding-top:22px}
-.ml-footer a,.welcome a strong,.welcome-actions a,.welcome-row a,.lab-tools a,.coach a,.journey-heading a{display:inline-flex;align-items:center;gap:7px}
-.welcome{max-width:1216px;margin:6px auto 0}
-.welcome-hero{background:#103934;display:grid;grid-template-columns:1.05fr 1fr;border-radius:22px;overflow:hidden;position:relative;isolation:isolate;color:white;box-shadow:0 12px 30px #12382c0b}
-.welcome-copy{position:relative;z-index:1;padding:clamp(32px,4.7vw,67px) 0 clamp(32px,4.7vw,67px) clamp(28px,4.2vw,62px)}
-.welcome-label{font-size:14px;color:#95e5ce;font-weight:660;gap:8px;letter-spacing:.025em}
-.welcome-copy h1{font-size:clamp(31px,3.4vw,49px);margin:17px 0 13px;line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
-.welcome-copy p{font-size:clamp(16px,1.32vw,18px);line-height:1.72;max-width:29em;color:#daede9;text-wrap:pretty}
-.welcome-land{position:absolute;right:0;top:0;height:100%;width:51%;mask-image:linear-gradient(to right,transparent,#000 25%)}
-.welcome-actions{margin-top:27px;gap:22px;flex-wrap:wrap}
-.welcome-actions a{font-size:15px;font-weight:670}
-.welcome-actions a:first-child{background:#beefd7;color:#103c32;border-radius:10px;padding:13px 21px;gap:14px}
-.welcome-actions a:first-child:hover{background:#defff0}
-.welcome-actions a:last-child{color:#d8f6e8;border-bottom:1px solid #ffffff63;padding-block:3px}
-.welcome-row{margin:31px 0 15px;justify-content:space-between}
-.welcome-row h2{font-size:22px}
-.welcome-row a,.journey-heading a,.lab-tools a,.back-rain{font-size:14px;font-weight:670;color:#216458}
-.welcome-row a:hover,.journey-heading a:hover,.lab-tools a:hover,.back-rain:hover,.welcome-actions a:last-child:hover{text-decoration:underline;text-underline-offset:4px}
-.welcome-trials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
-.welcome-trials>a,.welcome-paper{padding:22px 24px;background:white;border:1px solid #d7e4de;border-radius:16px;transition:border-color .18s,box-shadow .18s}
-.welcome-trials>a{--tint:#e4eff8;--accent:#295e93}
-.welcome-trials>a[data-id=params]{--accent:#955622;--tint:#fcf0df}
-.welcome-trials>a[data-id=bridge]{--accent:#1d7451;--tint:#def5e9}
-.welcome-trials>a:hover,.welcome-paper:hover{border-color:#8fb6a8;box-shadow:0 6px 18px #143b2a0c}
-.welcome-trials>a>div{display:flex;align-items:center;gap:10px;color:var(--accent)}
-.welcome-trials>a>div span,.welcome-paper>span{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:var(--tint);flex:none}
-.welcome-trials small{font-size:14px;font-weight:690;letter-spacing:.05em}
-.welcome-trials>a>div>svg{margin-left:auto;color:#628278}
-.welcome h3{font-size:18px}
-.welcome-trials h3{margin:16px 0 7px}
-.welcome-trials p,.welcome-meta{font-size:14px;color:#536e63}
-.welcome-paper{margin-top:17px;background:#e7eff2;border-color:#d6e4eb;gap:17px;padding-block:18px;color:#214959}
-.welcome-paper>span{background:white}
-.welcome-paper small{font-size:13px;font-weight:600}
-.welcome-paper h3{margin-top:4px}
-.welcome-paper strong{margin-left:auto;font-size:14px}
-.welcome-meta{margin-top:17px;text-align:center;font-size:13px}
-.welcome-meta a{text-decoration:underline}
+.ml-footer a,.lab-tools a,.coach a,.journey-heading a{display:inline-flex;align-items:center;gap:7px}
+.journey-heading a,.lab-tools a,.back-rain{font-size:14px;font-weight:670;color:#216458}
 .journey-heading{margin:5px 0 20px;justify-content:space-between;flex-wrap:wrap}
 .journey-heading h1{font-size:clamp(26px,3vw,34px)}
 .journey-heading p{color:var(--ml-muted);margin-top:4px;font-size:15px}
@@ -79,56 +40,19 @@
 .run-point input{flex:1;min-width:0;accent-color:#136856}
 .run-event-detail,.run-presets{margin:12px 0}
 .run-event-detail summary,.run-presets summary{width:fit-content;font-size:14px;font-weight:660;color:#226c58;cursor:pointer;padding-bottom:6px}
-.coach{background:#e0f2eb;border:1px solid #c8e4d9;padding:14px 17px;margin-bottom:17px;gap:12px 16px;font-size:15px;color:#174d40;border-radius:12px}
-.coach p{font-size:14px;margin:4px 0 0}
-.coach a{margin-left:auto;flex:none;padding:9px 13px;border-radius:8px;color:white;background:#1b6353;font-size:14px;font-weight:650}
-.coach a:hover{background:#103f35}
-.coach button{align-self:flex-start;padding:3px}
-.coach svg{flex:none}
 @media(max-width:1000px){
-.ml-brand small{display:none}
-.welcome-hero{grid-template-columns:1.1fr 1fr}
-.welcome-trials>a{padding:19px}
 .run-config{grid-template-columns:minmax(0,1.34fr) minmax(260px,1fr)}
 .run-tabs{gap:4px}.run-tabs a{padding:8px 10px}
-.coach{flex-wrap:wrap;position:relative;padding-right:38px}
-.coach>svg{display:none}.coach a{margin-left:0}.coach button{position:absolute;top:10px;right:8px}
 }
 @media(max-width:820px){
 .ml .ml-top-inner{flex-wrap:wrap;padding-top:10px}
 .ml .ml-language{border:none}
-.journey-nav{order:3;width:100%;gap:5px 12px;justify-content:space-between;flex-wrap:wrap}
-.journey-nav a{padding:9px 0;font-size:13px}
-.welcome-trials{gap:9px}
-.welcome-trials>a{padding:15px}
-.welcome-actions{gap:13px}
-.welcome-actions a:first-child{padding:12px 15px}
 .run-config{grid-template-columns:minmax(0,1fr);gap:8px}
 .back-rain{justify-self:start}
 .ml-run .ml-stage{grid-row:1}
 }
 @media(max-width:700px){
 .ml-container{padding:15px 13px 0}
-.welcome{margin-top:0}
-.welcome-hero{display:flex;flex-direction:column;border-radius:16px}
-.welcome-copy{padding:24px 22px 0}
-.welcome-copy h1{font-size:clamp(26px,6vw,33px);margin:12px 0}
-.welcome-copy p{font-size:15px}
-.welcome-actions{margin-top:17px;gap:17px}
-.welcome-actions a{font-size:14px}
-.welcome-land{position:relative;display:block;width:100%;height:clamp(215px,59vw,296px);mask-image:linear-gradient(to bottom,transparent,#000 19%)}
-.welcome-row{margin:21px 0 12px}
-.welcome-row h2{font-size:18px}
-.welcome-row a{font-size:13px}
-.welcome-trials{grid-template-columns:1fr}
-.welcome-trials>a{display:grid;grid-template-columns:auto 1fr;gap:5px 13px;position:relative}
-.welcome-trials>a>div{grid-row:1/3;flex-direction:column;gap:6px}
-.welcome-trials>a>div>svg{position:absolute;top:16px;right:13px}
-.welcome-trials h3{margin:0;padding-right:19px}
-.welcome h3{font-size:16px}
-.welcome-paper{padding:14px;display:grid;grid-template-columns:auto 1fr;gap:8px 12px}
-.welcome-paper strong{grid-column:2;margin-left:0}
-.welcome-meta{text-align:left}
 .lab-tools{gap:9px 20px}
 .lab-tools label{width:100%}
 .lab-tools select{font-size:16px}
@@ -136,19 +60,10 @@
 .run-tabs a{padding:8px 9px;font-size:13px}
 .run-scope{line-height:1.55}
 .run-config .comparison-picker,.run-config .ml-forcing{padding:10px}
-.coach{font-size:14px;padding:12px 29px 12px 13px;gap:8px}
-.coach button{right:4px}
-.coach p{font-size:13px}
-.coach a{font-size:13px}
 .pc-detail>.study-callout{margin:12px}
 }
 @media(max-width:410px){
-.journey-nav{gap:0 6px}
-.journey-nav a{font-size:12px}
 .ml-top-inner{padding-inline:12px}
-.welcome-actions{gap:9px}
-.welcome-actions a:first-child{padding:10px}
-.welcome-row{flex-wrap:wrap}
 }
 .run-settings{margin-bottom:12px}
 .run-settings > summary{cursor:pointer;font-size:14px;font-weight:670;color:#205a4e;line-height:1.6;padding:6px 0}
@@ -168,7 +83,3 @@
 .run-settings > summary{font-size:13px}
 .ml .run-settings:not([open]){padding:3px 9px}
 }
-.welcome-label a:hover{text-decoration:underline;text-underline-offset:4px}
-.welcome-copy h1{font-size:clamp(28px,3.05vw,43px)}
-.welcome-copy p{max-width:30em;line-height:1.75}
-@media(max-width:700px){.welcome-copy h1{font-size:clamp(21px,6vw,30px)}.welcome-label{font-size:13px}.welcome-actions{column-gap:14px}}

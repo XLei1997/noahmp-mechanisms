@@ -4,17 +4,17 @@ import type { RunId } from "./schemes";
 export const lessons = {
   runoff: {
     heading:["Where does the rain go?","同一场雨，水去了哪里？"],
-    intro:["Compare TOPMODEL and VIC under one storm.","让 TOPMODEL 和 VIC 接收同一场雨，看看有多少水进入土壤。"],
+    intro:["Watch water soak in or flow away under the same rain.","看看两种方案怎样把同一场雨分成入渗和径流。"],
     pair:["RUN1","RUN6"], preset:0, hash:"process-lab",
     hints:[
-      ["Choose Animate this step. Compare infiltration and surface runoff, then move the clock past hour 3.","点「定格演示」，比较入渗和地表径流。再将时间拖到第 3 小时以后。"],
+      ["Press Play. Watch how much water soaks into each soil column. After hour 3, what still flows?","点「播放」，比较两边渗进土壤的水量。把时间拖到第 3 小时以后，雨停了，还有水在流吗？"],
       ["#run-results","Compare the curves and the water balance","看曲线与水量平衡"],
       ["#run-principles","Trace the runoff components","追踪产流分量"],
       ["#papers","Check performance by climate","查分气候区评估"]
     ]
   },
   code: {
-    heading:["Explore the model routines","用模型例程检验产流分配"],
+    heading:["Does the water table affect runoff?","地下水位会影响产流吗？"],
     intro:["Use precomputed Fortran results to vary soil texture or water-table depth.","选一种土壤，改变地下水位，比较源码例程的入渗和产流。"],
     pair:["RUN1","RUN6"],preset:0,hash:"run-routines",
     hints:[
@@ -34,7 +34,7 @@ export const lessons = {
     ]
   },
   bridge: {
-    heading:["Can changes offset each other?","产流差异怎样传到蒸腾？"],
+    heading:["Can changes offset each other?","径流怎样影响植物蒸腾？"],
     intro:["Follow soil water through β and stomatal conductance to transpiration.","跟踪土壤水分、β 因子和气孔导度，检查两项变化能否相互抵消。"],
     pair:["RUN3","RUN1"],preset:1,hash:"run-bridge",
     hints:[

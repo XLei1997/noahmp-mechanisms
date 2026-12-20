@@ -35,7 +35,7 @@ export function StudyLink({process,compact=false,section}:{process:ProcessEntry;
   const matches=relevant.filter(s=>s.schemes.some(code=>codes.includes(code)));
   const featured=section==="run-bridge"?"zheng-2019":(section==="run-parameters"||section==="run-factors")?"wang-zha-2023":null;
   const top=relevant.find(s=>s.id===featured)??matches[0]??relevant[0];
-  if(compact)return <a href="#study-related"><BookOpen size={15}/>{t("Evaluations","文献评估")} · {relevant.length}</a>;
+  if(compact)return <a href="#study-related"><BookOpen size={15}/>{t("Studies","查论文")} · {relevant.length}</a>;
   if(!top)return <a className="study-callout" href="#study-index"><BookOpen size={18}/>{t("No study linked here yet. Browse the index.","该过程的评估证据待确认，浏览论文索引。")}</a>;
   const tags=top.schemes.filter(c=>codes.includes(c));
   const kge=top.id==="hamitouche-2025"&&dischargeKge(codes);
@@ -85,6 +85,7 @@ function StudyDetail({study:s,navigate}:{study:Study;navigate:Nav}){
   const apply=useApply(navigate);
   const entries=s.processes.map(id=>linked.find(p=>p.id===id)!);
   return <article className="study-detail">
+    <button className="study-back-list" onClick={()=>document.querySelector(".study-filters")?.scrollIntoView({block:"start"})}>↑ {t("Back to results","返回筛选与论文列表")}</button>
     <div className="study-byline"><b>{ref(s)}</b><a href={"#study-map-"+s.id}>{s.region[i]} · {areas[s.id].lon===null?t("Regional search","区域检索"):t("Map","地图")} ↗</a></div>
     <h2 lang="en">{s.title}</h2>
     <a className="study-doi" href={"https://doi.org/"+s.doi} target="_blank" rel="noreferrer">DOI {s.doi} <ArrowUpRight size={14}/></a>
@@ -122,6 +123,11 @@ function StudyIndex({process,hash,navigate}:{process:ProcessEntry;hash:string;na
       setTerm("");setScheme("");setFilter(hash==="#study-related"?process.id:"");setChoice(undefined);
     }else if(getStudy(hash))setChoice(getStudy(hash));
   },[hash,process,studies.length]);
+  useEffect(()=>{
+    if(window.innerWidth>780||!getStudy(hash))return;
+    const frame=requestAnimationFrame(()=>document.querySelector(".study-detail")?.scrollIntoView({block:"start"}));
+    return ()=>cancelAnimationFrame(frame);
+  },[hash,studies.length]);
   const matching=studies.filter(s=>{
     if(filter&&!s.processes.includes(filter))return false;
     if(scheme==="selected"?!codes.some(c=>s.schemes.includes(c)):scheme&&!s.schemes.includes(scheme))return false;
@@ -182,7 +188,7 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
   return <section className="study-page">
     <div className="journey-heading">
       <div><h1>{t("Published evaluations","文献评估")}</h1>
-        <p>{map?t("Find a configuration to test for your region and variable.","选择地区与模拟目标，查找有文献依据的候选方案。"):t("Results apply to each study’s setting. Tags link related formulations across model versions.","方案按物理机理跨版本关联，结论限于原文试验条件。")}</p></div>
+        <p>{map?t("Enter a region and variable or select a map marker. Check the study scope before testing a scheme.","输入地区和变量，或点击地图标记。先查看论文的适用范围，再决定要试的方案。"):t("Results apply to each study’s setting. Tags link related formulations across model versions.","方案按物理机理跨版本关联，结论限于原文试验条件。")}</p></div>
       {climate||sensitivity?<a href={sensitivity?"#run-bridge":"#run-stage"} onClick={event=>{event.preventDefault();navigate("run",sensitivity?"run-bridge":"process-lab");}}>{t("Back to lab","返回交互实验")} →</a>:<a href={process.demo?"#process-lab":"#selected-process"}>{process.demo?t("Back to lab","返回交互实验"):t("Process guide","查看过程原理")} →</a>}
     </div>
     <nav className="run-tabs" aria-label={t("Study views","文献视图")}>
