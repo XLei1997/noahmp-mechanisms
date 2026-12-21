@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-20",
+  "checked": "2026-12-21",
   "records": [
     {
       "added": "2026-12-20",
@@ -308,6 +308,322 @@
         "advice": [
           "Evaluate soil inputs at fixed physics before interpreting differences between schemes.",
           "先固定物理方案检验土壤输入，再解释方案之间的差异。"
+        ]
+      }
+    },
+    {
+      "added": "2026-12-21",
+      "study": {
+        "id": "shi-phase-2026",
+        "cite": "Shi et al.",
+        "year": 2026,
+        "title": "Atmospheric Profile Information Improves Rain‐Snow Partitioning Accuracy",
+        "doi": "10.1029/2026GL124626",
+        "processes": [
+          "ptp",
+          "atmospheric-forcing"
+        ],
+        "schemes": [
+          "PTP1",
+          "PTP2",
+          "PTP5"
+        ],
+        "region": [
+          "Contiguous United States · 6,855 stations",
+          "美国本土 · 6,855 个气象站"
+        ],
+        "design": [
+          "For water years 1980–2021, the authors applied seven rain–snow methods to hourly CONUS404 data, including the Jordan, BATS and Wang formulations used in Noah-MP. At 6,855 GHCNd stations they estimated the reference snowfall fraction from precipitation and fresh snow depth converted to water equivalent using monthly snow-to-liquid ratios.",
+          "研究覆盖 1980–2021 水文年，以 CONUS404 逐小时资料检验 7 种雨雪分配方法，包括 Noah-MP 使用的 Jordan、BATS 和 Wang 方法。研究者用 6,855 个 GHCNd 站的降水量和新雪深估算降雪占比，按逐月雪水比把新雪深换算为水当量。"
+        ],
+        "finding": [
+          "For snow-season snowfall fraction, normalized RMSE was 46% with the surface wet-bulb method (Wang) and 27% with the EnergyPhase lookup table. Atmospheric profiles helped distinguish melting and refreezing aloft.",
+          "以雪季降雪占比为指标，使用近地面湿球温度的 Wang 方法归一化均方根误差为 46%，利用大气垂直廓线的 EnergyPhase 查表法为 27%。廓线有助于识别降水到达地面前的融化和再冻结。"
+        ],
+        "scope": [
+          "The comparison isolates phase partitioning. It does not evaluate a full Noah-MP release, snowpack or runoff. PTP1, PTP2 and PTP5 identify the three surface methods in this lab. EnergyPhase has no corresponding switch here.",
+          "研究单独检验雨雪分配，未对整套 Noah-MP、积雪量或径流进行评价。PTP1、PTP2、PTP5 分别对应本站的三种近地面方法。本站没有与 EnergyPhase 对应的开关。"
+        ],
+        "tryIt": [
+          "At 1.5 °C, change relative humidity while keeping precipitation and pressure fixed. Compare the snowfall fractions from Jordan, BATS and Wang.",
+          "气温设为 1.5 °C，固定降水量和气压，调节相对湿度。比较 Jordan、BATS 与 Wang 三种方法的固态降水比例。"
+        ]
+      },
+      "area": {
+        "lat": 38.5,
+        "lon": -99,
+        "aliases": [
+          "美国本土",
+          "美国",
+          "美国本土气象站",
+          "美国本土站点",
+          "CONUS",
+          "contiguous United States",
+          "conterminous US",
+          "United States",
+          "USA",
+          "GHCNd"
+        ],
+        "topics": [
+          "snow"
+        ],
+        "advice": [
+          "Check near-freezing snowfall fractions by humidity class. Where profiles are available, include EnergyPhase as an external comparison.",
+          "在冰点附近按湿度分组检验降雪占比。有垂直廓线资料时，可在站外增加 EnergyPhase 作为对照。"
+        ]
+      }
+    },
+    {
+      "added": "2026-12-21",
+      "study": {
+        "id": "liu-maqu-2026",
+        "cite": "Liu et al.",
+        "year": 2026,
+        "title": "Evidence of vertical soil hydraulic heterogeneity regulating hydrothermal simulations in Qinghai–Tibetan Plateau wetlands",
+        "doi": "10.5194/hess-30-6289-2026",
+        "processes": [
+          "soil-properties",
+          "soil-liquid-water",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Maqu wetland, Sanjiangyuan, China",
+          "中国三江源 · 玛曲高寒湿地"
+        ],
+        "design": [
+          "At Maqu, offline Noah-MP 5.0 used 30-minute station forcing and measured initial soil profiles in summer 2023. Six runs each changed one Clapp–Hornberger parameter (b, Ks, ψs or θs) from the control. Station observations constrained soil moisture and latent and sensible heat fluxes.",
+          "2023 年夏季，研究者用玛曲站半小时气象观测驱动离线 Noah-MP 5.0，以实测土壤剖面初始化。6 组试验每次只替换一个 Clapp–Hornberger 参数（b、Ks、ψs 或 θs），用站点观测检验土壤水分、潜热和感热通量。"
+        ],
+        "finding": [
+          "For the June–August mean diurnal cycle, replacing the default retention exponent b (4.26) with the surface value (3.215) reduced latent heat flux RMSE from 9.45 to 3.87 W m⁻². The middle-layer value (5.0761) raised it to 11.06 W m⁻².",
+          "对 6–8 月平均日变化而言，把持水曲线指数 b 从默认值 4.26 改为表层值 3.215 后，潜热通量均方根误差从 9.45 降至 3.87 W m⁻²。改用中层值 5.0761 后，误差升至 11.06 W m⁻²。"
+        ],
+        "scope": [
+          "The lower b also worsened the shallow soil moisture underestimate in wet conditions. This single-site test held physics options fixed and sampled one soil core per depth. Transfer to other wetlands remains unconfirmed.",
+          "较低的 b 也会加重湿润时段浅层土壤水分的低估。研究只在一站开展，物理方案固定，每个深度仅取一个土芯。能否用于其他湿地待确认。"
+        ],
+        "tryIt": [
+          "Keep the runoff scheme fixed and vary saturated conductivity (Ks). Which runoff component changes? The paper reports the latent heat example for a different parameter, b.",
+          "固定产流方案，只调节饱和导水率 Ks。哪个径流分量发生变化？这里调节的是 Ks，文中潜热通量误差的例子用的是 b。"
+        ]
+      },
+      "area": {
+        "lat": 33.5,
+        "lon": 101.9,
+        "aliases": [
+          "玛曲",
+          "玛曲县",
+          "三江源",
+          "三江源陆面过程观测站",
+          "青藏高原",
+          "中国",
+          "Maqu",
+          "Maqu County",
+          "Sanjiangyuan",
+          "Qinghai–Tibetan Plateau",
+          "Tibetan Plateau",
+          "China"
+        ],
+        "topics": [
+          "soil",
+          "energy"
+        ],
+        "advice": [
+          "Check latent heat and shallow soil moisture together for wet and dry periods before adopting a local b value.",
+          "按干湿时段同时检验潜热和浅层土壤水分，再判断当地适用的 b 值。"
+        ]
+      }
+    },
+    {
+      "added": "2026-12-21",
+      "study": {
+        "id": "gupta-california-2026",
+        "cite": "Gupta et al.",
+        "year": 2026,
+        "title": "Improving snow simulations through improved representations of vegetation conditions: insights from high resolution simulations over California",
+        "doi": "10.5194/tc-20-5973-2026",
+        "processes": [
+          "dynamic-vegetation",
+          "canopy-interception",
+          "rad",
+          "snow-accumulation",
+          "snow-melt-refreeze"
+        ],
+        "schemes": [],
+        "region": [
+          "Sacramento and San Joaquin basins, California, USA",
+          "美国加州 · 萨克拉门托河与圣华金河流域"
+        ],
+        "design": [
+          "Hourly 1 km Noah-MP 5.0 runs for 2015–2019 paired prescribed (DynVeg_Off) and dynamic (DynVeg_Pred) vegetation with AORC v1.1 and downscaled NLDAS-2 in both basins. Checks included snow water equivalent (SWE) at 23 CDWR stations, changes in station R², gridded SNODAS and UA-SWE, and MODIS leaf area index.",
+          "2015–2019 年，研究者用 1 km 逐小时 Noah-MP 5.0，在两流域分别交叉比较指定植被（DynVeg_Off）与动态植被（DynVeg_Pred）、AORC v1.1 与降尺度 NLDAS-2 驱动。研究用 23 个 CDWR 站点的雪水当量检验模拟 R² 的变化，并对照 SNODAS、UA-SWE 格点产品和 MODIS 叶面积指数。"
+        ],
+        "finding": [
+          "Dynamic vegetation reduced shading, allowing more shortwave radiation to reach the snow and increasing melt during accumulation. Simulated SWE fell by 20–30 mm. This brought NLDAS-2 runs closer to SNODAS and worsened the underestimate with AORC.",
+          "动态植被减弱了冠层遮阴，更多短波辐射到达雪面，积雪期融雪增多，模拟雪水当量减少 20–30 mm。以 SNODAS 为参照，降尺度 NLDAS-2 驱动下的偏高有所缓解，AORC 驱动下的偏低进一步加重。"
+        ],
+        "scope": [
+          "Station responses varied. The study changed vegetation and forcing, with no ranking of radiation schemes. The map marks the rivers’ confluence area for orientation, not a snow station.",
+          "不同站点的响应有差异。论文比较了植被设置与气象驱动，未对辐射方案排序。地图标记仅示意两河交汇区，积雪站点分布在流域内。"
+        ],
+        "tryIt": [
+          "Change the solar zenith angle in the canopy radiation lab. How does the direct gap fraction change? Consider how weaker shading might affect melt at the snow surface.",
+          "在冠层辐射实验中改变太阳天顶角，观察直射辐射穿隙比例。冠层遮阴减弱时，雪面融雪可能怎样变化？"
+        ]
+      },
+      "area": {
+        "lat": 38.06,
+        "lon": -121.95,
+        "aliases": [
+          "加州",
+          "加利福尼亚",
+          "加利福尼亚州",
+          "萨克拉门托",
+          "萨克拉门托河",
+          "圣华金",
+          "圣华金河",
+          "圣华金河流域",
+          "美国西部",
+          "美国",
+          "Sacramento",
+          "Sacramento River",
+          "San Joaquin",
+          "San Joaquin River",
+          "California",
+          "western US",
+          "United States",
+          "USA"
+        ],
+        "topics": [
+          "snow",
+          "vegetation"
+        ],
+        "advice": [
+          "For SWE in these basins, test dynamic vegetation with downscaled NLDAS-2 and check local station bias separately. Reassess the choice if the forcing changes.",
+          "在这两个流域模拟雪水当量，可先检验动态植被配合降尺度 NLDAS-2 的表现，再逐站核对偏差。更换驱动后需重新评估。"
+        ]
+      }
+    },
+    {
+      "added": "2026-12-21",
+      "study": {
+        "id": "hageltom-gedaref-2026",
+        "cite": "Hageltom et al.",
+        "year": 2026,
+        "title": "Adapting Noah-MP-Crop for sorghum modeling in a semi-arid environment: a case study of Gedaref region in East Sahel",
+        "doi": "10.1016/j.agrformet.2026.111533",
+        "processes": [
+          "crop",
+          "crop-development-carbon",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Rainfed sorghum fields in Gedaref, Sudan",
+          "苏丹 · 加达里夫州雨养高粱区"
+        ],
+        "design": [
+          "At 4 km in WRF-Hydro, the authors drove a sorghum adaptation of Noah-MP-Crop with ERA5-Land weather and IMERG rain. They compared sowing dates estimated by grid cell and year from MODIS NDVI against day 212 everywhere. Calibration covered 2014–2018 and validation 2019–2021, using GLASS v6 leaf area, yields at five sites and FLUXCOM MLM-ERA5 heat fluxes.",
+          "研究者在 WRF-Hydro 中以 ERA5-Land 气象和 IMERG 降水驱动针对高粱调整的 4 km Noah-MP-Crop，比较按 MODIS NDVI 逐年逐格推算的播期与统一的年内第 212 天播种。2014–2018 年校准，2019–2021 年验证，参照 GLASS v6 叶面积指数、5 个地点的产量记录及 FLUXCOM MLM-ERA5 热通量估计。"
+        ],
+        "finding": [
+          "With dynamic sowing, validation efficiency (NSE) for cropland mean leaf area index rose from 0.27 to 0.57 and mean absolute error fell from 0.21 to 0.16. For latent heat flux, both sowing configurations had an NSE of 0.75 in 2019–2020.",
+          "采用动态播期后，验证期农田平均叶面积指数的纳什效率系数（NSE）从 0.27 提高到 0.57，平均绝对误差从 0.21 降至 0.16。2019–2020 年两种播期设置的潜热通量 NSE 均为 0.75。"
+        ],
+        "scope": [
+          "Flux validation ended in 2020. Better leaf area estimates do not establish better evapotranspiration. The model release and switch IDs remain unconfirmed. The marker indicates the study region, not a yield plot.",
+          "热通量仅验证至 2020 年，叶面积指数的改善不能证明蒸散发模拟也有改善。模式版本号及开关编号待确认。地图标记示意研究区中心，未定位到测产地块。"
+        ],
+        "tryIt": [
+          "Trace how sowing date changes crop development and leaf area. Compare the reported changes in leaf area and latent heat scores before drawing a conclusion about water use.",
+          "从播种日期出发，追踪作物发育与叶面积的变化，再对照论文中叶面积和潜热通量的评分，判断能否据此推断耗水变化。"
+        ]
+      },
+      "area": {
+        "lat": 13.5,
+        "lon": 35,
+        "aliases": [
+          "加达里夫",
+          "加达里夫州",
+          "盖达里夫",
+          "苏丹",
+          "东萨赫勒",
+          "萨赫勒东部",
+          "Gedaref",
+          "Gedaref State",
+          "Gedarif",
+          "Al Qadarif",
+          "Sudan",
+          "East Sahel",
+          "Eastern Sahel"
+        ],
+        "topics": [
+          "vegetation",
+          "energy"
+        ],
+        "advice": [
+          "For local rainfed sorghum, compare spatially varying sowing dates with a fixed date and evaluate leaf area and heat fluxes separately.",
+          "在当地雨养高粱区，可比较逐格变化的播期与固定播期，分别检验叶面积指数和热通量。"
+        ]
+      }
+    },
+    {
+      "added": "2026-12-21",
+      "study": {
+        "id": "zhang-recharge-2026",
+        "cite": "Zhang et al.",
+        "year": 2026,
+        "title": "The overlooked role of plant hydraulics in shaping groundwater recharge projections",
+        "doi": "10.1016/j.jhydrol.2026.136456",
+        "processes": [
+          "groundwater-recharge",
+          "soil-water-stress",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Western United States · groundwater recharge",
+          "美国西部 · 地下水补给"
+        ],
+        "design": [
+          "A modified Noah-MP with improved soil hydrology compared explicit plant hydraulics with soil moisture stress. The authors checked the 1980–2018 baseline against USGS recharge, Budyko constraints, streamflow and GRACE storage anomalies over available periods. WUS-D3 downscaling of three climate models supplied the 2070–2099 SSP3-7.0 projections.",
+          "研究用改进土壤水文过程的 Noah-MP 对比显式植物水力过程与基于土壤水分的胁迫函数。对 1980–2018 年基准期，分别在资料覆盖时段内用 USGS 补给产品、Budyko 约束、径流观测及 GRACE 陆地储水异常检验。2070–2099 年 SSP3-7.0 情景采用 WUS-D3 对 3 个气候模式的降尺度资料。"
+        ],
+        "finding": [
+          "The spatial correlation with USGS mean annual recharge was 0.86 for October 2003–December 2015. Replacing plant hydraulics with soil moisture stress reduced simulated warm-season transpiration and raised projected recharge by an amount equal to 10.1% of historical recharge across the region.",
+          "2003 年 10 月至 2015 年 12 月，模拟年均补给量与 USGS 产品的空间相关系数为 0.86。在未来情景中，用土壤水分胁迫函数替代显式植物水力过程后，模拟暖季蒸腾减少，区域平均地下水补给增量相当于历史补给量的 10.1%。"
+        ],
+        "scope": [
+          "The 10.1% contrast uses historical recharge as its denominator. It is conditional on the scenario and cannot establish predictive skill. The exact model release, historical forcing and switch IDs remain unconfirmed.",
+          "10.1% 以历史补给量为分母，表示特定未来情景下两种设置的差异，不能据此判定模拟精度。具体版本号、历史期驱动和开关编号待确认。"
+        ],
+        "tryIt": [
+          "Hold the runoff scheme fixed and compare relative transpiration under different stress functions. The teaching column omits explicit plant hydraulics and future recharge projections.",
+          "在过程联动实验中固定产流方案，比较不同胁迫函数下的相对蒸腾。教学水柱未模拟显式植物水力过程，也不预估未来地下水补给。"
+        ]
+      },
+      "area": {
+        "lat": 41.8,
+        "lon": -115.5,
+        "aliases": [
+          "美国西部",
+          "美国西部地区",
+          "美国",
+          "western US",
+          "western United States",
+          "western USA",
+          "United States",
+          "USA"
+        ],
+        "topics": [
+          "groundwater",
+          "et",
+          "vegetation"
+        ],
+        "advice": [
+          "Pair stress formulations under each climate forcing. Check warm-season transpiration alongside subsequent winter and spring recharge.",
+          "在每套气候驱动下配对比较不同胁迫描述，同时检查暖季蒸腾与随后冬春季的地下水补给。"
         ]
       }
     }
