@@ -221,9 +221,8 @@ export function searchSite(query:string,language:"en"|"zh"):SearchHit[]{
     .split(" ").filter(word=>!/^(the|in|of|a|for|and|or|how|to|is|can|i|vs|versus|和|与)$/.test(word));
   const regional=searchAtlas(studies,areas,query,"");
   const regionIds=new Set(regional.place?regional.hits.map(s=>s.id):[]);
-  const byTopic=regional.goal||regional.codes.length||/推荐|方案|地图|区域|匹配|适合|选型|地区|流域|scheme|map|region|basin/.test(q);
   const results=index.map(entry=>{
-    const match=!!entry.studyId&&regionIds.has(entry.studyId)&&(byTopic||entry.aliases.includes(q));
+    const match=!!entry.studyId&&regionIds.has(entry.studyId);
     const map=!!(match&&entry.studyId&&areas[entry.studyId].lon!==null);
     let points=score(entry,q);
     if(!points&&words.length&&words.length<=12){

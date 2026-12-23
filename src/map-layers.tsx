@@ -5,7 +5,7 @@ import {areasByStudy,kinds,layersFor,pendingArea,unionBounds} from "./map-areas"
 import type {Bounds,Geometry,Shape,StudyArea} from "./map-areas";
 
 type Label = ["water"|"states",number,number,number,string,string];
-type Tile = {labels?:Label[]}&Partial<Record<"land"|"lakes"|"rivers"|"streams"|"borders"|"states",string>>;
+type Tile = {labels?:Label[]}&Partial<Record<"land"|"lakes"|"cnBoundary"|"cnOffshore"|"cnIslands"|"rivers"|"streams"|"borders"|"states",string>>;
 export type Visibility={area:boolean;water:boolean;borders:boolean;states:boolean};
 const requests=new Map<string,Promise<unknown>>();
 function load(name:string){
@@ -52,7 +52,7 @@ export function useOverlay(study:Study|undefined,viewport:Bounds,zoom:number){
   const missing=!!area?.file&&!waiting&&(!data||shapes.length!==area.keys?.length||
     interior.some(k=>!data[k]?.d)||(area.rivers&&!data[area.rivers]?.d));
   const failure=!!(missing||tiles?.error||(!tiles&&overview?.error));
-  return {area,shapes,bounds,lines:interior.map(key=>data?.[key]?.d).filter(Boolean),
+  return {area,shapes,bounds,maritime:area?.keys?.includes("CHN")?data?.cnOffshore?.d:undefined,lines:interior.map(key=>data?.[key]?.d).filter(Boolean),
     reaches:area?.rivers?data?.[area.rivers]?.d:undefined,tiles:ready?.data??[],
     waiting,loading:waiting||!ready||(detail!=="overview"&&!tiles),missing,failure,
     retry:()=>reset(x=>x+1)};
@@ -78,8 +78,12 @@ export function MapLayers({overlay,show,zoom,scale}:{overlay:Overlay;show:Visibi
         <g transform="scale(.01)">{regional&&paths("streams")}{paths("rivers")}</g>
       </g>}
       {channels&&<path d={reaches} className="wm-reaches" vectorEffect="non-scaling-stroke"/>}
-      <g transform="scale(.01)">{show.states&&paths("states")}{show.borders&&paths("borders")}</g>
+      <g transform="scale(.01)">
+        {show.states&&paths("states")}
+        {show.borders&&<>{paths("borders")}{paths("cnBoundary")}{paths("cnOffshore")}{paths("cnIslands")}</>}
+      </g>
       {boundary&&<>
+        {overlay.maritime&&<path className="wm-cn-context" d={overlay.maritime} vectorEffect="non-scaling-stroke"/>}
         {lines.map((d,i)=><path key={i} d={d} className="wm-subarea" vectorEffect="non-scaling-stroke"/>)}
         {shapes.map(({d},i)=><path key={i} className="wm-outline" d={d} data-kind={area?.kind} vectorEffect="non-scaling-stroke"/>)}
       </>}
@@ -158,7 +162,8 @@ export function LayerNotes({overlay,study,visible}:{overlay:Overlay;study?:Study
       {area?.file==="us-basins"&&<p>{area.keys?.[0]==="mopex"?<Credit url="https://api.water.usgs.gov/docs/nldi/basin/">USGS NLDI · NHDPlusV2</Credit>:<Credit url="https://www.usgs.gov/national-hydrography/watershed-boundary-dataset">USGS WBD</Credit>} · Map services and data available from U.S. Geological Survey, National Geospatial Program.</p>}
       {area?.credit&&area.url&&<p><Credit url={area.url}>{area.credit}</Credit></p>}
       {cc&&<p><Credit url="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Credit> · {t("Adapted and simplified for this display.","数据经提取、转换和简化，用于地图显示。")}</p>}
-      <p><Credit url="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</Credit> · {t("Public domain. Land 1:110m and 1:50m. Simplified 1:10m rivers, lake centerlines, country and first-order boundaries. General reference only.","公共领域。陆地采用 1:1.1 亿和 1:5000 万数据，河流、湖泊中心线、国界及省州界由 1:1000 万数据简化。边界仅供地理定位。")}</p>
+      <p>{t("China · National Fundamental Geographic Information System, 1:4 million, national boundary layer (BOU1_4M). Simplified from Beijing 1954 Lambert coordinates for orientation. Offshore strokes remain separate.","中国国界采用国家基础地理信息系统 1∶400 万《国界线》（BOU1_4M）。由北京 1954 兰伯特投影反算经纬度并简化，保留独立海上线段，仅供研究定位。")}</p>
+      <p><Credit url="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</Credit> · {t("Public domain. Land 1:110m and 1:50m. Simplified 1:10m rivers, lake centerlines, other national borders and first-order boundaries. General reference only.","公共领域。陆地采用 1:1.1 亿和 1:5000 万数据，河流、湖泊中心线、其他国界及省州界由 1:1000 万数据简化。边界仅供地理定位。")}</p>
       <p>{t("Outlines show the cited extent or geographic context. They do not establish where every cell was evaluated. Use the original data for area calculations.","轮廓表示注明的空间范围，范围内未必逐格评价。统计面积或开展空间分析时请使用原始数据。")}</p>
     </details>
   </div>;

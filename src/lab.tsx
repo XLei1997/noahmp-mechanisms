@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useState, useRef, useReducer } from "react";
 import { Languages, Layers3, ArrowRight, BookOpen, CircleHelp, X, ArrowUp } from "lucide-react";
 import { isCrossEventHash } from "./cross-event-link";
 import { useTranslation } from "./i18n";
@@ -47,7 +47,10 @@ function readRoute() {
 export default function MechanismLab(){
   const { language, setLanguage, t }=useTranslation();
   const glossary=useRef<HTMLDialogElement>(null);
-  const [route,setRoute]=useState(readRoute);
+  // A subview may replace its own hash. Explicit navigation must still reset
+  // local filters, even if it points at the parent's previous route.
+  const [route,refreshRoute]=useReducer((previous:ReturnType<typeof readRoute>&{revision:number})=>
+    ({...readRoute(),revision:previous.revision+1}),null,()=>({...readRoute(),revision:0}));
   const [,refresh]=useState(false);
   useEffect(()=>{void refreshIndex().then(()=>refresh(true));},[]);
   const {process,view,hash}=route;
@@ -65,10 +68,10 @@ export default function MechanismLab(){
   function navigate(id:string,section:string){
     const url=urlFor(id,section);
     history.pushState(null,"",url);
-    setRoute(readRoute());
+    refreshRoute();
   }
   useEffect(()=>{
-    const onHistory=()=>setRoute(readRoute());
+    const onHistory=()=>refreshRoute();
     window.addEventListener("popstate",onHistory);
     window.addEventListener("hashchange",onHistory);
     return ()=>{
@@ -84,7 +87,7 @@ export default function MechanismLab(){
       const target=shared?document.querySelector("#run-cross-event-results[data-shared=true]"):
         (["run-stage","event-sources","features"].includes(id)||id.startsWith("process-principles-")||(id==="selected-process"&&window.innerWidth<=700))?document.getElementById(id):null;
       if(target)target.scrollIntoView({block:"start"});
-      else window.scrollTo(0,0);
+      else if(!hash.startsWith("#study-map")||!hash.includes("?"))window.scrollTo(0,0);
     });
     return ()=>cancelAnimationFrame(frame);
   },[route]);
@@ -118,7 +121,7 @@ export default function MechanismLab(){
     if(link.hash==="#home"||link.hash==="#features")url.searchParams.delete("lesson");
     url.hash=link.hash;
     if(location.href!==url.href)history.pushState(null,"",url);
-    setRoute(readRoute());
+    refreshRoute();
   }}>
     <a href="#main-start" className="ux-skip">{t("Skip navigation","跳到主要内容")}</a>
     <header className="ml-top">
@@ -144,7 +147,7 @@ export default function MechanismLab(){
           <small>{processes.length} {t("entries","个条目")} · {demos.length} {t("labs","个实验")}</small></div>
         <ProcessCatalog selected={process} onSelect={id=>navigate(id,"selected-process")}/>
       </div>
-      {view==="papers"&&<StudyView process={process} hash={hash} navigate={navigate}/>}
+      {view==="papers"&&<StudyView key={route.revision} process={process} hash={hash} navigate={navigate}/>}
       <section id="process-lab" className="pc-existing-lab" data-process-category={process.category} data-process-demo={demo}
         aria-label={t("Interactive process lab","物理过程交互实验")} hidden={view!=="lab"||!demo}>
         <nav className="lab-tools" aria-label={t("Lab navigation","实验导航")}>

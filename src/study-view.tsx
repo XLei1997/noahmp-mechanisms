@@ -182,7 +182,7 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
   const {run}=useSelectionsForLab();
   const apply=useApply(navigate);
   const focus=hash==="#papers"?(process.id==="run"?"#study-climate":"#study-related"):hash;
-  const map=focus==="#study-map"||focus.startsWith("#study-map-");
+  const map=focus==="#study-map"||focus.startsWith("#study-map-")||focus.startsWith("#study-map?");
   const recent=focus==="#study-updates";
   const climate=focus==="#study-climate", sensitivity=focus==="#study-sensitivity";
   return <section className="study-page">

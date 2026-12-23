@@ -1,6 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, CloudRain, Compass, FileText, Search, X, FlaskConical } from "lucide-react";
 import { useTranslation } from "./i18n";
+import { areas, studies } from "./atlas-data";
+import { searchAtlas } from "./atlas-search";
+import { atlasHash } from "./atlas-link";
 import { searchSite, type SearchHit } from "./site-search";
 
 const kinds=["lab","process","study","event","help"] as const;
@@ -11,6 +14,7 @@ const limit=6;
 export function Finder({inDialog=false}:{inDialog?:boolean}){
   const {t,language}=useTranslation();
   const id=useId();
+  const composing=useRef(false);
   const input=useRef<HTMLInputElement>(null);
   const root=useRef<HTMLDivElement>(null);
   const [query,setQuery]=useState("");
@@ -23,6 +27,11 @@ export function Finder({inDialog=false}:{inDialog?:boolean}){
     study:t("Studies","文献"),event:t("Events","事件"),help:t("Help","帮助")};
   const term=query.trim();
   const hits=term?searchSite(term,language):[];
+  if(term&&!hits.length&&searchAtlas(studies,areas,term,"").place){
+    hits.push({kind:"study",key:"check-region",title:t("View regional evidence","查看该地区的研究"),
+      description:t("No direct match. See which variables were evaluated.","尚无直接匹配，查看已有研究评估了哪些变量。"),
+      href:"./?lang="+language+atlasHash("",term)});
+  }
   const filtered=kind==="all"?hits:hits.filter(h=>h.kind===kind);
   const pages=filtered.slice(0,count);
   const visible=!!term&&open;
@@ -56,8 +65,15 @@ export function Finder({inDialog=false}:{inDialog?:boolean}){
     }}>
     <form className="finder-box" role="search" aria-label={t("Site search","全站搜索")} onSubmit={e=>{
       e.preventDefault();
-      if(visible&&pages[active])document.getElementById(id+"-"+active)?.click();
-      else {reveal();if(filtered.length)setActive(0);}
+      if(composing.current)return;
+      const index=active>=0&&pages[active]?active:0;
+      if(!pages[index]){reveal();return;}
+      const anchor=document.getElementById(id+"-"+index);
+      if(anchor)anchor.click();
+      else{
+        reveal();
+        requestAnimationFrame(()=>document.getElementById(id+"-"+index)?.click());
+      }
     }}>
       <Search size={20} aria-hidden="true"/>
       <input ref={input} type="text" role="combobox" autoComplete="off" autoCorrect="off" spellCheck={false}
@@ -66,8 +82,9 @@ export function Finder({inDialog=false}:{inDialog?:boolean}){
         aria-label={t("Search experiments, processes, events and studies","搜索实验、物理过程、事件和文献")}
         placeholder={t("Process, scheme or place","搜索过程、方案、区域或论文")}
         maxLength={140} value={query} onFocus={()=>setOpen(true)} onChange={e=>{reset(e.currentTarget.value);if(!inDialog&&innerWidth<=760&&e.currentTarget.value)root.current?.scrollIntoView({block:"start"});}}
+        enterKeyHint="search" onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={()=>{composing.current=false;}}
         onKeyDown={e=>{
-          if(e.nativeEvent.isComposing)return;
+          if(composing.current||e.nativeEvent.isComposing||e.keyCode===229)return;
           if((e.key==="ArrowDown"||e.key==="ArrowUp")&&pages.length){
             e.preventDefault();setOpen(true);
             setActive(a=>e.key==="ArrowDown"?(a+1)%pages.length:a<=0?pages.length-1:a-1);
@@ -96,8 +113,9 @@ export function Finder({inDialog=false}:{inDialog?:boolean}){
       <div id={id} role="listbox" aria-label={t("Search results","站内结果")} className="finder-list">
         {pages.map((hit,i)=>{
           const Icon=icons[hit.kind];
-          return <a role="option" aria-selected={active===i} id={id+"-"+i} key={hit.key} href={hit.href}
-            onFocus={()=>setActive(i)} onClick={()=>{close();if(inDialog)root.current?.closest("dialog")?.close();}}>
+          const href=hit.href.replace(/#study-map-([a-z0-9-]+)$/,(_,studyId)=>atlasHash(studyId,term));
+          return <a role="option" aria-selected={active===i} id={id+"-"+i} key={hit.key} href={href}
+            onFocus={()=>setActive(i)} onClick={()=>{input.current?.blur();close();if(inDialog)root.current?.closest("dialog")?.close();}}>
             <span className="finder-category" data-kind={hit.kind}><Icon size={15}/>{labels[hit.kind]}</span>
             <span><b>{hit.title}</b><small>{hit.description}</small></span><ArrowUpRight size={16}/>
           </a>;
@@ -105,6 +123,7 @@ export function Finder({inDialog=false}:{inDialog?:boolean}){
       </div>
       {!filtered.length?<div className="finder-empty"><b>{t("No matches in this collection","站内暂时没有匹配结果")}</b>
         <p>{t("Try a shorter term, a region or a switch such as RUN3.","可以换用短词、流域名或方案编号，例如 RUN3。")}</p>
+        <a href={atlasHash("",term)} onClick={()=>{close();if(inDialog)root.current?.closest("dialog")?.close();}}>{t("Check the regional evidence","到区域问答查看依据")} <ArrowRight size={14}/></a>{" · "}
         <a href={"./?lang="+language+"#process-catalog"}>{t("Browse all processes","查看全部物理过程")} <ArrowRight size={14}/></a>
       </div>:count<filtered.length?<button className="finder-more" onClick={()=>{
         const next=count;

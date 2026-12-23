@@ -1,6 +1,7 @@
 """Make site-ready map layers from Natural Earth ZIPs. No GIS dependency in the browser.
 
-Run with Python 3.9+, pyshp and shapely. Pass an optional cache directory.
+Run with Python 3.9+, pyshp, pyproj and shapely. Supply the national boundary
+shapefile and an optional Natural Earth cache directory.
 See README for scale, versions and geographic limitations.
 """
 import io
@@ -12,11 +13,14 @@ from pathlib import Path
 from urllib.request import urlretrieve
 
 import shapefile
+from china_boundary import read_china
 from shapely.geometry import LineString, Polygon, box, shape
 from shapely.ops import unary_union
 
 root = Path(__file__).resolve().parents[1]
-cache = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "node_modules" / ".cache" / "earth"
+if len(sys.argv) < 2:
+    sys.exit("Usage: python scripts/map-earth.py <national-boundary.shp> [cache]")
+cache = Path(sys.argv[2]) if len(sys.argv) > 2 else root / "node_modules" / ".cache" / "earth"
 dest = root / "public" / "map"
 cache.mkdir(parents=True, exist_ok=True)
 dest.mkdir(parents=True, exist_ok=True)
@@ -108,7 +112,7 @@ def label(kind, record, x, y, span):
 def add(layer, geom, tolerance, small=False):
     for g in parts(geom):
         w, s, e, n = g.bounds
-        if max(e-w, n-s) < .065:
+        if max(e-w, n-s) < (.012 if layer.startswith("cn") else .065):
             continue
         if small and max(e-w, n-s) > .55:
             overview[layer].append(path(g.simplify(.21, preserve_topology=False)))
@@ -127,6 +131,16 @@ def add(layer, geom, tolerance, small=False):
                 tiles[tile(x, y)][layer].append(path(segment))
 
 
+cn, mainland, offshore, islands = read_china(sys.argv[1])
+# Closed land polygons are the only features with a fill. Offshore lines also
+# determine framing, so fitting the study does not crop the southern segments.
+region("CHN", cn)
+areas["CHN"]["bbox"][1] = round(offshore.bounds[1], 4)
+areas["cnOffshore"] = {"bbox": [round(v,4) for v in offshore.bounds], "d": path(offshore.simplify(.01), False)}
+add("cnBoundary", cn.boundary, .012, True)
+add("cnOffshore", offshore, .008, True)
+add("cnIslands", islands, .006)
+
 for r, f in features("land", "4.1.0", "50m"):
     add("land", shape(f.__geo_interface__), .025)
 for r, f in features("lakes", "5.0.0"):
@@ -138,9 +152,19 @@ for r, f in features("rivers_lake_centerlines", "5.0.0"):
         center = g.interpolate(.5, normalized=True)
         label("water", r, center.x, center.y, g.length)
 for r, f in features("admin_0_boundary_lines_land", "5.1.0"):
-    add("borders", shape(f.__geo_interface__), .026, True)
+    if "CHN" in (r.ADM0_A3_L.strip("\0"), r.ADM0_A3_R.strip("\0")):
+        continue
+    g = shape(f.__geo_interface__)
+    if g.intersects(mainland):
+        g = g.difference(mainland)
+    add("borders", g, .026, True)
 for r, f in features("admin_1_states_provinces_lines", "5.1.0"):
-    add("states", shape(f.__geo_interface__), .036, True)
+    g = shape(f.__geo_interface__)
+    if r.ADM0_A3.strip("\0") == "CHN":
+        g = g.intersection(cn)
+    elif g.intersects(mainland):
+        g = g.difference(mainland)
+    add("states", g, .036, True)
 
 for r, f in features("geography_regions_polys", "5.0.0"):
     if r.NAME_EN.strip("\0") == "Iberian Peninsula":
@@ -164,11 +188,9 @@ region("pacific", unary_union([west[k] for k in ("US-WA","US-OR","US-CA")]))
 africa = []
 for r, f in features("admin_0_countries", "5.1.1"):
     country = r.ADM0_A3.strip("\0")
-    if country in ("CHN", "USA"):
-        g = shape(f.__geo_interface__)
-        if country == "USA":
-            g = g.intersection(box(-126, 24, -65, 50))
-            region("usSplit", g.intersection(LineString([(-100, 25), (-100, 50)])))
+    if country == "USA":
+        g = shape(f.__geo_interface__).intersection(box(-126, 24, -65, 50))
+        region("usSplit", g.intersection(LineString([(-100, 25), (-100, 50)])))
         region(country, g)
     if r.CONTINENT.strip("\0") == "Africa" and f.bbox[1] < -19:
         africa.extend(p for p in parts(shape(f.__geo_interface__)) if p.bounds[1] < -19)

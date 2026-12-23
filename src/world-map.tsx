@@ -152,11 +152,13 @@ export default function WorldMap({markers,active,onSelect,study,focus,children}:
     const el=ref.current;
     if(!el)return;
     const wheel=(e:WheelEvent)=>{
-      // Leave normal page scrolling untouched unless the map has keyboard focus.
-      if(!e.ctrlKey&&document.activeElement!==el)return;
+      // Wheel, trackpad and pinch gestures stay anchored under the pointer.
+      if(!e.deltaY||e.defaultPrevented)return;
       e.preventDefault();
       const point=local(e);
-      move(prev=>transform(prev,size,Math.exp(clamp(-e.deltaY*.003,-.5,.5)),point));
+      const unit=e.deltaMode===1?16:e.deltaMode===2?size.h:1;
+      const ratio=Math.exp(clamp(-e.deltaY*unit*.0027,-.48,.48));
+      move(prev=>transform(prev,size,ratio,point));
     };
     el.addEventListener("wheel",wheel,{passive:false});
     return ()=>el.removeEventListener("wheel",wheel);
@@ -259,8 +261,9 @@ export default function WorldMap({markers,active,onSelect,study,focus,children}:
     </div>
     <div className="wm-note" id={id+"-tip"}>
       <span>{!study?t("Select a study to view its coverage.","选择论文后可查看研究范围。"):view.zoom<2.6?t("Choose a pin to zoom in. Numbers count papers.","点选标记放大研究区，数字为论文篇数。"):current?.id===active?current.label:marker?.label}</span>
+      <span className="wm-wheel">{t("Scroll to zoom · Drag to pan","滚轮缩放 · 拖动平移")}</span>
       <span className="wm-zoom">{view.zoom.toFixed(1)}×</span>
-      <span className="wm-a11y">{t("Use plus and minus to zoom, arrows to pan and Home to reset.","加减键缩放，方向键平移，Home 键恢复全图。")}</span>
+      <span className="wm-a11y">{t("Use the wheel or plus and minus to zoom, arrows to pan and Home to reset.","滚轮或加减键缩放，方向键平移，Home 键恢复全图。")}</span>
     </div>
     {children}
     <LayerNotes study={study} overlay={overlay} visible={show.area}/>

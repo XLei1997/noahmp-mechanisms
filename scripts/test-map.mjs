@@ -58,3 +58,14 @@ test("tile selection covers each hemisphere, the equator and antimeridian",()=>{
   }
   for(const k of ["borders","states","rivers","lakes"])assert(data("overview")[k]);
 });
+
+test("China uses the supplied national line at both scales and keeps offshore strokes open",()=>{
+  const region=data("regions");
+  const [w,s,e,n]=region.CHN.bbox;
+  assert(w>73&&w<74&&s>3&&s<3.5&&e>135&&e<136&&n>53&&n<54);
+  assert.equal(region.cnOffshore.d.match(/M/g).length,10);
+  assert(!region.cnOffshore.d.includes("Z"));
+  assert.equal(data("overview").cnOffshore.match(/M/g).length,10);
+  for(const tile of ["overview","ne-4-1","ne-4-2","ne-5-1","ne-5-2"])assert(data(tile).cnBoundary);
+  assert(data("ne-4-1").cnIslands);
+});

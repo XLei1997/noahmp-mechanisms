@@ -1,9 +1,10 @@
-import {useEffect, useState} from "react";
+import {useEffect,useRef,useState,useId} from "react";
 import { ArrowRight, ArrowUpRight, Search, MapPin, LocateFixed } from "lucide-react";
 import {useTranslation} from "./i18n";
 import {areas,studies,feedStatus} from "./atlas-data";
 import {goals,searchAtlas} from "./atlas-search";
 import type {Study} from "./study-data";
+import {atlasHash,readAtlasHash} from "./atlas-link";
 import WorldMap from "./world-map";
 import "./atlas.css";
 
@@ -47,7 +48,7 @@ function Result({s,goal,apply,navigate,choose,query}:{s:Study;goal:string;query:
     s.id==="hong-han-2014"&&goal==="et"?["RUN3","RAD1","PTP3"]:
     s.id==="hong-han-2014"&&(goal==="runoff"||goal==="flow")?["RUN4","RAD2","PTP2"]:a.candidate;
   const baseline=candidate??s.schemes;
-  return <article className="atlas-answer" aria-live="polite">
+  return <article tabIndex={-1} className="atlas-answer" aria-live="polite">
     <div className="atlas-kicker"><MapPin size={15}/>{s.cite} ({s.year})</div>
     <h2>{lei?t("Yarlung Tsangpo · Nuxia","雅鲁藏布江 · 奴下"):yang?t("Yarlung Tsangpo · Lazi to Nuxia","雅鲁藏布江 · 拉孜至奴下"):s.region[i]}</h2>
     <div className="atlas-advice" data-pick={!!candidate}>
@@ -74,12 +75,19 @@ function Result({s,goal,apply,navigate,choose,query}:{s:Study;goal:string;query:
 }
 export default function Atlas({hash,apply,navigate}:Props){
   const {language,t}=useTranslation(),i=language==="zh"?1:0;
-  const fromHash=hash.startsWith("#study-map-")?hash.slice(11):"lei-2025";
-  // An explicit selection (including the same pin twice) requests a fresh fit.
-  const [focus,setFocus]=useState(hash.startsWith("#study-map-")?1:0);
-  const [choice,setChoice]=useState(fromHash), [pin,setPin]=useState("");
-  const [draft,setDraft]=useState(""),[question,setQuestion]=useState(""),[target,setTarget]=useState("");
-  useEffect(()=>{setFocus(hash.startsWith("#study-map-")?1:0);setChoice(fromHash);setPin("");setDraft("");setQuestion("");setTarget("");},[hash]);
+  const initial=readAtlasHash(hash);
+  const initialTarget=Object.hasOwn(goals,initial.target)?initial.target:"";
+  const searched=!!(initial.question||initialTarget);
+  const [focus,setFocus]=useState(searched||hash.startsWith("#study-map-")?1:0);
+  const [choice,setChoice]=useState(initial.id), [pin,setPin]=useState("");
+  const [draft,setDraft]=useState(initial.question),[question,setQuestion]=useState(initial.question),[target,setTarget]=useState(initialTarget);
+  const root=useRef<HTMLDivElement>(null),field=useRef<HTMLInputElement>(null),composing=useRef(false);
+  const uid=useId();
+  const [open,setOpen]=useState(false),[option,setOption]=useState(-1);
+  const [jump,setJump]=useState(searched?1:0);
+  const suggestions=open&&draft.trim()?searchAtlas(studies,areas,draft.trim(),target).hits.slice(0,5):[];
+  const expanded=suggestions.length>0;
+  const filtered=!!(question||target);
   const {hits,goal,place,regional}=searchAtlas(studies,areas,question,target);
   const markers=locations(hits,i);
   const marker=markers.find(m=>m.id===pin);
@@ -88,20 +96,38 @@ export default function Atlas({hash,apply,navigate}:Props){
   const current=waiting?undefined:list.find(s=>s.id===choice)??list[0];
   const active=marker??(current?markers.find(m=>m.items.includes(current)):undefined);
   const examples=[t("Which schemes for Yarlung Tsangpo runoff?","雅江径流适合哪些方案？"),t("Western US floods","美国西部洪峰"),t("Amazon ET","亚马孙蒸散发")];
-  function remember(id:string,fit=true){
+  // Wait for layout before moving to the answer, never scroll while typing.
+  useEffect(()=>{
+    if(!jump)return;
+    const frame=requestAnimationFrame(()=>{
+      const result=root.current?.querySelector<HTMLElement>(".atlas-summary, .atlas-answer");
+      result?.focus({preventScroll:true});
+      result?.scrollIntoView({block:"start"});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[jump]);
+  function closeMenu(){setOpen(false);setOption(-1);}
+  function remember(id:string,fit=true,q=question,filter=target){
     setFocus(n=>(Math.abs(n)+1)*(fit&&id?1:-1));
-    history.replaceState(history.state,"",id?"#study-map-"+id:"#study-map");
+    history.replaceState(history.state,"",atlasHash(id,q,filter));
   }
   function choose(id:string){
-    if(!hits.some(s=>s.id===id)){setTarget("");setQuestion("");setDraft("");}
-    setPin("");setChoice(id);remember(id);
+    const keep=hits.some(s=>s.id===id);
+    if(!keep){setTarget("");setQuestion("");setDraft("");}
+    setPin("");setChoice(id);remember(id,true,keep?question:"",keep?target:"");
+    setJump(n=>n+1);
   }
-  function ask(q:string,filter=target){
-    setDraft(q);setQuestion(q.trim());setTarget(filter);setPin("");
+  function ask(input:string,filter=target,selected="",scroll=true){
+    const q=input.trim();
+    closeMenu();
+    setDraft(q);setQuestion(q);setTarget(filter);setPin("");
     const results=searchAtlas(studies,areas,q,filter);
-    const id=(!q&&!filter?"lei-2025":results.hits[0]?.id)??"";
-    setChoice(id);remember(id,!!q.trim()||!!filter);
-    if(window.innerWidth<=760&&q.trim())requestAnimationFrame(()=>document.querySelector(".atlas-body")?.scrollIntoView({block:"start"}));
+    const id=!q&&!filter?"":results.hits.find(s=>s.id===selected)?.id??results.hits[0]?.id??"";
+    setChoice(id||(!q&&!filter?"lei-2025":""));remember(id,!!q||!!filter,q,filter);
+    if(scroll&&(q||filter)){
+      field.current?.blur();
+      setJump(n=>n+1);
+    }
   }
   function locate(id:string){
     const group=markers.find(m=>m.id===id);
@@ -110,20 +136,48 @@ export default function Atlas({hash,apply,navigate}:Props){
     setPin(id);setChoice(match.id);remember(match.id);
   }
   const extra=hits.filter(s=>areas[s.id].lon===null);
-  return <div className="atlas">
-    <form className="atlas-search" onSubmit={e=>{e.preventDefault();ask(draft)}}>
-      <label><Search size={19}/><input aria-label={t("Region or question","输入地区或问题")} type="search" value={draft} maxLength={180}
-        placeholder={t("Where are you modelling, and which variable?","想在哪个区域模拟什么？例如，雅江月径流用什么方案？")}
-        onChange={e=>{setDraft(e.target.value);if(!e.target.value)ask("");}}/></label>
+  return <div className="atlas" ref={root} data-filtered={filtered}>
+    <form className="atlas-search" onSubmit={e=>{
+      e.preventDefault();
+      if(!composing.current)ask(draft,target,suggestions[option]?.id);
+    }}>
+      <div className="atlas-field" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))closeMenu();}}>
+        <label><Search size={19}/><input ref={field} aria-label={t("Region or question","输入地区或问题")} type="search" value={draft} maxLength={180}
+          autoComplete="off" enterKeyHint="search" role="combobox" aria-expanded={expanded} aria-autocomplete="list"
+          aria-controls={expanded?uid:undefined} aria-activedescendant={suggestions[option]?uid+"-"+option:undefined}
+          placeholder={t("Ask about a place and a variable, e.g. Amazon ET","输入区域和变量，例如雅江月径流用什么方案？")}
+          onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={()=>{composing.current=false;}}
+          onKeyDown={e=>{
+            if(composing.current||e.nativeEvent.isComposing||e.keyCode===229)return;
+            if(e.key==="Escape"&&open){e.preventDefault();closeMenu();}
+            if((e.key==="ArrowDown"||e.key==="ArrowUp")&&draft.trim()){
+              e.preventDefault();setOpen(true);
+              if(expanded)setOption(k=>e.key==="ArrowDown"?(k+1)%suggestions.length:k<=0?suggestions.length-1:k-1);
+            }
+          }}
+          onChange={e=>{const value=e.currentTarget.value;setDraft(value);setOpen(true);setOption(-1);if(!value)ask("",target,"",false);}}/></label>
+        {expanded&&<div className="atlas-suggestions" id={uid} role="listbox" aria-label={t("Matching studies","匹配论文")}>
+          {suggestions.map((s,k)=><button key={s.id} id={uid+"-"+k} type="button" role="option" aria-selected={k===option} tabIndex={-1}
+            onMouseDown={e=>e.preventDefault()} onClick={()=>ask(draft,target,s.id)}>
+            <MapPin size={15}/><span>{s.region[i]} <small>{s.cite} · {s.year}</small></span><ArrowRight size={15}/>
+          </button>)}
+        </div>}
+      </div>
       <select aria-label={t("Evaluation target","评价目标")} value={target} onChange={e=>ask(draft,e.target.value)}>
         <option value="">{t("Detect from question","从问题识别变量")}</option>
         {Object.entries(goals).map(([id,names])=><option key={id} value={id}>{names[i]}</option>)}
       </select>
-      <button type="submit">{t("Find evidence","查找依据")} <ArrowRight size={16}/></button>
+      <button type="submit">{t("Find studies","搜索并定位")} <ArrowRight size={16}/></button>
     </form>
     <div className="atlas-examples">{examples.map(q=><button key={q} onClick={()=>ask(q,"")}>{q}</button>)}
       <button className="atlas-reset" onClick={()=>ask("","")}><LocateFixed size={14}/>{t("All regions","全部区域")}</button>
     </div>
+    {filtered&&<div className="atlas-summary" tabIndex={-1} role="status">
+      <strong>{waiting?t("Checking study","正在核对论文"):hits.length?t(hits.length+" matching "+(hits.length===1?"study":"studies"),"找到 "+hits.length+" 篇研究"):t("No matching evidence","暂无匹配证据")}</strong>
+      <span>{[question,target?goals[target][i]:""].filter(Boolean).join(" · ")}</span>
+      {active&&<button className="atlas-map-jump" onClick={()=>root.current?.querySelector(".wm-map")?.scrollIntoView({block:"start"})}>{t("See map","查看地图")}</button>}
+      <button onClick={()=>{field.current?.focus({preventScroll:true});field.current?.select();field.current?.scrollIntoView({block:"center"});}}>{t("Edit search","修改搜索")}</button>
+    </div>}
     <div className="atlas-body">
       <div className="atlas-left">
         <WorldMap study={current} focus={focus} markers={markers} active={active?.id??""} onSelect={locate}>
@@ -140,7 +194,7 @@ export default function Atlas({hash,apply,navigate}:Props){
           {!pin&&extra.map(s=><button key={s.id} onClick={()=>choose(s.id)}>{s.region[i]} →</button>)}
         </div>
         {list.length>0&&<div className="atlas-list">{list.map(s=><button key={s.id} aria-pressed={current?.id===s.id}
-          onClick={()=>{setChoice(s.id);remember(s.id);}}>
+          onClick={()=>choose(s.id)}>
           <span>{s.region[i]}</span><small>{s.cite} · {s.year}</small></button>)}</div>}
       </div>
       {waiting?<article className="atlas-answer" role="status">{feedStatus==="loading"?t("Loading study…","正在读取论文…"):t("Study unavailable. Try All regions.","论文暂不可用，请选择全部区域。")}</article>:current?<Result s={current} query={question} goal={goal} choose={choose} apply={apply} navigate={navigate}/>:
@@ -148,10 +202,13 @@ export default function Atlas({hash,apply,navigate}:Props){
           <h2>{t("Preferred configuration unconfirmed","适用方案待确认")}</h2>
           <p>{place?t("The region has studies, but no matching evidence for this target or scheme.","该地区有研究，当前变量或方案还没有对应证据。")+(goal==="flood"?t(" A monthly score cannot establish flood peak skill.","月尺度评分无法验证单场洪峰。"):""):
             t("No matching region or question in this collection. Try a basin name or choose a point. Nearby results may not transfer.","当前库中未找到匹配地区或问题。可改用流域名称或点击地图，邻近地区的结果需另行验证。")}</p>
-          {regional.length>0&&place&&<div>{regional.map(s=><a key={s.id} href={"#study-"+s.id}>{s.cite} ({s.year}) · {s.region[i]} →</a>)}</div>}
+          {place&&regional.length>0&&<div>
+            <p><b>{t("Other evaluations here · Open on the map","同一地区的其他评估 · 点击查看地图")}</b></p>
+            {regional.map(s=><a key={s.id} href={atlasHash(s.id)}>{s.cite} ({s.year}) · {s.region[i]} →</a>)}
+          </div>}
           <button onClick={()=>ask("","")}>{t("Show all regions","查看所有区域")}</button>
         </article>}
     </div>
-    <p className="atlas-method">{t("Answers use place names, process terms and scheme IDs in this curated collection. Check the study area and validation target before transferring a configuration. Entries without a representative location appear in the list only.","问答按已收录论文中的地名、变量和方案编号匹配。请核对论文的研究区域和评价目标，再决定是否移用。没有单一代表位置的研究只列入清单。")}</p>
+    <p className="atlas-method">{t("Search this collection by place, variable, scheme, paper title, author and year, or DOI. Check the study area and validation target before transferring a configuration. Entries without a representative location appear in the list only.","可用地名、变量、方案编号、论文题名、作者和年份或 DOI 检索已收录论文。请核对论文的研究区域和评价目标，再决定是否移用。没有单一代表位置的研究只列入清单。")}</p>
   </div>;
 }
