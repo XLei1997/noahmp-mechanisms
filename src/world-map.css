@@ -30,3 +30,65 @@
   .wm-pin span{width:14px;height:14px}
   .wm-pin[data-many=true] span{width:21px;height:21px}
 }
+.wm-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.wm-bar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;background:#fff;color:#566d65;border:1px solid #cfddd9;border-radius:8px;font-weight:600;font-size:13px;min-height:34px;line-height:1.25}
+.wm-bar button[aria-pressed=true]{background:#eff6f3;border-color:#b2cfc3;color:#194c40}
+.wm-bar button[data-layer=area][aria-pressed=true]{background:#fff3dc;border-color:#dfb272;color:#784213}
+.wm-bar button[data-layer=water][aria-pressed=true]{background:#eaf5fc;border-color:#9ecfe8;color:#175e89}
+.wm-bar button:hover:not(:disabled){border-color:#286b62}
+.wm-bar button:disabled{color:#70847d;background:#f6f8f7}
+.wm-bar i{display:block;width:15px;height:0;border-top:2px solid #49576b}
+.wm-bar [data-layer=area] i{height:12px;border:1.8px solid #b85a07;background:#f7ca7a;border-radius:3px}
+.wm-bar [data-layer=states] i{border-top:2px dashed #6a6184}
+.wm-bar [data-layer=water] i{border-color:#2486b9;border-radius:35%;transform:rotate(-18deg)}
+.wm-bar button[aria-pressed=false] i{border-color:#909e98;background:transparent;opacity:.68}
+.wm-landmass{fill:#e3eddf}
+.wm-lakes{fill:#a7d8ed}
+.wm-borders{stroke:#505675;stroke-width:1.16;opacity:.85}
+.wm-states{stroke:#686087;stroke-dasharray:4 3;stroke-width:.94;opacity:.8}
+.wm-rivers{stroke:#287fb6;stroke-width:1.45}
+.wm-streams{stroke:#509dca;stroke-width:.94}
+.wm-reaches{stroke:#167fbe;stroke-width:1.65}
+.wm-area-fill{fill:#ffba51;fill-opacity:.36}
+.wm-area-fill[data-kind=context]{fill-opacity:.23}
+.wm-outline{stroke:#b24d08;stroke-width:2.4}
+.wm-outline[data-kind=context],.wm-outline[data-kind=extent]{stroke-dasharray:6 3;stroke-width:2.1}
+.wm-subarea{stroke:#893c11;stroke-width:1.65;stroke-dasharray:4 3}
+.wm-gauges{fill:#58311c;stroke:#fff;stroke-width:1}
+.wm-gauges text{font-size:12px;font-weight:700;paint-order:stroke;stroke-width:3px;stroke-linejoin:round}
+.wm-frame[data-zoom=false] .wm-borders,.wm-frame[data-zoom=false] .wm-states{stroke-width:.7;opacity:.54}
+.wm-frame[data-zoom=false] .wm-rivers{stroke-width:.85;opacity:.79}
+.wm-frame[data-zoom=true] .wm-grid{opacity:.15}
+.wm-note{font-size:13px;color:#275749;font-weight:620;margin:9px 2px 0}
+.wm-zoom{flex:none;color:#5b7469;font-variant-numeric:tabular-nums;font-size:12px}
+.wm-scope{font-size:13px;color:#3e5c54;line-height:1.6;margin-top:7px}
+.wm-reading{background:#f6f8f5;border-radius:8px;padding:9px 11px}
+.wm-reading b{color:#8c460f;margin-right:9px}
+.wm-reading b[data-kind=site],.wm-reading b[data-kind=unknown]{color:#335662}
+.wm-sources{margin:7px 2px 0;font-size:12px;overflow-wrap:anywhere}
+.wm-sources summary{cursor:pointer;color:#326353;font-size:13px;width:fit-content}
+.wm-sources p{margin:6px 0}
+.wm-sources a,.wm-error button{color:#175a80;text-decoration:underline;text-underline-offset:2px}
+.wm-error{margin-top:5px;color:#884817}
+.wm-error button{padding:3px 6px}
+.wm-progress{font-size:12px;color:#486f65}
+@media(max-width:540px){
+  .wm-bar{gap:5px;margin-bottom:8px}
+  .wm-bar button{padding:7px 5px;gap:4px;min-height:35px;flex:1 0 auto;font-size:12px}
+  .wm-bar i{width:12px}
+  .wm-frame{min-height:257px}
+  .wm-scope{font-size:12px}
+  .wm-note{font-size:12px}
+}
+@media(max-width:360px){
+  .wm-bar button{flex:1 0 41%}
+  .wm-frame{min-height:237px}
+}
+.wm-geo-labels{paint-order:stroke;stroke:#f5faf4;stroke-width:3px;stroke-linejoin:round;fill:#514771;font-size:11px;letter-spacing:.04em;font-weight:590}
+.wm-geo-labels text[data-layer=water]{fill:#14618e;font-weight:640;font-style:italic}
+.wm-distance{position:absolute;left:12px;bottom:12px;font-size:11px;color:#243e45;display:grid;gap:2px;justify-items:center;font-variant-numeric:tabular-nums;font-weight:650;line-height:1.15;pointer-events:none;background:#ffffffdb;border-radius:5px;padding:4px 7px}
+.wm-distance i{height:5px;border:solid #364f52;border-width:0 1.5px 1.5px}
+@media(max-width:540px){html[lang^=en] .wm-bar button{flex:1 0 39%}}
+.wm-picker{display:flex;gap:5px 10px;align-items:center;flex-wrap:wrap;margin:7px 0 0;font-size:13px;font-weight:610;color:#225f50}
+.wm-picker select{flex:1 1 225px;max-width:100%;min-width:0;text-overflow:ellipsis;border-radius:7px;font-size:13px;background-color:#f5faf8;padding:7px 26px 7px 9px}
+@media(max-width:540px){.wm-picker select{flex-basis:100%}}

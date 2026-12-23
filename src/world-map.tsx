@@ -1,16 +1,19 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
-import { Earth, Minus, Plus } from "lucide-react";
+import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
+import { Earth, Minus, Plus, LocateFixed } from "lucide-react";
 import { useTranslation } from "./i18n";
+import type {Study} from "./study-data";
+import {Distance,GeoLabels,LayerNotes,MapLayers,useOverlay} from "./map-layers";
 import { land } from "./world-land";
 import "./world-map.css";
 
 type Marker = { id:string; label:string; lon:number; lat:number; count:number };
-type Props = { markers:Marker[]; active:string; onSelect:(id:string)=>void };
+type Props = { children?:ReactNode; study?:Study; focus:number; markers:Marker[]; active:string; onSelect:(id:string)=>void };
 type Point = { x:number; y:number };
 type Size = { w:number; h:number };
 type View = Point & { zoom:number };
 type Pin = Marker & Point & { anchor:Point };
+const maxZoom=136;
 const home:View={x:180,y:90,zoom:1};
 const clamp=(v:number,low:number,high:number)=>Math.max(low,Math.min(v,high));
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -23,7 +26,7 @@ function constrain({x,y,zoom}:View,size:Size):View{
 }
 // Keep the geographic point beneath a moving pointer or two-finger midpoint fixed.
 function transform(v:View,size:Size,ratio:number,a:Point,b:Point=a):View{
-  const before=scale(size,v.zoom),zoom=clamp(v.zoom*ratio,1,12),after=scale(size,zoom);
+  const before=scale(size,v.zoom),zoom=clamp(v.zoom*ratio,1,maxZoom),after=scale(size,zoom);
   const {x,y}=center(size);
   return constrain({zoom,x:v.x+(a.x-x)/before-(b.x-x)/after,y:v.y+(a.y-y)/before-(b.y-y)/after},size);
 }
@@ -32,7 +35,7 @@ function screen(m:Marker,v:View,size:Size):Point{
   return {x:size.w/2+(m.lon+180-v.x)*k,y:size.h/2+(90-m.lat-v.y)*k};
 }
 function inside(p:Point,{w,h}:Size){return p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h;}
-function toolbar(p:Point,{w,h}:Size){return p.x>w-139&&p.y>h-62;}
+function toolbar(p:Point,{w,h}:Size){return p.x>w-161&&p.y>h-62;}
 
 // Resolve collisions in screen pixels. Preserve the geographic anchor and draw
 // a leader whenever a marker moves so adjacent studies stay individually accessible.
@@ -42,7 +45,7 @@ function distribute(markers:Marker[],view:View,size:Size){
   const points=markers.map(m=>({...m,anchor:screen(m,view,size)})).filter(m=>inside(m.anchor,size));
   for(const m of points){
     const fit=(a:Point)=>({x:clamp(a.x,17,size.w-17),y:clamp(a.y,17,size.h-17)});
-    const valid=(p:Point)=>!toolbar(p,size)&&placed.every(other=>distance(p,other)>=gap);
+    const valid=(p:Point)=>!toolbar(p,size)&&!(view.zoom>=2.6&&p.y>size.h-53&&p.x<108)&&placed.every(other=>distance(p,other)>=gap);
     let at=fit(m.anchor);
     if(!valid(at)){
       const nearby=points.filter(other=>other!==m&&distance(other.anchor,m.anchor)<gap*2);
@@ -97,7 +100,7 @@ function Callout({pin,pins,size}:{pin:Pin;pins:Pin[];size:Size}){
   </div></>;
 }
 
-export default function WorldMap({markers,active,onSelect}:Props){
+export default function WorldMap({markers,active,onSelect,study,focus,children}:Props){
   const {t}=useTranslation();
   const id=useId();
   const ref=useRef<HTMLDivElement>(null);
@@ -110,7 +113,16 @@ export default function WorldMap({markers,active,onSelect}:Props){
   const pins=useMemo(()=>distribute(markers,view,size),[markers,view,size]);
   const selected=pins.find(p=>p.id===active);
   const current=pins.find(p=>p.id===hover)??selected;
-  const prevActive=useRef(active);
+  const k=scale(size,view.zoom);
+  const west=view.x-180-size.w/(2*k),north=90-view.y+size.h/(2*k);
+  const overlay=useOverlay(study,[west,north-size.h/k,west+size.w/k,north],view.zoom);
+  const [visible,toggle]=useState({area:true,water:true,borders:true,states:undefined as boolean|undefined});
+  const show={...visible,states:visible.states??view.zoom>=2.6};
+  const [refit,fitAgain]=useState({target:"",counter:0});
+  const marker=markers.find(p=>p.id===active);
+  const fitted=useRef("");
+  const target=[focus,study?.id,active].join("|");
+  const request=[target,refit.counter,size.w,size.h,overlay.missing].join("|");
   useLayoutEffect(()=>{
     const el=ref.current;
     if(!el)return;
@@ -120,14 +132,18 @@ export default function WorldMap({markers,active,onSelect}:Props){
     observer.observe(el);
     return ()=>observer.disconnect();
   },[]);
-  useEffect(()=>{
-    if(prevActive.current===active)return;
-    prevActive.current=active;
+  useLayoutEffect(()=>{
+    if(request===fitted.current)return;
+    if(overlay.waiting&&(focus>0||refit.target===target))return;
+    fitted.current=request;
     highlight("");
-    const m=markers.find(p=>p.id===active);
-    if(m&&!selected)move(constrain({x:m.lon+180,y:90-m.lat,zoom:view.zoom},size));
-  },[active,markers,selected,size,view.zoom]);
-
+    if((focus<=0&&refit.target!==target)||!study||(!marker&&!overlay.bounds)){move(home);return;}
+    if(overlay.bounds){
+      const [w,s,e,n]=overlay.bounds;
+      const z=Math.min(size.w*.80/Math.max(.1,e-w),size.h*.68/Math.max(.1,n-s))/scale(size,1);
+      move(constrain({x:180+(w+e)/2,y:90-(n+s)/2,zoom:clamp(z,1,maxZoom)},size));
+    }else if(marker)move(constrain({x:marker.lon+180,y:90-marker.lat,zoom:17},size));
+  },[request,overlay.bounds,overlay.waiting,study,marker,size,focus,refit,target]);
   const local=(e:{clientX:number;clientY:number})=>{
     const rect=ref.current!.getBoundingClientRect();
     return {x:e.clientX-rect.left,y:e.clientY-rect.top};
@@ -146,7 +162,7 @@ export default function WorldMap({markers,active,onSelect}:Props){
     return ()=>el.removeEventListener("wheel",wheel);
   },[size]);
   function zoom(ratio:number){
-    const target=selected?.anchor??center(size);
+    const target=view.zoom===1&&selected?selected.anchor:center(size);
     move(transform(view,size,ratio,target,center(size)));
   }
   function down(e:PointerEvent<HTMLDivElement>){
@@ -184,13 +200,22 @@ export default function WorldMap({markers,active,onSelect}:Props){
     else return;
     e.preventDefault();
   }
-  const k=scale(size,view.zoom);
   const left=size.w/2-view.x*k,top=size.h/2-view.y*k;
   const world="translate("+left+" "+top+") scale("+(k/20)+")";
   const oceans:[number,number,string][]=[
     [-148,-12,t("PACIFIC","太平洋")],[-28,7,t("ATLANTIC","大西洋")],[74,-22,t("INDIAN","印度洋")],
   ];
+  const layerButtons=[
+    ["area",t("Study area","研究区")], ["water",t("Rivers","河网")],
+    ["borders",t("Countries","国界")], ["states",t("States / provinces","省州界")]
+  ] as const;
+  const hasOutline=!!(overlay.area?.shape||overlay.area?.keys);
   return <div className="wm-map">
+    <div className="wm-bar" role="group" aria-label={t("Map layers","地图图层")}>
+      {layerButtons.map(([key,label])=><button key={key} type="button" data-layer={key}
+        aria-pressed={show[key]&&(key!=="area"||hasOutline)} disabled={key==="area"&&!hasOutline}
+        onClick={()=>toggle(v=>({...v,[key]:!show[key]}))}><i aria-hidden="true"/>{label}</button>)}
+    </div>
     <div className="wm-frame" role="group" aria-label={t("Published studies by region","已发表研究的区域分布")}
       aria-describedby={id+"-tip"} ref={ref} tabIndex={0} data-drag={drag} data-zoom={view.zoom>1}
       onPointerDown={down} onPointerMove={pan} onPointerUp={release}
@@ -203,11 +228,15 @@ export default function WorldMap({markers,active,onSelect}:Props){
           <stop stopColor="#c4d9ca"/><stop offset=".47" stopColor="#add2be"/><stop offset="1" stopColor="#deebe1"/>
         </linearGradient></defs>
         <g transform={world}>
-          <path d={land} fill={"url(#"+id+"-land)"} fillRule="evenodd" stroke="#77ab99" strokeWidth=".68" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+          {!overlay.tiles.some(tile=>tile.land)&&<path d={land} fill={"url(#"+id+"-land)"} fillRule="evenodd" stroke="#77ab99" strokeWidth=".68" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
           {Array.from({length:11},(_,i)=><path className="wm-grid" key={i} d={"M"+(i+1)*600+" 0v3600"} vectorEffect="non-scaling-stroke"/>)}
           {Array.from({length:5},(_,i)=><path className="wm-grid" key={i} d={"M0 "+(i+1)*600+"h7200"} vectorEffect="non-scaling-stroke"/>)}
         </g>
-        {size.w>540&&oceans.map(([lon,lat,name])=><text key={name} x={left+(lon+180)*k} y={top+(90-lat)*k} textAnchor="middle" className="wm-sea">{name}</text>)}
+        <g transform={`translate(${left+180*k} ${top+90*k}) scale(${k})`}>
+          <MapLayers overlay={overlay} show={show} zoom={view.zoom} scale={k}/>
+        </g>
+        {view.zoom>=2.6&&<GeoLabels overlay={overlay} show={show} scale={k} pan={{x:left+180*k,y:top+90*k}} pins={pins} size={size}/>}
+        {view.zoom<2.6&&size.w>540&&oceans.map(([lon,lat,name])=><text key={name} x={left+(lon+180)*k} y={top+(90-lat)*k} textAnchor="middle" className="wm-sea">{name}</text>)}
         {pins.map(p=>distance(p,p.anchor)>1&&<g key={p.id} className="wm-leader">
           <line x1={p.anchor.x} y1={p.anchor.y} x2={p.x} y2={p.y}/>
           <circle cx={p.anchor.x} cy={p.anchor.y} r={2.4}/>
@@ -219,17 +248,21 @@ export default function WorldMap({markers,active,onSelect}:Props){
         onMouseEnter={()=>highlight(p.id)} onMouseLeave={()=>highlight("")}
         onFocus={()=>highlight(p.id)} onBlur={()=>highlight("")}
         onClick={()=>onSelect(p.id)}><span>{p.count>1?p.count:""}</span></button>)}
-      {current&&!drag&&<Callout pin={current} pins={pins} size={size}/>}
+      {current&&!drag&&(view.zoom<2.6||hover&&hover!==active)&&<Callout pin={current} pins={pins} size={size}/>}
+      {view.zoom>=2.6&&<Distance scale={k} lat={90-view.y}/>}
       <div className="wm-controls">
-        <button type="button" aria-label={t("Zoom in","放大地图")} title={t("Zoom in","放大地图")} disabled={view.zoom>=12} onClick={()=>zoom(1.6)}><Plus size={17}/></button>
+        <button type="button" aria-label={t("Fit selected study","定位当前研究区")} title={t("Fit selected study","定位当前研究区")} disabled={!marker&&!overlay.bounds||overlay.waiting} onClick={()=>fitAgain(n=>({target,counter:n.counter+1}))}><LocateFixed size={17}/></button>
+        <button type="button" aria-label={t("Zoom in","放大地图")} title={t("Zoom in","放大地图")} disabled={view.zoom>=maxZoom} onClick={()=>zoom(1.6)}><Plus size={17}/></button>
         <button type="button" aria-label={t("Zoom out","缩小地图")} title={t("Zoom out","缩小地图")} disabled={view.zoom<=1} onClick={()=>zoom(1/1.6)}><Minus size={17}/></button>
         <button type="button" aria-label={t("Show the world","回到世界地图")} title={t("Show the world","回到世界地图")} onClick={()=>move(home)}><Earth size={17}/></button>
       </div>
     </div>
     <div className="wm-note" id={id+"-tip"}>
-      <span>{t("Select a marker for studies. Locations are approximate. Numbers count papers.","点选标记查看研究。位置为区域示意，数字为论文篇数。")}</span>
-      <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/" target="_blank" rel="noreferrer">Natural Earth · 1:110m ↗</a>
-      <span className="wm-a11y">{t("Use plus and minus to zoom, arrow keys to pan, and Home to reset.","加减键缩放，方向键平移，Home 键恢复全图。")}</span>
+      <span>{!study?t("Select a study to view its coverage.","选择论文后可查看研究范围。"):view.zoom<2.6?t("Choose a pin to zoom in. Numbers count papers.","点选标记放大研究区，数字为论文篇数。"):current?.id===active?current.label:marker?.label}</span>
+      <span className="wm-zoom">{view.zoom.toFixed(1)}×</span>
+      <span className="wm-a11y">{t("Use plus and minus to zoom, arrows to pan and Home to reset.","加减键缩放，方向键平移，Home 键恢复全图。")}</span>
     </div>
+    {children}
+    <LayerNotes study={study} overlay={overlay} visible={show.area}/>
   </div>;
 }

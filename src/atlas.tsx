@@ -75,9 +75,11 @@ function Result({s,goal,apply,navigate,choose,query}:{s:Study;goal:string;query:
 export default function Atlas({hash,apply,navigate}:Props){
   const {language,t}=useTranslation(),i=language==="zh"?1:0;
   const fromHash=hash.startsWith("#study-map-")?hash.slice(11):"lei-2025";
+  // An explicit selection (including the same pin twice) requests a fresh fit.
+  const [focus,setFocus]=useState(hash.startsWith("#study-map-")?1:0);
   const [choice,setChoice]=useState(fromHash), [pin,setPin]=useState("");
   const [draft,setDraft]=useState(""),[question,setQuestion]=useState(""),[target,setTarget]=useState("");
-  useEffect(()=>{setChoice(fromHash);setPin("");setDraft("");setQuestion("");setTarget("");},[hash]);
+  useEffect(()=>{setFocus(hash.startsWith("#study-map-")?1:0);setChoice(fromHash);setPin("");setDraft("");setQuestion("");setTarget("");},[hash]);
   const {hits,goal,place,regional}=searchAtlas(studies,areas,question,target);
   const markers=locations(hits,i);
   const marker=markers.find(m=>m.id===pin);
@@ -86,7 +88,8 @@ export default function Atlas({hash,apply,navigate}:Props){
   const current=waiting?undefined:list.find(s=>s.id===choice)??list[0];
   const active=marker??(current?markers.find(m=>m.items.includes(current)):undefined);
   const examples=[t("Which schemes for Yarlung Tsangpo runoff?","雅江径流适合哪些方案？"),t("Western US floods","美国西部洪峰"),t("Amazon ET","亚马孙蒸散发")];
-  function remember(id:string){
+  function remember(id:string,fit=true){
+    setFocus(n=>(Math.abs(n)+1)*(fit&&id?1:-1));
     history.replaceState(history.state,"",id?"#study-map-"+id:"#study-map");
   }
   function choose(id:string){
@@ -97,13 +100,14 @@ export default function Atlas({hash,apply,navigate}:Props){
     setDraft(q);setQuestion(q.trim());setTarget(filter);setPin("");
     const results=searchAtlas(studies,areas,q,filter);
     const id=(!q&&!filter?"lei-2025":results.hits[0]?.id)??"";
-    setChoice(id);remember(id);
+    setChoice(id);remember(id,!!q.trim()||!!filter);
     if(window.innerWidth<=760&&q.trim())requestAnimationFrame(()=>document.querySelector(".atlas-body")?.scrollIntoView({block:"start"}));
   }
   function locate(id:string){
     const group=markers.find(m=>m.id===id);
     if(!group)return;
-    setPin(id);setChoice(group.items[0].id);remember(group.items[0].id);
+    const match=group.items.find(s=>s.id===current?.id)??group.items[0];
+    setPin(id);setChoice(match.id);remember(match.id);
   }
   const extra=hits.filter(s=>areas[s.id].lon===null);
   return <div className="atlas">
@@ -122,7 +126,14 @@ export default function Atlas({hash,apply,navigate}:Props){
     </div>
     <div className="atlas-body">
       <div className="atlas-left">
-        <WorldMap key={question+"|"+target} markers={markers} active={active?.id??""} onSelect={locate}/>
+        <WorldMap study={current} focus={focus} markers={markers} active={active?.id??""} onSelect={locate}>
+          {active&&active.count>1&&<label className="wm-picker">
+            <span>{active.count}{t(" papers here"," 篇同位置论文")}</span>
+            <select value={current?.id} onChange={event=>{const id=event.target.value;setChoice(id);remember(id);}}>
+              {active.items.map(s=><option key={s.id} value={s.id}>{s.cite} ({s.year}) · {s.region[i]}</option>)}
+            </select>
+          </label>}
+        </WorldMap>
         <div className="atlas-matches">
           <strong>{marker?marker.label:goal?goals[goal][i]:t("Published studies","已发表研究")} · {list.length} {t("papers","篇")}</strong>
           {pin&&<button onClick={()=>setPin("")}>{t("All matches","返回全部结果")}</button>}
