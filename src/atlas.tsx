@@ -61,7 +61,7 @@ function Result({s,goal,apply,navigate,choose,query}:{s:Study;goal:string;query:
       <div>{[[t("Runoff","径流"),"0.94"],[t("ET","蒸散发"),"0.87"],[t("Snowfall","降雪量"),"0.92"]].map(([label,val])=><div key={label}><strong>{val}</strong>{label}</div>)}</div>
       <p>{t("Monthly runoff at four subbasins, 2000–2018. TPHiPr is the precipitation input. This combination needs separate testing for flood peaks and at other gauges.","研究对比了 2000–2018 年四个子流域的月径流。TPHiPr 是降水驱动。洪峰和其他站点的适用性需另行检验。")}</p>
     </div>:<><p className="atlas-fact">{s.finding[i]}</p><p className="atlas-limit">{s.scope[i]}</p></>}
-    {climate&&<a className="atlas-discharge" href="#study-climate">{t("Inspect all climate zones","查看分气候区评分")} →</a>}
+    {climate&&<a className="atlas-discharge" href="#study-climate?chart=1">{t("Inspect all climate zones","查看分气候区评分")} →</a>}
     {(lei||yang)&&<button type="button" className="atlas-neighbor" onClick={()=>choose(lei?"yang-yarlung-2024":"lei-2025")}>
       {lei?t("Compare with Lazi under CMFD","对照 CMFD 驱动下的拉孜结果"):t("See the Nuxia configuration using TPHiPr","看 TPHiPr 驱动下的奴下方案")} →</button>}
     <div className="atlas-links">

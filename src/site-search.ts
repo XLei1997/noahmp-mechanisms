@@ -116,11 +116,11 @@ function buildIndex(){
   add("study","#study-updates",["Literature updates","文献更新"],
     ["Check the last search date and recently added studies.","查看最近核查时间和新收录的评估论文。"],
     ["weekly","updates","recent","latest","更新","最新","每周","最新论文","最新文献","更新日志","每周更新"]);
-  add("study","#study-climate",["Daily discharge by climate","分气候区流量评估"],
-    ["Compare the published daily discharge metrics across climates.","比较论文中不同气候区的日流量评价指标。"],
-    ["climate","KGE","RMSE","MAE","Hamitouche","流量评估","气候区","日流量"]);
+  add("study","#study-climate",["Evidence by region and climate","分区评估"],
+    ["Compare evidence by country, basin, climate and target.","按国家、行政区、流域、气候区与变量查找多篇研究的建议。"],
+    ["分气候区流量评估","分区评估","国家尺度","行政区","流域尺度","分区建议","区域建议","climate","KGE","RMSE","MAE","Hamitouche","流量评估","气候区","日流量"]);
   add("study","#study-sensitivity",["Sensitivity by variable","过程敏感性"],
-    ["Compare published Sobol indices across fluxes.","按通量比较论文报告的 Sobol 敏感性指数。"],
+    ["Review process choices by target and compare published Sobol indices.","按研究对象汇总敏感过程与原文依据，查看 Sobol 指数。"],
     ["Sobol","Zheng","process sensitivity","敏感性指数","敏感性分析"]);
 
   const catalog=[...catalogOptions,...catalogCore];

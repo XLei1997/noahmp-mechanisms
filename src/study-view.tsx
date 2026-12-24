@@ -3,6 +3,8 @@ import { ArrowRight, ArrowUpRight, BookOpen, Search } from "lucide-react";
 import { useTranslation } from "./i18n";
 import type { Study } from "./study-data";
 import { studies, feedStatus, weekly, areas } from "./atlas-data";
+import {parseFilters,supportHash,type Filters} from "./support-engine";
+const Support=lazy(()=>import("./support"));
 const Radar=lazy(()=>import("./radar"));
 const AuditMap=lazy(()=>import("./audit-map").then(m=>({default:m.AuditMap})));
 const Atlas=lazy(()=>import("./atlas"));
@@ -94,8 +96,8 @@ function StudyDetail({study:s,navigate}:{study:Study;navigate:Nav}){
     <a className="study-doi" href={"https://doi.org/"+s.doi} target="_blank" rel="noreferrer">DOI {s.doi} <ArrowUpRight size={14}/></a>
     {proof?.source&&<div><a className="study-doi" href={proof.source} target="_blank" rel="noreferrer">{proof.evidence==="full"?t("Source · Full text checked","核查来源 · 正文"):t("Source · Abstract checked","核查来源 · 摘要")}</a></div>}
     <div className="study-result"><h3>{t("What the authors found","论文发现")}</h3><p>{s.finding[i]}</p>
-      {s===studies[0]&&<a href="#study-climate">{t("Compare by climate","查看分区评价图")} →</a>}
-      {s.id==="zheng-2019"&&<a href="#study-sensitivity">{t("Compare by variable","查看过程敏感性图")} →</a>}</div>
+      {s===studies[0]&&<a href="#study-climate?chart=1">{t("Compare by climate","查看分区评价图")} →</a>}
+      {s.id==="zheng-2019"&&<a href="#study-sensitivity?chart=1">{t("Compare by variable","查看过程敏感性图")} →</a>}</div>
     <h3>{t("Experiment and reference data","试验与参照数据")}</h3><p>{s.design[i]}</p>
     <h3>{t("Limits of interpretation","适用范围")}</h3><p>{s.scope[i]}</p>
     <h3>{t("Related process guides","关联过程原理")}</h3>
@@ -190,7 +192,14 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
   const audit=focus.match(/^#study-audit(?:-(\d+))?$/);
   const recent=focus==="#study-updates", radar=focus==="#study-radar"||!!audit;
   const reviewed=radar?studies.map(study=>weekly?.records.find(r=>r.study.id===study.id)??{study,area:areas[study.id]}):[];
-  const climate=focus==="#study-climate", sensitivity=focus==="#study-sensitivity";
+  const climate=focus.split("?")[0]==="#study-climate", sensitivity=focus.split("?")[0]==="#study-sensitivity";
+  const [filters,setFilters]=useState(()=>parseFilters(focus,sensitivity));
+  const [custom,customize]=useState(()=>focus.includes("?")&&!focus.includes("chart=1"));
+  const section=(s:boolean)=>(climate||sensitivity)&&custom?supportHash(filters,s):s?"#study-sensitivity":"#study-climate";
+  function change(next:Filters){
+    setFilters(next);customize(true);
+    history.replaceState(history.state,"",supportHash(next,sensitivity));
+  }
   return <section className="study-page">
     <div className="journey-heading">
       <div><h1>{t("Published evaluations","文献评估")}</h1>
@@ -200,8 +209,8 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
     <nav className="run-tabs" aria-label={t("Study views","文献视图")}>
       <a href="#study-map" aria-current={map?"page":undefined}>{t("Map & questions","地图与问答")}</a>
       <a href="#study-radar" aria-current={radar?"page":undefined}>{t("Literature radar","文献雷达")}</a>
-      <a href="#study-climate" aria-current={climate?"page":undefined}>{t("Discharge by climate","分气候区流量评估")}</a>
-      <a href="#study-sensitivity" aria-current={sensitivity?"page":undefined}>{t("Process sensitivity","过程敏感性")}</a>
+      <a href={section(false)} aria-current={climate?"page":undefined}>{t("Regional evaluation","分区评估")}</a>
+      <a href={section(true)} aria-current={sensitivity?"page":undefined}>{t("Process sensitivity","过程敏感性")}</a>
       <a href="#study-index" aria-current={!radar&&!map&&!recent&&!climate&&!sensitivity?"page":undefined}>{t("Study index","论文索引")} · {studies.length}</a>
       <a href="#study-updates" aria-current={recent?"page":undefined}>{t("Updates","文献更新")}</a>
     </nav>
@@ -214,10 +223,10 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
     </section>:map?<Suspense fallback={<p>{t("Loading map…","正在载入地图…")}</p>}><Atlas hash={focus} apply={apply} navigate={navigate}/></Suspense>:
       feedStatus==="loading"&&!getStudy(focus)&&!climate&&!sensitivity?<p>{t("Loading evaluations…","正在载入评估论文…")}</p>:
       !map&&!climate&&!sensitivity&&focus!=="#study-index"&&focus!=="#study-related"&&focus!=="#study-matched"&&!getStudy(focus)?<p className="study-empty">{t("Study unavailable. Return to the index.","该论文暂时无法读取，请返回索引。")}</p>:
-      climate?<><EvaluationGrid selected={run.selected} onPair={()=>{run.setGroup("RUN1",["RUN6"]);navigate("run","process-lab");}}/>
+      climate||sensitivity?<Suspense fallback={<p>{t("Loading evidence…","正在整理文献依据…")}</p>}><Support {...{filters,sensitivity,change}} openChart={focus.includes("chart=1")} chart={climate?<><EvaluationGrid selected={run.selected} onPair={()=>{run.setGroup("RUN1",["RUN6"]);navigate("run","process-lab");}}/>
       <a className="study-next" href="#study-hamitouche-2025">{t("Study design and scope","查阅试验设计与适用范围")} · Hamitouche et al. (2025) →</a></>:
-      sensitivity?<><SensitivityStudy onTry={()=>navigate("run","run-bridge")}/>
-      <a className="study-next" href="#study-zheng-2019">{t("Study design and scope","查阅试验设计与适用范围")} · Zheng et al. (2019) →</a></>:
+      <><SensitivityStudy onTry={()=>navigate("run","run-bridge")}/>
+      <a className="study-next" href="#study-zheng-2019">{t("Study design and scope","查阅试验设计与适用范围")} · Zheng et al. (2019) →</a></>}/></Suspense>:
       <StudyIndex process={process} hash={focus} navigate={navigate}/>}
   </section>;
 }

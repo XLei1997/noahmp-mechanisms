@@ -73,7 +73,7 @@ function Directory(){
             <div className="directory-links">
               <a href="#study-map">{t("Map & questions","地图与问答")}</a>
               <a href="#study-index">{t("Study index","论文索引")}</a>
-              <a href="#study-climate">{t("Discharge by climate","分气候区流量评估")}</a>
+              <a href="#study-climate">{t("Regional evaluation","分区评估")}</a>
               <a href="#study-sensitivity">{t("Process sensitivity","过程敏感性")}</a>
             </div>
           </details>
