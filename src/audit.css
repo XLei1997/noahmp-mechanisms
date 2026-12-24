@@ -1,0 +1,32 @@
+.nrad .au-kinds{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.nrad .au-kinds button{background:white;border:1px solid #c6d9d2;border-radius:18px;padding:6px 12px;font-size:14px;color:#355e56}
+.nrad .au-kinds button[aria-pressed=true]{background:#dbf1e7;color:#0a4f43;border-color:#559e86}
+.au-kinds b{font-variant-numeric:tabular-nums}
+.nrad .audit .nr-filters label:not(.nr-key){flex:1 0 120px}
+.au-current{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#f1f8f4;padding:7px 10px;border-radius:8px;margin:0 0 10px;color:#154e42;font-size:14px;font-weight:650}
+.nrad .au-current button{flex:none;padding:4px 9px;background:white}
+.au-map .wm-map button.wm-pin{border:0}
+.au-map,.au-list{scroll-margin-top:145px;min-width:0}
+.au-map{font-size:14px}
+.au-map .wm-controls button{padding:0;background:white}
+.au-map .wm-picker select{max-width:100%;min-width:0}
+.au-map .wm-picker{min-width:0;max-width:100%}
+.au-list article[data-selected=true]{border-left:4px solid #118268;padding-inline:14px;background:#f3faf7}
+.au-codes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:12px}
+.au-codes div{border-radius:6px;padding:7px 9px;background:#f1f4f4;color:#586b68;font-size:13px}
+.au-codes b{display:block;letter-spacing:.04em}
+.au-codes div[data-known=true]{background:#e0f2ea;color:#135044}
+.nrad .nr-paper .au-title{font-size:14px;color:#435a62;margin-top:10px;line-height:1.42}
+.nrad .audit .nr-links{margin-top:6px}
+.nrad .audit .nr-links button{margin-left:0}
+.nrad .audit .nr-links a{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.nrad .nr-info .au-notes{margin-top:6px}
+@media(max-width:760px){
+  .au-codes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nrad .au-kinds button{font-size:13px;padding:5px 9px}
+  .nrad .audit .nr-filters label:not(.nr-key){min-width:0;flex:1 0 42%}
+  .nrad .audit .nr-filters .nr-key{flex-basis:100%;min-width:0}
+  .nrad .audit .nr-filters button{flex:1 0 100%;padding:6px 10px}
+  .nrad .audit .nr-filters{gap:6px}
+  .nrad .audit .nr-filters select{font-size:14px}
+}

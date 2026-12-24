@@ -4,6 +4,7 @@ import { useTranslation } from "./i18n";
 import type { Study } from "./study-data";
 import { studies, feedStatus, weekly, areas } from "./atlas-data";
 const Radar=lazy(()=>import("./radar"));
+const AuditMap=lazy(()=>import("./audit-map").then(m=>({default:m.AuditMap})));
 const Atlas=lazy(()=>import("./atlas"));
 import { catalogCore } from "./catalog-core";
 import { catalogOptions } from "./catalog-options";
@@ -186,7 +187,8 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
   const apply=useApply(navigate);
   const focus=hash==="#papers"?(process.id==="run"?"#study-climate":"#study-related"):hash;
   const map=focus==="#study-map"||focus.startsWith("#study-map-")||focus.startsWith("#study-map?");
-  const recent=focus==="#study-updates", radar=focus==="#study-radar";
+  const audit=focus.match(/^#study-audit(?:-(\d+))?$/);
+  const recent=focus==="#study-updates", radar=focus==="#study-radar"||!!audit;
   const reviewed=radar?studies.map(study=>weekly?.records.find(r=>r.study.id===study.id)??{study,area:areas[study.id]}):[];
   const climate=focus==="#study-climate", sensitivity=focus==="#study-sensitivity";
   return <section className="study-page">
@@ -204,7 +206,7 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
       <a href="#study-updates" aria-current={recent?"page":undefined}>{t("Updates","文献更新")}</a>
     </nav>
     {feedStatus==="failed"&&<p role="status">{t("Showing the bundled collection. Weekly data could not be verified.","本次未能加载并核验更新数据，暂时显示内置文献。")}</p>}
-    {radar?<Suspense fallback={<p>{t("Loading literature…","载入文献…")}</p>}><Radar reviews={reviewed} zh={language==="zh"} waiting={feedStatus==="loading"} failed={feedStatus==="failed"}/></Suspense>:recent?<section className="study-updates"><h2>{t("Literature updates","文献更新记录")}</h2>
+    {radar?<Suspense fallback={<p>{t("Loading literature…","载入文献…")}</p>}><Radar MapView={AuditMap} openMap={!!audit} initialId={audit?.[1]?Number(audit[1]):undefined} reviews={reviewed} zh={language==="zh"} waiting={feedStatus==="loading"} failed={feedStatus==="failed"}/></Suspense>:recent?<section className="study-updates"><h2>{t("Literature updates","文献更新记录")}</h2>
       <p>{weekly?t("Latest search","最近核查")+" · "+weekly.checked:feedStatus==="loading"?t("Loading…","加载中…"):t("Update unconfirmed","更新状态待确认")}</p>
       <p>{t("Weekly screening covers published Noah-MP evaluations. We check the DOI, study design and geographic scope before linking a result to an experiment. Dates below show when a paper joined the feed.","每周检索已发表的 Noah-MP 评估论文，核对 DOI、试验设计和区域适用范围后再关联实验。下列日期是收录时间，论文发表年份另列。")}</p>
       {weekly?.records.slice().sort((a,b)=>b.added.localeCompare(a.added)).map(({study:s,added})=>

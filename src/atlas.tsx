@@ -169,6 +169,7 @@ export default function Atlas({hash,apply,navigate}:Props){
       </select>
       <button type="submit">{t("Find studies","搜索并定位")} <ArrowRight size={16}/></button>
     </form>
+    <p className="atlas-more"><a href="#study-audit">{t("Explore the map of 346 reviewed records →","浏览 346 条逐篇核查记录的研究区地图 →")}</a></p>
     <div className="atlas-examples">{examples.map(q=><button key={q} onClick={()=>ask(q,"")}>{q}</button>)}
       <button className="atlas-reset" onClick={()=>ask("","")}><LocateFixed size={14}/>{t("All regions","全部区域")}</button>
     </div>

@@ -37,3 +37,36 @@ test("filters combine place, target, year and original paper details",()=>{
 test("CSV quotes punctuation and prevents cells being interpreted as formulas",()=>{
   assert.equal(csvText([['A, B','"1"','=X','待确认']]),'\ufeff"A, B","""1""","\'=X","待确认"');
 });
+const audit=json("src/audit.json");
+test("usage review preserves 346 stable links and separates unresolved options from tested settings",()=>{
+  assert.equal(audit.length,346);
+  const reviewed=new Set(audit.map(r=>r.doi.toLowerCase()));
+  assert.equal(reviewed.size,audit.length);
+  const indexed=new Set([...named,...evaluated].map(r=>r.doi.toLowerCase()));
+  for(const [i,r] of audit.entries()){
+    assert.equal(r.n,i+1);
+    assert(indexed.has(r.doi.toLowerCase()),r.doi);
+    assert.match(r.kind,/^(run|product|other|unclear)$/);
+    assert.match(r.level,/^(abstract|full|title)$/);
+    assert(r.title&&r.author&&r.year&&r.locator&&new URL(r.source).protocol==="https:");
+    assert(!("abstract" in r));
+    assert.equal(r.lon===null,r.lat===null);
+    if(r.lon!==null){
+      assert(r.region.every(Boolean));
+      assert(Number.isFinite(r.lon)&&Math.abs(r.lon)<=180&&Number.isFinite(r.lat)&&Math.abs(r.lat)<=90);
+    }
+    assert(r.finding.every(Boolean)&&r.metric.every(Boolean));
+    if(r.level==="title")assert.equal(r.kind,"unclear");
+    for(const [k,[role,value]] of Object.entries(r.options)){
+      assert(["RUN","RAD","PTP","SFR"].includes(k));
+      assert(["c","f","l"].includes(role));
+      assert(value===null||typeof value==="string"&&value.length>0);
+      assert(r.scheme.every(Boolean));
+    }
+  }
+  assert.equal(audit[159].options.RUN[0],"l");
+  assert.equal(audit[165].options.RAD[0],"c");
+  assert.equal(audit[303].options.RAD[1],"2 3D canopy");
+  assert.equal(audit[307].kind,"product");
+  assert.deepEqual(audit[276].options,{});
+});

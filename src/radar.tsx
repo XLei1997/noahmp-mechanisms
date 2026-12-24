@@ -2,14 +2,17 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {BookOpen,ChevronDown,Download,Globe2,Search,ScrollText} from "lucide-react";
 import {type Evaluation,type Item,type Work,topics,loadWorks,matchItem,splitIndex,csvText} from "./radar-data";
+import Audit,{papers,type CollectItem,type MapProps} from "./audit";
+import type {ComponentType} from "react";
 import "./radar.css";
+const frozen=new Set(papers.map(r=>r.doi.toLowerCase()));
 
 type Props={reviews:Evaluation[];zh:boolean;root?:string;site?:string;waiting?:boolean;failed?:boolean;
-  onCollect?:(x:Item)=>void;saved?:Set<string>;initialQuery?:string};
+  initialId?:number;openMap?:boolean;MapView?:ComponentType<MapProps>;onCollect?:(x:CollectItem)=>void;saved?:Set<string>;initialQuery?:string};
 const size=8;
-export default function Radar({reviews,zh,root="./radar/",site="",waiting=false,failed=false,onCollect,saved,initialQuery=""}:Props){
+export default function Radar({reviews,zh,root="./radar/",site="",waiting=false,failed=false,initialId,openMap,MapView,onCollect,saved,initialQuery=""}:Props){
   const i=zh?1:0,t=(en:string,cn:string)=>zh?cn:en;
-  const [section,pick]=useState(0),[page,turn]=useState(0);
+  const [section,pick]=useState(1),[page,turn]=useState(0);
   const [term,type]=useState(initialQuery),[year,selectYear]=useState(""),[topic,selectTopic]=useState(""),[place,locate]=useState("");
   const [data,receive]=useState<{works:Work[];checked:string}>(),[retry,reload]=useState(0),[error,fail]=useState(false);
   const bar=useRef<HTMLDivElement>(null);
@@ -20,14 +23,18 @@ export default function Radar({reviews,zh,root="./radar/",site="",waiting=false,
     return ()=>ctl.abort();
   },[root,retry]);
   useEffect(()=>{type(initialQuery);turn(0)},[initialQuery]);
-  const buckets=useMemo(()=>splitIndex(reviews,data?.works??[]),[reviews,data]);
-  const pending=(k:number)=>waiting||!!k&&!data;
+  const buckets=useMemo(()=>{
+    const [a,b,c]=splitIndex(reviews,data?.works??[]);
+    return [a,[],[...b,...c].filter(w=>!frozen.has(w.doi.toLowerCase()))];
+  },[reviews,data]);
+  useEffect(()=>{if(openMap)pick(1)},[initialId,openMap]);
+  const pending=(k:number)=>k!==1&&(waiting||!!k&&!data);
   const years=Array.from(new Set(buckets[section].map(w=>w.year))).sort((a,b)=>b-a);
   const results=useMemo(()=>buckets[section].filter(w=>matchItem(w,term,year,topic,place)),[buckets,section,term,year,topic,place]);
   const count=Math.ceil(results.length/size),now=Math.min(page,Math.max(0,count-1));
   const go=(k:number)=>{turn(k);requestAnimationFrame(()=>bar.current?.scrollIntoView({block:"start"}));};
   function clear(){type("");locate("");selectTopic("");selectYear("");turn(0);}
-  const tabs=[t("Evaluations","已核对评估"),t("Model mentioned","题名或摘要提及"),t("Citation leads","引用线索")];
+  const tabs=[t("Evaluations","已核对评估"),t("Usage review","逐篇核查"),t("Discovery leads","文献线索")];
   const icons=[Globe2,BookOpen,ScrollText];
   const unknown=t("Unconfirmed","待确认");
   const label=(w:Item)=>{
@@ -52,23 +59,27 @@ export default function Radar({reviews,zh,root="./radar/",site="",waiting=false,
     const a=document.createElement("a");a.download="Noah-MP-"+tabs[section]+".csv";a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
   }
   return <section className="nrad" aria-label={t("Literature radar","文献雷达")}>
-    <div className="nr-head"><div><h2>{t("Research by region","各地区的评估结果")}</h2>
-      <p>{t("Compare the variable, time scale and observations before comparing scores.","比较评分前，先核对变量、时间尺度和观测依据。")}</p></div>
-      <button disabled={pending(section)||!results.length} onClick={exportList}><Download size={16}/>{t("Export selection","导出筛选结果")} CSV</button>
+    <div className="nr-head"><div><h2>{t("Noah-MP evidence by region","Noah-MP 区域研究与方案证据")}</h2>
+      <p>{t("Filter by model use and process, then check the study area and metric.","先选模型用途和物理过程，再看研究地区与评价指标。")}</p></div>
+      {section!==1&&<button disabled={pending(section)||!results.length} onClick={exportList}><Download size={16}/>{t("Export selection","导出筛选结果")} CSV</button>}
     </div>
     <div className="nr-tabs">{tabs.map((s,k)=>{
       const Icon=icons[k];
-      return <button key={k} aria-pressed={section===k} onClick={()=>{if(k!==section){clear();pick(k)}}}>
-        <Icon size={20}/><span>{s}</span><b>{pending(k)?"…":buckets[k].length.toLocaleString(zh?"zh-CN":"en-US")}</b>
+      return <button key={k} aria-pressed={section===k} onClick={()=>{if(k!==section){clear();pick(k);if(MapView&&location.hash.startsWith("#study-audit"))history.replaceState(history.state,"","#study-radar")}}}>
+        <Icon size={20}/><span>{s}</span><b>{k===1?papers.length:pending(k)?"…":buckets[k].length.toLocaleString(zh?"zh-CN":"en-US")}</b>
       </button>
     })}</div>
     <div className="nr-info">
       {section===0?t("Each paper below reports model results. Check the scope before using its configuration.","下列论文报告了模拟结果。方案编号只有在与本站定义一致时才列出。"):
-        section===1?t("Noah-MP appears in the indexed title or abstract. Use, evaluation area and results await verification.","题名或摘要明确提到 Noah-MP。是否实际运行、评估区域和结果均待核对。"):
-        t("These papers cite a founding study. The model name was not detected in the available title or abstract. Check the methods.","这些论文引用了奠基论文。可用题名和摘要未检出模型名称，需查阅方法部分确认。")}
+        section===1?<>{t("The 346 records include papers and data or software records. A simulation can use standalone, coupled or modified Noah-MP.","346 条记录含论文、数据及软件。实际模拟包括独立运行、耦合运行和修改版 Noah-MP。")}
+        <details className="au-notes"><summary>{t("How to read the evidence","如何理解核查依据与方案编号")}</summary>
+          <p>{t("Relevant passages were checked for ","已核对正文相关段落 ")}{papers.filter(r=>r.level==="full").length}{t(" records. Abstracts only for "," 条，仅核到摘要 ")}{papers.filter(r=>r.level==="abstract").length}{t(". Bibliographic metadata only for "," 条，仅核到题录 ")}{papers.filter(r=>r.level==="title").length}{t(". These labels describe the material checked, not study quality."," 条。核查依据描述读到了什么，不能直接代表研究质量。")}</p>
+          <p>{t("RUN covers runoff and groundwater, RAD canopy radiation, PTP precipitation phase (SNF or PCP) and SFR soil surface resistance (RSF). Numbers are paper-specific. Listed options do not imply a tested combination. Joint contrasts do not isolate a single effect.","RUN 为径流与地下水，RAD 为冠层辐射，PTP 为雨雪划分（也写作 SNF、PCP），SFR 为土壤表面阻力（也写作 RSF）。编号沿用各文献。仅列举的选项不能拼成实际试验，多项联调的结果也不能归因于单个开关。")}</p>
+        </details></>:t("These records need further verification before use in a scheme comparison.","这些线索需进一步核对原文，才能用于方案比较。")}
     </div>
     {error&&<p role="alert">{t("Discovery index unavailable. Evaluations remain accessible.","线索库暂时无法加载，仍可查看评估。")} <button onClick={()=>reload(x=>x+1)}>{t("Retry","重试")}</button></p>}
     {failed&&<p role="alert">{t("Weekly evaluations unavailable. Counts are provisional.","更新数据暂时无法读取，分类与数量待核对。")}</p>}
+    {section===1?<Audit {...{zh,initialQuery,initialId,openMap,MapView,onCollect,saved}}/>:<>
     <div ref={bar} className="nr-filters">
       <label className="nr-key"><Search size={17}/><input type="search" value={term} placeholder={section?t("Title, author or DOI","题名、首作者或 DOI"):t("Keyword, metric, switch or DOI","关键词、指标、方案或 DOI")} aria-label={t("Search radar","检索雷达")} onChange={e=>{type(e.target.value);turn(0)}}/></label>
       {!section&&<><label><input type="search" value={place} placeholder={t("Region or basin","地区 / 流域")} aria-label={t("Study area","评估区域")} onChange={e=>{locate(e.target.value);turn(0)}}/></label>
@@ -101,12 +112,13 @@ export default function Radar({reviews,zh,root="./radar/",site="",waiting=false,
     })}
     {!pending(section)&&count>1&&<div className="nr-pages"><button disabled={!now} onClick={()=>go(now-1)}>{t("Previous","上一页")}</button>
       <span>{now+1} / {count}</span><button disabled={now+1>=count} onClick={()=>go(now+1)}>{t("Next","下一页")}</button></div>}
+    </>}
     <details className="nr-method"><summary>{t("Sources and inclusion criteria","来源与收录口径")} · OpenAlex {data?.checked}</summary>
       <p>{t("We searched ","检索 ")}<a href="https://openalex.org/" target="_blank" rel="noreferrer">OpenAlex</a>
       {t(" for DOI articles citing "," 中引用 ")}<a href="https://doi.org/10.1029/2010JD015139" target="_blank" rel="noreferrer">Niu et al. (2011)</a>
       {t(" or "," 或 ")}<a href="https://doi.org/10.1029/2010JD015140" target="_blank" rel="noreferrer">Yang et al. (2011)</a>
       {t(", plus articles with Noah-MP or NoahMP in titles or abstracts. Records marked retracted are excluded. Coverage is limited by metadata availability."," 且有 DOI 的期刊文章，并补查题名或摘要出现 Noah-MP、NoahMP 的文章。排除已标记撤稿的记录，摘要和引用关系可能收录不全。")}</p>
-      <p>{t("The three groups are mutually exclusive by DOI, with reviewed studies first. Counts are specific to this collection. The last two groups cannot support scheme recommendations.","按 DOI 去重，已核对评估优先，三组互不重复。这里的数量仅代表本库收录范围，与 WoS 口径不同。后两组不参与方案推荐。")}</p>
+      <p>{t("The 346 reviewed DOIs form a fixed cohort. Future evaluations may overlap it. Only curated evaluations inform suggestions.","逐篇核查以本批 346 个 DOI 为固定范围。今后进入区域评估的记录可能与本批重叠，计数不可直接相加。区域建议仅使用已核对评估。")}</p>
     </details>
   </section>;
 }

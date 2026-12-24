@@ -111,8 +111,8 @@ function buildIndex(){
     ["Filter studies by author, region, process or scheme.","按作者、区域、物理过程或方案筛选评估论文。"],
     ["studies","literature","publications","evaluation","papers","DOI","论文","文献","评估","文献评估","评价","研究进展"]);
   add("study","#study-radar",["Literature radar","文献雷达"],
-      ["Browse regional evaluation results and separate publication leads.","分地区看评估结果，查找提及或引用 Noah-MP 的论文。"],
-      ["radar","openalex","literature radar","citation search","文献雷达","引文","引用线索","论文雷达","评估结果"]);
+      ["Check model use, schemes, study regions and sources.","查阅 346 条文献的使用情况、方案组合与区域结果。"],
+      ["346","逐篇核查","文献地图","方案证据","研究区检索","radar","openalex","literature radar","citation search","文献雷达","引文","引用线索","论文雷达","评估结果"]);
   add("study","#study-updates",["Literature updates","文献更新"],
     ["Check the last search date and recently added studies.","查看最近核查时间和新收录的评估论文。"],
     ["weekly","updates","recent","latest","更新","最新","每周","最新论文","最新文献","更新日志","每周更新"]);
