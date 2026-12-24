@@ -2,8 +2,8 @@ import type { Study } from "./study-data";
 import type { ProcessEntry } from "./catalog-types";
 import type { Area } from "./atlas-data";
 
-export const topics=["runoff","flow","lowflow","flood","snow","et","soil","energy","groundwater","vegetation"];
-export type Weekly = {checked:string; records:{added:string;study:Study;area:Area}[]};
+export const topics=["runoff","flow","lowflow","flood","snow","et","soil","tws","energy","groundwater","vegetation"];
+export type Weekly = {checked:string; records:{added:string;study:Study;area:Area;source?:string;evidence?:'abstract'|'full'}[]};
 const isText=(x:unknown):x is string=>typeof x==="string"&&x.trim().length>0;
 const list=(x:unknown):x is string[]=>Array.isArray(x)&&x.every(isText);
 const pair=(x:unknown)=>list(x)&&x.length===2;
@@ -13,9 +13,10 @@ const date=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v).toISOString().
 export function validateFeed(feed:Weekly,base:Study[],catalog:ProcessEntry[]){
   if(!date(feed.checked)||!Array.isArray(feed.records))throw Error("Invalid feed header");
   const ids=new Set(base.map(s=>s.id)), dois=new Set(base.map(s=>s.doi.toLowerCase()));
-  for(const {study:s,area:a,added} of feed.records){
+  for(const {study:s,area:a,added,source,evidence} of feed.records){
+    if((source!==undefined||evidence!==undefined)&&(!(evidence==="abstract"||evidence==="full")||!isText(source)||!source.startsWith("https://")))throw Error("Invalid source "+s.id);
     if(!date(added)||added>feed.checked||!isText(s.id)||!/^[a-z0-9][a-z0-9-]+$/.test(s.id)||ids.has(s.id)||
-       ["map","sensitivity","related","index","matched","climate","updates"].includes(s.id)||s.id.startsWith("map-")||
+       ["radar","map","sensitivity","related","index","matched","climate","updates"].includes(s.id)||s.id.startsWith("map-")||
        !isText(s.doi)||!/^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i.test(s.doi)||dois.has(s.doi.toLowerCase()))throw Error("Invalid date, ID or DOI "+s.id);
     ids.add(s.id);dois.add(s.doi.toLowerCase());
     if(!Number.isInteger(s.year)||s.year<2000||s.year>Number(feed.checked.slice(0,4))+1||!isText(s.title)||!isText(s.cite)||

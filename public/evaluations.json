@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-21",
+  "checked": "2026-12-24",
   "records": [
     {
       "added": "2026-12-20",
@@ -626,6 +626,4537 @@
           "在每套气候驱动下配对比较不同胁迫描述，同时检查暖季蒸腾与随后冬春季的地下水补给。"
         ]
       }
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "qian-soil-china-2025",
+        "cite": "Qian et al.",
+        "year": 2025,
+        "title": "Effects of Spatially Distributed Soil Properties on Hydrological Modeling via the Noah-MP Land Model",
+        "doi": "10.1029/2024JD043143",
+        "processes": [
+          "soil-properties",
+          "soil-liquid-water",
+          "run",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Mainland China · soil hydraulic properties",
+          "中国大陆 · 土壤水力属性"
+        ],
+        "design": [
+          "Noah-MP was run over mainland China from 1981 to 2018 at 0.1° and three-hour steps. The authors compared default lookup values with soil hydraulic properties varying horizontally and with depth.",
+          "研究以 0.1°、3 小时分辨率模拟 1981–2018 年中国大陆水文过程，对比默认查表参数与随水平位置和深度变化的土壤水力参数。"
+        ],
+        "finding": [
+          "Mean KGE rose from 0.32 to 0.67 for runoff and from 0.65 to 0.74 for ET. In humid climates the runoff KGE rose from 0.40 to 0.74.",
+          "改用三维土壤水力参数后，径流平均 KGE 从 0.32 升至 0.67，蒸散发从 0.65 升至 0.74。湿润区径流 KGE 从 0.40 升至 0.74。"
+        ],
+        "scope": [
+          "The experiment isolates a change in soil inputs. Local flood peaks and the best runoff scheme remain unverified.",
+          "试验检验土壤参数输入的影响。具体流域的洪峰表现及优选产流方案待确认。"
+        ],
+        "tryIt": [
+          "Run each physics combination with both soil inputs and compare runoff and ET KGE by climate zone.",
+          "为每组物理方案分别配置两套土壤参数，按气候区对比径流与蒸散发 KGE。"
+        ]
+      },
+      "area": {
+        "lon": 104.6,
+        "lat": 35.5,
+        "aliases": [
+          "中国",
+          "China",
+          "全国",
+          "中国大陆",
+          "中国湿润区",
+          "湿润气候区",
+          "Mainland China",
+          "humid China",
+          "humid climate zones",
+          "中国0.1°",
+          "中国0.1度",
+          "China 0.1°"
+        ],
+        "topics": [
+          "soil",
+          "runoff",
+          "et"
+        ],
+        "advice": [
+          "Before ranking runoff options, test whether their relative skill persists across soil parameter sets.",
+          "优选产流方案前，先检验更换土壤参数后方案排序是否稳定。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2024JD043143",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "liang-china-2019",
+        "cite": "Liang et al.",
+        "year": 2019,
+        "title": "Systematic Hydrological Evaluation of the Noah-MP Land Surface Model over China",
+        "doi": "10.1007/s00376-019-9016-y",
+        "processes": [
+          "run",
+          "soil-water-stress",
+          "soil-liquid-water",
+          "evapotranspiration-budget",
+          "column-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Six Chinese basins · Huaihe and Songliao among them",
+          "中国六大流域 · 包括淮河与松辽"
+        ],
+        "design": [
+          "The authors checked GLDAS-driven Noah-MP against multiple references including GRACE and compared 12 configurations to examine runoff and stomatal water-stress effects.",
+          "研究用包括 GRACE 在内的多源资料检验 GLDAS 驱动的 Noah-MP，并对比 12 组配置，考察产流与气孔水分胁迫方案的影响。"
+        ],
+        "finding": [
+          "Across six basins, annual runoff and ET correlations were generally above 0.8 and NSE above 0.5. Huaihe performed best. Runoff options influenced soil moisture, runoff and ET relationships more than the stomatal stress factor did.",
+          "六个流域径流和蒸散发的年相关系数一般超过 0.8，NSE 超过 0.5，淮河流域表现最好。产流方案对土壤水分、径流和蒸散发关系的影响大于气孔水分胁迫因子的影响。"
+        ],
+        "scope": [
+          "Songliao performed less well. The authors discuss freeze–thaw activity and human influences as possible explanations. Annual scores do not establish event skill.",
+          "松辽流域表现较弱。作者讨论了冻融活动及人类活动等可能原因。年尺度结果不足以判断单场洪水表现。"
+        ],
+        "tryIt": [
+          "Cross runoff with the stomatal water-stress factor and track soil moisture, runoff and ET jointly.",
+          "交叉设置产流与气孔水分胁迫方案，同时跟踪土壤水分、径流和蒸散发。"
+        ]
+      },
+      "area": {
+        "lon": 104.6,
+        "lat": 35.5,
+        "aliases": [
+          "中国",
+          "China",
+          "全国",
+          "淮河",
+          "淮河流域",
+          "松辽",
+          "松辽流域",
+          "Huaihe",
+          "Huai River",
+          "Songliao",
+          "Song Liao",
+          "China basins"
+        ],
+        "topics": [
+          "runoff",
+          "et",
+          "soil"
+        ],
+        "advice": [
+          "Compare joint water balance performance instead of choosing an option solely from annual runoff.",
+          "联合检验水量平衡各分量，再判断年径流评分较高的方案能否兼顾蒸散发。"
+        ]
+      },
+      "source": "https://link.springer.com/article/10.1007/s00376-019-9016-y",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "qiu-pearl-2026",
+        "cite": "Qiu et al.",
+        "year": 2026,
+        "title": "Incorporating Overland Flow into the WRF Noah-MP Land Surface Scheme and Applying to a Record Flood Simulation in the Pearl River Basin",
+        "doi": "10.1175/JHM-D-25-0081.1",
+        "processes": [
+          "run",
+          "soil-liquid-water",
+          "column-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Pearl River basin · April 2024 flood",
+          "珠江流域 · 2024 年 4 月洪水"
+        ],
+        "design": [
+          "An overland flow module was added to Noah-MP and coupled to WRF for an April 2024 event. The study used satellite inundation data and soil moisture observations and compared WRF-Hydro runs.",
+          "研究将坡面汇流模块加入 Noah-MP 并与 WRF 耦合，用 2024 年 4 月事件的卫星淹没范围和土壤水分观测检验，并与 WRF-Hydro 对比。"
+        ],
+        "finding": [
+          "The modified model reproduced inundation across most of the affected region and reduced soil moisture errors. Low-lying areas accumulated more surface runoff.",
+          "改进后模式再现了大部分受影响地区的淹没范围，土壤水分误差减小。低洼区累积地表径流较大。"
+        ],
+        "scope": [
+          "Evidence concerns inundation in one event with an added routing module. Outlet flood-peak skill and standard RUN options require separate validation.",
+          "证据限于新增汇流模块后单场事件的淹没模拟。出口洪峰精度和标准 RUN 方案的相对表现仍需单独验证。"
+        ],
+        "tryIt": [
+          "Keep storm forcing fixed and compare inundation, soil moisture and outlet hydrographs separately.",
+          "固定暴雨驱动，分别比较淹没范围、土壤水分与出口流量过程。"
+        ]
+      },
+      "area": {
+        "lon": 110.8,
+        "lat": 23.6,
+        "aliases": [
+          "中国",
+          "China",
+          "珠江",
+          "珠江流域",
+          "华南",
+          "珠江洪水",
+          "Pearl River",
+          "Pearl River Basin",
+          "Zhujiang",
+          "South China"
+        ],
+        "topics": [
+          "flood",
+          "runoff",
+          "soil"
+        ],
+        "advice": [
+          "For inundation studies, evaluate lateral redistribution of runoff against mapped flood extent.",
+          "研究淹没范围时，用实测淹没分布检验地表径流的侧向再分配。"
+        ]
+      },
+      "source": "https://journals.ametsoc.org/view/journals/hydr/27/6/JHM-D-25-0081.1.xml",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "liu-xijiang-2023",
+        "cite": "Liu et al.",
+        "year": 2023,
+        "title": "Influence of Underlying Surface Datasets on Simulated Hydrological Variables in the Xijiang River Basin",
+        "doi": "10.1175/JHM-D-22-0095.1",
+        "processes": [
+          "soil-properties",
+          "run",
+          "soil-liquid-water",
+          "surface-shortwave-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Xijiang River basin · South China",
+          "华南西江流域"
+        ],
+        "design": [
+          "Four offline WRF-Hydro experiments with Noah-MP crossed FAO and GSDE soils with MODIS and CNLUCC land use over 1992–2013. The discharge reference covered 2005–2013.",
+          "研究用含 Noah-MP 的离线 WRF-Hydro 交叉组合 FAO、GSDE 土壤图与 MODIS、CNLUCC 土地利用图，模拟 1992–2013 年。流量观测覆盖 2005–2013 年。"
+        ],
+        "finding": [
+          "Switching from FAO and MODIS to GSDE and CNLUCC improved soil moisture at most stations and reduced streamflow bias. Surface runoff was sensitive to soil maps and heat flux to land use.",
+          "由 FAO 与 MODIS 改为 GSDE 与 CNLUCC 后，多数站点土壤水分模拟改善，流量偏差减小。地表径流对土壤图敏感，热通量对土地利用图敏感。"
+        ],
+        "scope": [
+          "These are input-map effects in a routed system. The preferred Noah-MP switch combination remains unconfirmed.",
+          "对比反映含汇流系统对输入图件的响应，Noah-MP 物理开关的优选组合待确认。"
+        ],
+        "tryIt": [
+          "Cross the two soil maps with the two land use maps under identical atmospheric forcing.",
+          "在相同大气驱动下，交叉组合两套土壤图和两套土地利用图。"
+        ]
+      },
+      "area": {
+        "lon": 108.6,
+        "lat": 23.5,
+        "aliases": [
+          "中国",
+          "China",
+          "西江",
+          "西江流域",
+          "珠江",
+          "珠江流域",
+          "华南",
+          "广西",
+          "Xijiang",
+          "West River",
+          "Pearl River",
+          "South China",
+          "Guangxi"
+        ],
+        "topics": [
+          "soil",
+          "runoff",
+          "flow",
+          "energy"
+        ],
+        "advice": [
+          "Use GSDE and CNLUCC as an input comparison and verify both moisture and flow before tuning physics.",
+          "可将 GSDE 与 CNLUCC 作为输入对照，在调整物理方案前同时检验土壤水分与流量。"
+        ]
+      },
+      "source": "https://journals.ametsoc.org/view/journals/hydr/24/7/JHM-D-22-0095.1.xml",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "zhang-dongtan-2026",
+        "cite": "Zhang et al.",
+        "year": 2026,
+        "title": "Incorporating Salinity Effects to Improve the Simulation of Water-Heat Fluxes in Coastal Wetlands Using the Noah-MP Model",
+        "doi": "10.1029/2025JD045369",
+        "processes": [
+          "wetland",
+          "evapotranspiration-budget",
+          "soil-water-stress",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Dongtan coastal wetland · Shanghai",
+          "上海崇明东滩滨海湿地"
+        ],
+        "design": [
+          "Standard and salinity-aware Noah-MP were compared with Dongtan observations using half-hourly forcing, measured soil properties and salinity from July through December 2023.",
+          "研究以 2023 年 7–12 月半小时气象驱动及实测土壤属性和盐度，对照东滩观测检验引入盐度效应前后的 Noah-MP。"
+        ],
+        "finding": [
+          "Adding salinity reduced cold-season latent heat overestimation by up to 90 W/m² and cumulative ET bias by up to 130 mm. The authors highlight suppression of soil evaporation under sparse vegetation.",
+          "引入盐度效应后，冷季潜热高估最多减少 90 W/m²，累计蒸散发偏差最多减少 130 mm。作者指出稀疏植被下盐度对土壤蒸发的抑制作用。"
+        ],
+        "scope": [
+          "These maxima come from one coastal wetland over six months. The modification is site-tested research code.",
+          "最大改善值来自单个滨海湿地的半年模拟。研究使用专门修改的模式。"
+        ],
+        "tryIt": [
+          "Separate transpiration and soil evaporation responses along an observed salinity gradient.",
+          "沿实测盐度梯度分开检验蒸腾和土壤蒸发响应。"
+        ]
+      },
+      "area": {
+        "lon": 121.95,
+        "lat": 31.52,
+        "aliases": [
+          "中国",
+          "China",
+          "上海",
+          "东滩",
+          "崇明",
+          "崇明东滩",
+          "长江口",
+          "滨海湿地",
+          "Dongtan",
+          "Chongming",
+          "Shanghai",
+          "Yangtze Estuary"
+        ],
+        "topics": [
+          "energy",
+          "et"
+        ],
+        "advice": [
+          "Measure salinity before attributing wetland ET bias to vegetation stress alone.",
+          "解释湿地蒸散发偏差时，先核查盐度与土壤蒸发，再检验植被水分胁迫。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2025JD045369",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "you-heihe-2025",
+        "cite": "You et al.",
+        "year": 2025,
+        "title": "Sensitivity of Soil Moisture Simulations to Noah-MP Parameterization Schemes in a Semi-Arid Inland River Basin, China",
+        "doi": "10.3390/agriculture15212286",
+        "processes": [
+          "frozen-permeability",
+          "supercooled-water",
+          "sfr",
+          "rad",
+          "albedo",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Heihe River · upper, middle and lower reaches",
+          "黑河流域 · 上中下游"
+        ],
+        "design": [
+          "At each site along the Heihe River, 17,280 Noah-MP simulations varied ten processes. The authors evaluated soil moisture and partitioned ensemble uncertainty.",
+          "研究在黑河上、中、下游站点各开展 17,280 组模拟，改变 10 个物理过程，检验土壤水分并分解集合不确定性。"
+        ],
+        "finding": [
+          "Supercooled liquid water accounted for about half the uncertainty upstream and midstream. Ground resistance to sublimation accounted for about 51% downstream. Frozen permeability mattered at all sites.",
+          "过冷液态水方案贡献了上、中游约一半的模拟不确定性，下游地表升华阻力的贡献约为 51%。冻土渗透性在各站均有影响。"
+        ],
+        "scope": [
+          "The contributions apply to the tested soil moisture ensembles. They do not rank discharge skill.",
+          "贡献率针对所检验的土壤水分集合，不能据此排列流量模拟精度。"
+        ],
+        "tryIt": [
+          "Split the sites by river reach and compare frozen-soil treatments with ground resistance choices.",
+          "按河段分组，交叉对比冻土过程与地表阻力处理。"
+        ]
+      },
+      "area": {
+        "lon": 100.2,
+        "lat": 39.1,
+        "aliases": [
+          "中国",
+          "China",
+          "黑河",
+          "黑河流域",
+          "河西走廊",
+          "祁连山",
+          "Heihe",
+          "Heihe River",
+          "Hexi Corridor",
+          "Qilian Mountains"
+        ],
+        "topics": [
+          "soil"
+        ],
+        "advice": [
+          "Prioritize frozen-soil sensitivity upstream and add a separate resistance test downstream.",
+          "上游优先检查冻土过程敏感性，下游另行检验地表阻力。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2077-0472/15/21/2286",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "tian-beiluo-2026",
+        "cite": "Tian et al.",
+        "year": 2026,
+        "title": "Quantifying Ecohydrological Responses to Large-Scale Vegetation Restoration by Incorporating Dynamic Root Processes",
+        "doi": "10.1029/2025WR043122",
+        "processes": [
+          "soil-water-stress",
+          "dynamic-vegetation",
+          "evapotranspiration-budget",
+          "stomata",
+          "run"
+        ],
+        "schemes": [
+          "RUN1"
+        ],
+        "region": [
+          "Beiluo River upstream of Zhuangtou",
+          "黄土高原北洛河 · 状头站以上"
+        ],
+        "design": [
+          "Noah-MP v4.0.1 at 0.1° compared static and dynamic roots with Ball–Berry stomata, Noah water stress and SIMGM runoff fixed. Separate runs assessed vegetation restoration.",
+          "研究用 0.1° Noah-MP v4.0.1 对比静态与动态根系，固定 Ball–Berry 气孔、Noah 水分胁迫及 SIMGM 产流设置，另设植被恢复试验。"
+        ],
+        "finding": [
+          "Dynamic roots reduced ET RMSE by 30.9% in wet years and 51.5% in dry years. The dynamic-root run gave outlet discharge NSE of 0.62 (Figs. 3–4).",
+          "动态根系使丰水年蒸散发 RMSE 降低 30.9%，枯水年降低 51.5%。该配置下出口流量 NSE 为 0.62（图 3–4）。"
+        ],
+        "scope": [
+          "SIMGM was held fixed. The comparison supports testing root dynamics and cannot identify a preferred runoff option.",
+          "SIMGM 在对照中保持不变，试验支持进一步检验根系动态，无法确定优选产流方案。"
+        ],
+        "tryIt": [
+          "Cross root dynamics with runoff choices and compare transpiration and outlet flow in dry years.",
+          "交叉设置根系动态和产流方案，对比枯水年蒸腾及出口流量。"
+        ]
+      },
+      "area": {
+        "lon": 109.2,
+        "lat": 36.2,
+        "aliases": [
+          "中国",
+          "China",
+          "北洛河",
+          "黄土高原",
+          "状头",
+          "北洛河流域",
+          "Beiluo",
+          "Beiluo River",
+          "Zhuangtou",
+          "Loess Plateau"
+        ],
+        "topics": [
+          "et",
+          "vegetation",
+          "flow"
+        ],
+        "advice": [
+          "Stratify years by precipitation and test whether reduced ET error also improves streamflow.",
+          "按降水丰枯分组，检验蒸散发误差降低时流量是否也改善。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2025WR043122",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "zhang-czil-china-2022",
+        "cite": "Zhang et al.",
+        "year": 2022,
+        "title": "Effects of the surface coupling strength in the WRF/Noah-MP model on regional climate simulations over China",
+        "doi": "10.1007/s00382-021-06129-5",
+        "processes": [
+          "surface-drag",
+          "surface-roughness",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "China · four climate zones",
+          "中国 · 四个气候区"
+        ],
+        "design": [
+          "At 13 km, WRF/Noah-MP compared the default treatment without Czil, a constant Czil of 0.1 and a canopy-height-dependent treatment against ChinaFLUX and regional observations.",
+          "研究在 13 km WRF/Noah-MP 中对照不引入 Czil 的默认处理、固定 Czil 为 0.1 和随冠层高度变化三种配置，使用 ChinaFLUX 等观测检验。"
+        ],
+        "finding": [
+          "The canopy-height treatment best matched observations in the four regions. It reduced excess surface fluxes and cold land surface temperature biases, particularly over short vegetation.",
+          "随冠层高度变化的处理在四个区域与观测最接近，缓解了地表通量高估与地表温度偏冷，低矮植被区改善较明显。"
+        ],
+        "scope": [
+          "Regional precipitation also depends on atmospheric transport. Surface flux improvements alone cannot establish local rainfall skill.",
+          "区域降水还受大气输送影响，地表通量改善不足以证明当地降水精度提高。"
+        ],
+        "tryIt": [
+          "Compare the three exchange treatments within canopy-height classes.",
+          "按冠层高度分组比较三种交换处理。"
+        ]
+      },
+      "area": {
+        "lon": 104.6,
+        "lat": 35.5,
+        "aliases": [
+          "中国",
+          "China",
+          "全国",
+          "东北",
+          "华北",
+          "西北东部",
+          "西南",
+          "ChinaFLUX",
+          "Northeast China",
+          "North China",
+          "Southwest China",
+          "eastern Northwest China"
+        ],
+        "topics": [
+          "energy"
+        ],
+        "advice": [
+          "Use the height-dependent exchange treatment as a sensitivity test over short vegetation.",
+          "在低矮植被区，可将随冠层高度变化的交换处理纳入敏感性试验。"
+        ]
+      },
+      "source": "https://link.springer.com/article/10.1007/s00382-021-06129-5",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "hu-sw-drought-2014",
+        "cite": "Hu et al.",
+        "year": 2014,
+        "title": "Evaluation of the WRF Model with Different Land Surface Schemes: A Drought Event Simulation in Southwest China during 2009–10",
+        "doi": "10.3878/j.issn.1674-2834.13.0079",
+        "processes": [
+          "dynamic-vegetation",
+          "groundwater-recharge",
+          "natural-vegetation-carbon"
+        ],
+        "schemes": [],
+        "region": [
+          "Southwest China · 2009–2010 drought",
+          "中国西南 · 2009–2010 年干旱"
+        ],
+        "design": [
+          "WRF v3.4.1 compared five land configurations, including Noah-MP without dynamic vegetation or groundwater, with dynamic vegetation alone, and with both processes active.",
+          "WRF v3.4.1 比较五种陆面配置，其中 Noah-MP 设置为动态植被和地下水均关闭、仅开动态植被、两者均开启。"
+        ],
+        "finding": [
+          "Dynamic vegetation brought annual mean leaf area index close to observations but overstated its seasonal range. Simulated leaf area and groundwater storage both showed negative anomalies during the drought.",
+          "引入动态植被后，年平均叶面积指数接近观测，但季节振幅偏大。干旱期模拟叶面积指数与地下水储量均出现负距平。"
+        ],
+        "scope": [
+          "The groundwater anomaly is a simulated response. River low-flow skill was not established by this drought experiment.",
+          "地下水储量负距平属于模拟响应，河道低流量模拟能力仍待验证。"
+        ],
+        "tryIt": [
+          "Compare leaf area seasonality and storage anomalies across the three Noah-MP runs.",
+          "对比三组 Noah-MP 试验的叶面积季节变化与储量距平。"
+        ]
+      },
+      "area": {
+        "lon": 104.6,
+        "lat": 25.5,
+        "aliases": [
+          "中国",
+          "China",
+          "中国西南",
+          "西南",
+          "西南地区",
+          "西南干旱",
+          "Southwest China",
+          "Southwestern China"
+        ],
+        "topics": [
+          "vegetation",
+          "groundwater"
+        ],
+        "advice": [
+          "Check seasonal amplitude as well as annual means when evaluating dynamic vegetation during drought.",
+          "检验干旱期动态植被时，同时比较季节振幅与年均值。"
+        ]
+      },
+      "source": "https://www.tandfonline.com/doi/pdf/10.3878/j.issn.1674-2834.13.0079",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "hua-east-heat-2021",
+        "cite": "Hua et al.",
+        "year": 2021,
+        "title": "High-Resolution WRF Simulation of Extreme Heat Events in Eastern China: Large Sensitivity to Land Surface Schemes",
+        "doi": "10.3389/feart.2021.770826",
+        "processes": [
+          "surface-energy-balance",
+          "surface-shortwave-budget",
+          "evapotranspiration-budget",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Eastern China · 2013 and 2017 heat events",
+          "华东 · 2013 与 2017 年高温事件"
+        ],
+        "design": [
+          "WRF simulations at about 1 km resolution compared five land models, including Noah-MP, over 7–9 August 2013 and 21–23 July 2017 against stations and CERES radiation.",
+          "研究用约 1 km WRF 模拟 2013 年 8 月 7–9 日和 2017 年 7 月 21–23 日两场高温事件，对照站点和 CERES 辐射资料检验包括 Noah-MP 在内的五种陆面模式。"
+        ],
+        "finding": [
+          "Noah most closely reproduced temperatures and net radiation. Noah-MP showed higher surface albedo than the other models. The authors linked daytime warm biases mainly to insufficient evaporative cooling.",
+          "Noah 对气温和净辐射的模拟最接近观测，Noah-MP 的地表反照率高于其他模式。作者将白天暖偏差主要归因于蒸散冷却不足。"
+        ],
+        "scope": [
+          "Two coupled heat events constrain the land model comparison. They do not identify which Noah-MP scheme caused the differences.",
+          "两个耦合高温个例支持陆面模式间比较，无法定位造成差异的 Noah-MP 内部方案。"
+        ],
+        "tryIt": [
+          "Compare daytime radiation, soil moisture and ET anomalies for the two heat events.",
+          "分别比较两场高温事件的白天辐射、土壤水分与蒸散发距平。"
+        ]
+      },
+      "area": {
+        "lon": 120.4,
+        "lat": 31.2,
+        "aliases": [
+          "中国",
+          "China",
+          "华东",
+          "中国东部",
+          "江苏",
+          "浙江",
+          "上海",
+          "Eastern China",
+          "East China",
+          "Jiangsu",
+          "Zhejiang",
+          "Shanghai"
+        ],
+        "topics": [
+          "energy",
+          "et",
+          "soil"
+        ],
+        "advice": [
+          "Test radiation and evaporative cooling jointly before attributing heat bias to one process.",
+          "归因高温偏差前，联合检验辐射收支和蒸散冷却。"
+        ]
+      },
+      "source": "https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2021.770826/full",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "yu-kaidu-2023",
+        "cite": "Yu et al.",
+        "year": 2023,
+        "title": "Calibration and Evaluation of the WRF-Hydro Model in Simulating the Streamflow over the Arid Regions of Northwest China: A Case Study in Kaidu River Basin",
+        "doi": "10.3390/su15076175",
+        "processes": [
+          "run",
+          "ptp",
+          "glacier",
+          "sfr",
+          "soil-properties"
+        ],
+        "schemes": [],
+        "region": [
+          "Kaidu River, Xinjiang",
+          "新疆开都河流域"
+        ],
+        "design": [
+          "Offline WRF-Hydro with Noah-MP used CMFD forcing and 250 m routing. Four process options and model parameters were tuned in 1983–1985 and tested over 1986–2002.",
+          "离线 WRF-Hydro 与 Noah-MP 耦合，采用 CMFD 驱动和 250 m 汇流网格。1983–1985 年率定四类方案和参数，1986–2002 年检验。"
+        ],
+        "finding": [
+          "The selected run3_pcp2_gla1_res3 configuration reached NSE 0.50 for daily and 0.58 for monthly flow in evaluation. Daily peaks above 400 m³/s were often too low in wet years.",
+          "原文入选组合 run3_pcp2_gla1_res3 在检验期的日、月流量 NSE 分别为 0.50 和 0.58。丰水年超过 400 m³/s 的日流量峰值偏低。"
+        ],
+        "scope": [
+          "These are scores for the calibrated routing system. Individual switch effects remain uncertain.",
+          "评分包含参数率定与河道汇流的影响，各开关的独立贡献待确认。"
+        ],
+        "tryIt": [
+          "Hold the channel parameters fixed and vary runoff and precipitation phase in pairs.",
+          "固定河道参数，交叉改变产流方案和雨雪划分方案。"
+        ]
+      },
+      "area": {
+        "lon": 84.5,
+        "lat": 42.8,
+        "aliases": [
+          "中国",
+          "China",
+          "新疆",
+          "天山",
+          "开都河",
+          "大山口",
+          "巴音布鲁克",
+          "Xinjiang",
+          "Kaidu",
+          "Dashankou",
+          "Kaidu River",
+          "Tianshan"
+        ],
+        "topics": [
+          "flow",
+          "runoff",
+          "flood"
+        ],
+        "advice": [
+          "Recheck daily peaks and post-1996 baseflow separately before transferring the joint setting.",
+          "迁移原文组合前，分开检验日流量峰值和 1996 年后的基流。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2071-1050/15/7/6175",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "wang-cuntan-2025",
+        "cite": "Wang et al.",
+        "year": 2025,
+        "title": "Runoff Estimation in the Upper Yangtze River Basin Based on CMIP6 and WRF-Hydro Model",
+        "doi": "10.3390/w17213104",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "atmospheric-forcing"
+        ],
+        "schemes": [],
+        "region": [
+          "Upper Yangtze · Cuntan",
+          "长江上游 · 寸滩"
+        ],
+        "design": [
+          "The study compared calibration strategies for WRF-Hydro with 10 km Noah-MP and CMFD forcing before using corrected CMIP6 inputs for projections.",
+          "研究用 CMFD 驱动含 10 km Noah-MP 的 WRF-Hydro，比较率定策略，再用订正的 CMIP6 数据开展预估。"
+        ],
+        "finding": [
+          "At Cuntan the 2009–2018 mean of annual NSE scores was 0.82 for daily flow, 0.86 for five-day averages and 0.91 for monthly averages (Table 4).",
+          "寸滩站 2009–2018 年逐年 NSE 的平均值分别为日流量 0.82、5 日平均流量 0.86、月平均流量 0.91（表 4）。"
+        ],
+        "scope": [
+          "Aggregation smooths peaks. These historical routed-flow scores cannot establish future flood skill.",
+          "时间平均会平滑峰值。历史汇流评分不足以验证未来洪峰模拟能力。"
+        ],
+        "tryIt": [
+          "Compute all three time scales from the same daily discharge series.",
+          "由同一条日流量序列计算三种时间尺度的评分。"
+        ]
+      },
+      "area": {
+        "lon": 106.6,
+        "lat": 29.62,
+        "aliases": [
+          "中国",
+          "China",
+          "长江上游",
+          "上游长江",
+          "长江",
+          "寸滩",
+          "重庆",
+          "Upper Yangtze",
+          "Yangtze",
+          "Yangtze River",
+          "Cuntan",
+          "Chongqing"
+        ],
+        "topics": [
+          "flow",
+          "runoff"
+        ],
+        "advice": [
+          "Compare basin-wide and subbasin calibration at each station before attributing errors to runoff physics.",
+          "先按站点比较全流域与分子流域率定，再判断产流方案的影响。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2073-4441/17/21/3104",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "li-sanjiangyuan-2021",
+        "cite": "Li et al.",
+        "year": 2021,
+        "title": "Impact of Fully Coupled Hydrology-Atmosphere Processes on Atmosphere Conditions: Investigating the Performance of the WRF-Hydro Model in the Three River Source Region on the Tibetan Plateau, China",
+        "doi": "10.3390/w13233409",
+        "processes": [
+          "run",
+          "soil-liquid-water",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Three-River Source Region, Qinghai",
+          "青海三江源"
+        ],
+        "design": [
+          "WRF-Hydro with Noah-MP was evaluated against daily flows at three gauges. The study also compared atmosphere and land states with WRF.",
+          "研究将含 Noah-MP 的 WRF-Hydro 与三个水文站日流量对照，并比较耦合系统与 WRF 的大气和陆面模拟。"
+        ],
+        "finding": [
+          "The paper reports daily discharge NSE of 0.55. Soil moisture anomaly correlation rose from 0.941 in WRF to 0.955 in WRF-Hydro, despite a wet bias.",
+          "论文报告日流量 NSE 为 0.55。土壤水分距平相关系数由 WRF 的 0.941 升至 WRF-Hydro 的 0.955，但土壤水分仍偏湿。"
+        ],
+        "scope": [
+          "The comparison includes lateral routing and atmospheric coupling. It cannot isolate one Noah-MP switch.",
+          "对比涉及侧向汇流与大气耦合，不能分离单个 Noah-MP 开关的贡献。"
+        ],
+        "tryIt": [
+          "Compare mean bias and anomaly correlation separately in frozen and thawed seasons.",
+          "对冻结和融化期分别比较平均偏差与距平相关系数。"
+        ]
+      },
+      "area": {
+        "lon": 95.8,
+        "lat": 34.2,
+        "aliases": [
+          "中国",
+          "China",
+          "青海",
+          "三江源",
+          "青藏高原",
+          "黄河源",
+          "长江源",
+          "澜沧江源",
+          "Sanjiangyuan",
+          "Three River Source Region",
+          "Three Rivers Source Region",
+          "Qinghai",
+          "Tibetan Plateau"
+        ],
+        "topics": [
+          "flow",
+          "runoff",
+          "soil",
+          "energy"
+        ],
+        "advice": [
+          "Check the seasonal water balance before using correlation to select a soil moisture configuration.",
+          "选择土壤水分方案时，先核查季节水量平衡，再比较相关系数。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2073-4441/13/23/3409",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "gao-irtysh-2021",
+        "cite": "Gao et al.",
+        "year": 2021,
+        "title": "Modeling Snow Depth and Snow Water Equivalent Distribution and Variation Characteristics in the Irtysh River Basin, China",
+        "doi": "10.3390/app11188365",
+        "processes": [
+          "ptp",
+          "surface-drag",
+          "snow-soil-time",
+          "albedo",
+          "snow-melt-refreeze"
+        ],
+        "schemes": [],
+        "region": [
+          "Irtysh basin · Kuwei, Xinjiang",
+          "新疆额尔齐斯河流域 · 库威站"
+        ],
+        "design": [
+          "The authors evaluated four Noah-MP processes at Kuwei and compared CMFD and ERA-Interim forcing for basin snow simulations over 2000–2018.",
+          "研究在库威站比较四类 Noah-MP 过程，并对比 2000–2018 年 CMFD 与 ERA-Interim 驱动的流域积雪模拟。"
+        ],
+        "finding": [
+          "At Kuwei the semi-implicit scheme reduced snow depth and SWE errors relative to the fully implicit scheme. For five-day snow depth against GDSD in 2001–2014, CMFD gave lower RMSE than ERA-Interim (Table 3).",
+          "库威站采用半隐式雪土温度方案时，雪深和雪水当量误差小于全隐式方案。对照 2001–2014 年 GDSD 逐候雪深，CMFD 驱动的 RMSE 低于 ERA-Interim（表 3）。"
+        ],
+        "scope": [
+          "The point comparison and basin forcing comparison answer different questions. River discharge was not evaluated here.",
+          "单站方案检验与流域驱动对比的评价对象不同，不能据此判断流量模拟精度。"
+        ],
+        "tryIt": [
+          "Keep forcing fixed to test the time scheme, then repeat with the second forcing.",
+          "固定驱动检验时间积分方案，再更换驱动重复试验。"
+        ]
+      },
+      "area": {
+        "lon": 89.662,
+        "lat": 47.3525,
+        "aliases": [
+          "中国",
+          "China",
+          "新疆",
+          "北疆",
+          "阿勒泰",
+          "额尔齐斯河",
+          "库威",
+          "库维站",
+          "Irtysh",
+          "Altay",
+          "Kuwei",
+          "Xinjiang"
+        ],
+        "topics": [
+          "snow"
+        ],
+        "advice": [
+          "Check rainfall partitioning during accumulation and thermal integration during melt.",
+          "积累期先核查雨雪划分，消融期重点检验雪土热量时间积分。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2076-3417/11/18/8365",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "ai-xinjiang-2023",
+        "cite": "Ai et al.",
+        "year": 2023,
+        "title": "Simulations of a Heavy Snowfall Event in Xinjiang via the WRF Model Coupled with Different Land Surface Parameterization Schemes",
+        "doi": "10.3390/atmos14091376",
+        "processes": [
+          "atmospheric-forcing",
+          "snow-accumulation"
+        ],
+        "schemes": [],
+        "region": [
+          "Xinjiang · December 2015 snowfall",
+          "新疆 · 2015 年 12 月强降雪"
+        ],
+        "design": [
+          "For 9–13 December 2015, WRF combined six land models with three cloud microphysics schemes in 18 runs evaluated against snowfall observations.",
+          "针对 2015 年 12 月 9–13 日降雪过程，WRF 交叉组合六种陆面模式与三种云微物理方案，共 18 组试验，对照实测降雪量。"
+        ],
+        "finding": [
+          "Noah-MP performed best overall for snowfall amount, whereas Noah was stronger in heavy-snowfall areas. All six land models tended to underestimate accumulations above 10 mm.",
+          "全区降雪量模拟以 Noah-MP 表现最好，强降雪区则以 Noah 较好。六种陆面模式对累计超过 10 mm 的降雪普遍低估。"
+        ],
+        "scope": [
+          "This event evaluated snowfall in coupled WRF. Snow depth, melt timing and internal Noah-MP options require separate tests.",
+          "该事件评价耦合 WRF 的降雪量。雪深、消融时间和 Noah-MP 内部开关需另行检验。"
+        ],
+        "tryIt": [
+          "Compare snowfall error above and below 10 mm within each microphysics group.",
+          "按云微物理方案分组，比较 10 mm 上下两个量级的降雪误差。"
+        ]
+      },
+      "area": {
+        "lon": 85.4,
+        "lat": 42.1,
+        "aliases": [
+          "中国",
+          "China",
+          "新疆",
+          "南疆",
+          "天山",
+          "塔城",
+          "Xinjiang",
+          "Southern Xinjiang",
+          "Tianshan",
+          "Tacheng"
+        ],
+        "topics": [
+          "snow"
+        ],
+        "advice": [
+          "Separate regional averages from heavy-snowfall areas before choosing a coupled setup.",
+          "选择耦合配置时分开评价全区均值与强降雪区。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2073-4433/14/9/1376",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "li-tanggula-2021",
+        "cite": "Li et al.",
+        "year": 2021,
+        "title": "Assessing the simulated soil hydrothermal regime of the active layer from the Noah-MP land surface model (v1.1) in the permafrost regions of the Qinghai–Tibet Plateau",
+        "doi": "10.5194/gmd-14-1753-2021",
+        "processes": [
+          "snow-soil-time",
+          "soil-snow-heat",
+          "run",
+          "soil-liquid-water",
+          "surface-roughness"
+        ],
+        "schemes": [],
+        "region": [
+          "Tanggula permafrost station",
+          "青藏高原唐古拉冻土站"
+        ],
+        "design": [
+          "At Tanggula, 55,296 Noah-MP v1.1 runs tested snow-cover events, soil temperature and liquid water under common forcing and fixed parameters.",
+          "唐古拉站开展 55,296 组 Noah-MP v1.1 试验，在相同驱动和固定参数条件下检验积雪事件、土壤温度与液态水。"
+        ],
+        "finding": [
+          "Wind sublimation with semi-implicit snow and soil temperature integration reduced excess snow cover. Cold biases persisted at depth. Runoff and groundwater physics dominated soil liquid water variability across runs.",
+          "引入风致升华并采用半隐式雪土温度计算后，积雪覆盖高估减弱，深层土壤仍偏冷。产流与地下水过程主导各试验间土壤液态水差异。"
+        ],
+        "scope": [
+          "One permafrost site cannot resolve basin runoff performance or forcing uncertainty.",
+          "单个冻土站的结果不足以验证流域径流表现或驱动不确定性。"
+        ],
+        "tryIt": [
+          "Separate snow-free and snow-covered periods before comparing temperature biases by depth.",
+          "先分积雪期和无雪期，再逐层比较地温偏差。"
+        ]
+      },
+      "area": {
+        "lon": 91.93,
+        "lat": 33.07,
+        "aliases": [
+          "中国",
+          "China",
+          "唐古拉",
+          "唐古拉山",
+          "青藏高原",
+          "多年冻土",
+          "Tanggula",
+          "TGL",
+          "Tibetan Plateau",
+          "permafrost"
+        ],
+        "topics": [
+          "soil",
+          "snow"
+        ],
+        "advice": [
+          "Evaluate snow duration before tuning soil heat transport, then check liquid water separately.",
+          "先检验积雪持续时间，再调整土壤传热，并单独核验液态水。"
+        ]
+      },
+      "source": "https://gmd.copernicus.org/articles/14/1753/2021/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "jiao-tanggula-2025",
+        "cite": "Jiao et al.",
+        "year": 2025,
+        "title": "Physical Parameterization Sensitivity of Noah-MP for Hydrothermal Simulation Within the Active Layer on the Qinghai–Tibet Plateau",
+        "doi": "10.3390/land14020247",
+        "processes": [
+          "frozen-permeability",
+          "soil-snow-phase-change",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Tanggula · active layer",
+          "青藏高原唐古拉站 · 活动层"
+        ],
+        "design": [
+          "At Tanggula, 23,040 combinations across 11 processes were assessed for soil temperature and moisture using screening, Tukey tests and TOPSIS ranking.",
+          "唐古拉站围绕 11 个过程开展 23,040 组试验，结合筛选、Tukey 检验和 TOPSIS 排序评价土壤温度与水分。"
+        ],
+        "finding": [
+          "Temperature and moisture rankings selected the same options except for frozen permeability. Further comparison favored INF2 over INF1. Improvements were greater during freezing than thaw.",
+          "地温与土壤水分优选结果仅在冻土渗透性过程上不同。进一步比较支持原文 INF2 优于 INF1，组合改进在冻结期更明显。"
+        ],
+        "scope": [
+          "The ranking is specific to this active layer and objective function. INF numbering follows the paper.",
+          "排名受本站活动层条件与评价目标影响，INF 编号沿用原文。"
+        ],
+        "tryIt": [
+          "Keep other switches fixed and compare frozen permeability options by thaw state and depth.",
+          "固定其他开关，按冻融状态和深度比较冻土渗透性选项。"
+        ]
+      },
+      "area": {
+        "lon": 91.93,
+        "lat": 33.07,
+        "aliases": [
+          "中国",
+          "China",
+          "唐古拉",
+          "唐古拉山",
+          "青藏高原",
+          "多年冻土",
+          "活动层",
+          "Tanggula",
+          "TGL",
+          "Tibetan Plateau",
+          "permafrost",
+          "active layer"
+        ],
+        "topics": [
+          "soil"
+        ],
+        "advice": [
+          "Test both permeability options against liquid water and temperature in each season.",
+          "每季用液态水和温度两类观测检验这两种渗透性方案。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2073-445X/14/2/247",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "zhang-grassland-2020",
+        "cite": "Zhang et al.",
+        "year": 2020,
+        "title": "Evaluation of Noah-MP Land-Model Uncertainties over Sparsely Vegetated Sites on the Tibet Plateau",
+        "doi": "10.3390/atmos11050458",
+        "processes": [
+          "soil-properties",
+          "run",
+          "stomata",
+          "surface-drag",
+          "soil-water-stress"
+        ],
+        "schemes": [],
+        "region": [
+          "Central Tibetan Plateau · three grasslands",
+          "青藏高原中部 · 三个高寒草地站"
+        ],
+        "design": [
+          "Observations at Amdo, Nagqu and Baingoin from August 2014 to July 2015 supported a Noah-MP physics ensemble with varying precipitation and soil organic matter treatment.",
+          "利用 2014 年 8 月至 2015 年 7 月安多、那曲和班戈观测，对比不同降水驱动和土壤有机质处理下的 Noah-MP 物理方案集合。"
+        ],
+        "finding": [
+          "Including organic matter increased simulated annual latent heat by about 26% and reduced runoff by about 39%. The response was larger at sandy Nagqu than at the two sandy loam sites.",
+          "考虑有机质后，模拟年累计潜热增加约 26%，径流减少约 39%。砂土为主的那曲站响应大于另两个砂壤土站。"
+        ],
+        "scope": [
+          "The percentages describe modeled flux changes over a single year. Error reductions were not established by this contrast.",
+          "百分比表示一年内模拟量的变化，不能作为误差降幅。"
+        ],
+        "tryIt": [
+          "Repeat an identical physics ensemble with and without organic matter under each forcing.",
+          "对每套驱动重复同一物理方案集合，对照考虑与不考虑有机质的结果。"
+        ]
+      },
+      "area": {
+        "lon": 91.9,
+        "lat": 31.37,
+        "aliases": [
+          "中国",
+          "China",
+          "青藏高原",
+          "那曲",
+          "安多",
+          "班戈",
+          "西藏",
+          "高寒草地",
+          "Tibetan Plateau",
+          "Tibet",
+          "Amdo",
+          "Nagqu",
+          "Baingoin"
+        ],
+        "topics": [
+          "energy",
+          "runoff"
+        ],
+        "advice": [
+          "Constrain soil texture and organic matter before ranking runoff schemes by energy partitioning.",
+          "用能量分配评价产流方案前，先确定土壤质地和有机质条件。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2073-4433/11/5/458",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "ju-xinjiang-2022",
+        "cite": "Ju et al.",
+        "year": 2022,
+        "title": "Comparison of the Forecast Performance of WRF Using Noah and Noah-MP Land Surface Schemes in Central Asia Arid Region",
+        "doi": "10.3390/atmos13060927",
+        "processes": [
+          "soil-snow-heat",
+          "soil-liquid-water",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Arid Central Asia · Xinjiang stations",
+          "中亚干旱区 · 新疆站点"
+        ],
+        "design": [
+          "At 3 km resolution, WRF with Noah and Noah-MP was evaluated against hourly observations for January and July 2017.",
+          "在 3 km 网格上，WRF 分别耦合 Noah 和 Noah-MP，对照 2017 年 1 月和 7 月逐小时观测。"
+        ],
+        "finding": [
+          "Compared with Noah, Noah-MP reduced soil heat flux RMSE by 44.4% at Hongliuhe and 61.7% at Kelameili in January. At Xiaotang the July reduction was 20.5%.",
+          "相较 Noah，Noah-MP 使 1 月红柳河、克拉美丽站土壤热通量 RMSE 分别降低 44.4% 和 61.7%，7 月肖塘站降低 20.5%。"
+        ],
+        "scope": [
+          "The comparisons span two months and two land models. They cannot rank individual Noah-MP options.",
+          "试验仅覆盖两个月并比较两种陆面模式，无法排列 Noah-MP 内部方案优劣。"
+        ],
+        "tryIt": [
+          "Compare hourly heat flux during winter and summer at the same soil depth.",
+          "统一土层深度，分冬夏比较小时土壤热通量。"
+        ]
+      },
+      "area": {
+        "lon": 88.5,
+        "lat": 45,
+        "aliases": [
+          "中国",
+          "China",
+          "新疆",
+          "北疆",
+          "东疆",
+          "红柳河",
+          "克拉美丽",
+          "肖塘",
+          "中亚",
+          "Xinjiang",
+          "Central Asia",
+          "Hongliuhe",
+          "Kelameili",
+          "Xiaotang"
+        ],
+        "topics": [
+          "energy",
+          "soil"
+        ],
+        "advice": [
+          "Check seasonal and station contrasts before pooling error scores.",
+          "汇总误差前先核查季节与站点差异。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2073-4433/13/6/927",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "chang-uav-2020",
+        "cite": "Chang et al.",
+        "year": 2020,
+        "title": "Improvement and Impacts of Forest Canopy Parameters on Noah-MP Land Surface Model from UAV-Based Photogrammetry",
+        "doi": "10.3390/rs12244120",
+        "processes": [
+          "surface-energy-balance",
+          "evapotranspiration-budget",
+          "surface-roughness"
+        ],
+        "schemes": [],
+        "region": [
+          "Dinghushan · canopy geometry",
+          "广东鼎湖山 · 冠层几何参数"
+        ],
+        "design": [
+          "At the Dinghushan forest station, UAV measurements of tree height and canopy radius informed revisions to Noah-MP lookup parameters.",
+          "研究在鼎湖山森林站利用无人机测定树高与冠幅半径，更新 Noah-MP 查表参数。"
+        ],
+        "finding": [
+          "Canopy geometry changes affected latent heat most, with simulated decreases up to 11% near midday and increases up to 15% at night.",
+          "改变冠层几何参数后，潜热通量响应最明显，正午附近模拟值最多下降 11%，夜间最多上升 15%。"
+        ],
+        "scope": [
+          "The reported extrema measure sensitivity to canopy inputs. They cannot establish an improvement in daily ET accuracy.",
+          "报告极值描述冠层输入的敏感性，尚不足以证明日蒸散发精度提升。"
+        ],
+        "tryIt": [
+          "Perturb canopy height and radius separately and plot the diurnal latent heat cycle.",
+          "分别扰动树高和冠幅半径，绘制潜热通量日变化。"
+        ]
+      },
+      "area": {
+        "lon": 112.55,
+        "lat": 23.16,
+        "aliases": [
+          "中国",
+          "China",
+          "鼎湖山",
+          "广东",
+          "华南",
+          "肇庆",
+          "Dinghushan",
+          "Guangdong",
+          "South China",
+          "CN-Din"
+        ],
+        "topics": [
+          "energy",
+          "vegetation"
+        ],
+        "advice": [
+          "Check local canopy geometry before attributing daytime latent heat errors to a physics option.",
+          "将白天潜热偏差归因于物理方案前，先核实当地冠层几何参数。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2072-4292/12/24/4120",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "wu-ncp-2018",
+        "cite": "Wu et al.",
+        "year": 2018,
+        "title": "华北平原地下水灌溉对区域气候影响的数值模拟",
+        "doi": "10.11676/qxxb2018.017",
+        "processes": [
+          "irrigation-trigger",
+          "groundwater-recharge",
+          "surface-energy-balance",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "North China Plain · irrigation",
+          "华北平原 · 地下水灌溉"
+        ],
+        "design": [
+          "The authors implemented dynamic groundwater irrigation in WRF/Noah-MP and compared decade-long runs with and without irrigation over 2001–2010.",
+          "研究在 WRF/Noah-MP 中加入动态地下水灌溉方案，对比 2001–2010 年有、无灌溉两组模拟。"
+        ],
+        "finding": [
+          "During March–September, irrigation increased latent heat and reduced sensible heat. Simulated 2 m air temperature dropped by 0.6–1.0 °C, reducing summer warm bias in irrigated areas.",
+          "3–9 月灌溉使潜热增加、感热减少，模拟 2 m 气温降低 0.6–1.0 ℃，灌溉区夏季暖偏差减弱。"
+        ],
+        "scope": [
+          "The temperature change is a coupled experiment contrast. Irrigation rates and pumping controls are region-specific.",
+          "降温幅度源于耦合试验对比，灌溉量和抽水条件具有区域性。"
+        ],
+        "tryIt": [
+          "Keep meteorological boundary conditions the same and contrast irrigation-season fluxes.",
+          "固定气象边界条件，比较灌溉期水热通量。"
+        ]
+      },
+      "area": {
+        "lon": 116.1,
+        "lat": 36.6,
+        "aliases": [
+          "中国",
+          "China",
+          "华北平原",
+          "华北",
+          "灌溉区",
+          "华北灌区",
+          "North China Plain",
+          "North China",
+          "NCP"
+        ],
+        "topics": [
+          "groundwater",
+          "energy",
+          "soil"
+        ],
+        "advice": [
+          "Evaluate groundwater depletion and cooling jointly when testing irrigation settings.",
+          "检验灌溉设置时，同时评价地下水消耗和降温效应。"
+        ]
+      },
+      "source": "https://html.rhhz.net/qxxb_cn/html/2018017.htm",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "huang-cflc-2022",
+        "cite": "Huang et al.",
+        "year": 2022,
+        "title": "A Methodology to Generate Integrated Land Cover Data for Land Surface Model by Improving Dempster-Shafer Theory",
+        "doi": "10.3390/rs14040972",
+        "processes": [
+          "soil-liquid-water",
+          "soil-properties"
+        ],
+        "schemes": [],
+        "region": [
+          "China · soil moisture network",
+          "中国 · 土壤水分观测网"
+        ],
+        "design": [
+          "Three land cover inputs to Noah-MP were compared against 969 soil moisture stations across China during April–October 2014.",
+          "研究将三套土地覆盖数据输入 Noah-MP，用 2014 年 4–10 月中国 969 个站点的土壤水分观测进行检验。"
+        ],
+        "finding": [
+          "The fused land cover product CFLC yielded the lowest RMSE for 0–10 cm soil moisture. With CFLC, 20.1% of stations still exceeded 0.1 m³/m³ RMSE (Fig. 8).",
+          "融合土地覆盖产品 CFLC 对应的 0–10 cm 土壤水分 RMSE 最低。采用 CFLC 后，仍有 20.1% 的站点 RMSE 超过 0.1 m³/m³（图 8）。"
+        ],
+        "scope": [
+          "This check addresses land cover input and one growing season. Root-zone and winter performance remain unconfirmed.",
+          "检验范围为土地覆盖输入与一个生长季。根区和冬季表现待确认。"
+        ],
+        "tryIt": [
+          "Use the same forcing and physics with each land cover product and compare station errors.",
+          "保持驱动和物理方案一致，逐站比较不同土地覆盖产品的误差。"
+        ]
+      },
+      "area": {
+        "lon": 105,
+        "lat": 35,
+        "aliases": [
+          "中国",
+          "China",
+          "全国",
+          "中国土壤水分",
+          "CFLC",
+          "China Fusion Land Cover",
+          "soil moisture network"
+        ],
+        "topics": [
+          "soil"
+        ],
+        "advice": [
+          "Check site-to-grid land cover agreement before adjusting soil water parameters.",
+          "调整土壤水分参数前，先核查网格与站点的土地覆盖是否一致。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2072-4292/14/4/972",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "nmh-yellow-2025",
+        "cite": "Liu & Yang",
+        "year": 2025,
+        "title": "NMH-CS 3.0: a C# programming language and Windows-system-based ecohydrological model derived from Noah-MP",
+        "doi": "10.5194/gmd-18-3157-2025",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "column-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Yellow River · Lanzhou",
+          "黄河流域 · 兰州站"
+        ],
+        "design": [
+          "A 6 km experiment compared WRF-Hydro/Noah-MP with its routed C# port NMH-CS 3.0. The port was then tested against naturalized discharge at Lanzhou.",
+          "研究在 6 km 网格上比较 WRF-Hydro/Noah-MP 与含汇流的 C# 移植版 NMH-CS 3.0，再以兰州站天然流量检验移植版。"
+        ],
+        "finding": [
+          "The two implementations produced similar state variables with small differences. For NMH-CS, over half of the Lanzhou discharge experiments had correlation above 0.9. The top combination changed with the metric (Fig. 8).",
+          "两种实现的状态变量总体接近，局部存在差异。在 NMH-CS 兰州站流量试验中，超过半数相关系数高于 0.9，优选组合随指标变化（图 8）。"
+        ],
+        "scope": [
+          "The discharge score belongs to the routed port. Performance of standard Noah-MP for the same configurations requires direct verification.",
+          "流量评分属于含汇流的移植版。原版 Noah-MP 的同配置流量表现待核验。"
+        ],
+        "tryIt": [
+          "Compare state variables across implementations before ranking routed-flow experiments.",
+          "先对照两个版本的状态变量，再比较汇流结果排名。"
+        ]
+      },
+      "area": {
+        "lon": 103.83,
+        "lat": 36.06,
+        "aliases": [
+          "中国",
+          "China",
+          "黄河",
+          "黄河流域",
+          "兰州",
+          "黄河上游",
+          "Yellow River",
+          "Huanghe",
+          "Lanzhou",
+          "NMH-CS"
+        ],
+        "topics": [
+          "flow",
+          "runoff"
+        ],
+        "advice": [
+          "Preserve the model version and routing code when using this study to design a Yellow River experiment.",
+          "参考该研究设计黄河试验时，明确记录模式版本和汇流实现。"
+        ]
+      },
+      "source": "https://gmd.copernicus.org/articles/18/3157/2025/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "fei-us-2021",
+        "cite": "Fei et al.",
+        "year": 2021,
+        "title": "Ensemble Skill Gains Obtained From the Multi-Physics Versus Multi-Model Approaches for Continental-Scale Hydrological Simulations",
+        "doi": "10.1029/2020WR028846",
+        "processes": [
+          "run",
+          "stomata",
+          "soil-water-stress",
+          "surface-drag"
+        ],
+        "schemes": [
+          "RUN1",
+          "RUN2",
+          "RUN3",
+          "RUN4"
+        ],
+        "region": [
+          "Contiguous US · 12 River Forecast Center regions",
+          "美国本土 · 12 个河流预报中心辖区"
+        ],
+        "design": [
+          "The authors varied four runoff, two stomatal, three water-stress and two turbulent exchange schemes in Noah-MP v3.6. They compared 48 combinations with three NLDAS models. The runoff schemes were SIMGM, SIMTOP, NOAHR and BATS.",
+          "在 Noah-MP v3.6 中组合 4 种产流、2 种气孔导度、3 种水分胁迫和 2 种湍流交换方案，共 48 组，并与 NLDAS 的 3 个模式比较。产流方案为 SIMGM、SIMTOP、NOAHR 和 BATS。"
+        ],
+        "finding": [
+          "For the annual runoff cycle, BATS ranked first in three regions and last in seven. SIMGM ranked first in six and last in three. Changing runoff physics also changed the ranking of stomatal schemes in several regions (Fig. 6).",
+          "按径流年内变化评价，BATS 在 3 个分区表现最好，在 7 个分区垫底。SIMGM 在 6 个分区表现最好，在 3 个分区垫底。更换产流方案还会改变部分地区气孔导度方案的排序（图 6）。"
+        ],
+        "scope": [
+          "These rankings concern regional runoff seasonality. They cannot establish event peak skill or a universal optimum.",
+          "排序针对区域径流的季节变化，单次洪峰表现和跨区通用最优组合均待确认。"
+        ],
+        "tryIt": [
+          "Compare RUN4 and RUN1 with matched forcing, then switch stomatal conductance under each and check whether their ranking reverses.",
+          "先用相同驱动对比 RUN4 和 RUN1，再分别改变气孔导度方案，检查排序是否反转。"
+        ]
+      },
+      "area": {
+        "lon": -99,
+        "lat": 38.5,
+        "aliases": [
+          "美国本土",
+          "美国",
+          "CONUS",
+          "United States",
+          "contiguous US",
+          "conterminous US",
+          "River Forecast Centers",
+          "河流预报中心"
+        ],
+        "topics": [
+          "runoff"
+        ],
+        "advice": [
+          "Compare the seasonal cycle and year-to-year departures separately. Check error correlations before averaging members.",
+          "分开评价年内变化和年际异常。成员平均前先检验误差相关性。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2020WR028846",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "ma-conus-2017",
+        "cite": "Ma et al.",
+        "year": 2017,
+        "title": "A Systematic Evaluation of Noah-MP in Simulating Land-Atmosphere Energy, Water, and Carbon Exchanges Over the Continental United States",
+        "doi": "10.1002/2017JD027597",
+        "processes": [
+          "run",
+          "dynamic-vegetation",
+          "evapotranspiration-budget",
+          "leaf-photosynthesis"
+        ],
+        "schemes": [],
+        "region": [
+          "Contiguous US · 18 hydrologic regions",
+          "美国本土 · 18 个水文分区"
+        ],
+        "design": [
+          "Noah-MP estimates were compared with USGS monthly runoff and other reference products across 18 HUC2 regions. Vegetation experiments used a dynamic canopy or prescribed leaf area index.",
+          "在 18 个二级水文分区，利用 USGS 月径流和其他参照产品评价 Noah-MP，并对比动态植被与给定叶面积指数两种设置。"
+        ],
+        "finding": [
+          "In 1982–2008, monthly runoff NSE exceeded 0.6 in 13 regions. Across the domain, prescribing seasonal leaf area reduced the relative ET bias from +22% to +4%.",
+          "1982—2008 年，13 个分区的月径流 NSE 超过 0.6。改用给定的叶面积指数季节变化后，整个区域的蒸散发相对偏差从 +22% 降至 +4%。"
+        ],
+        "scope": [
+          "Regional monthly runoff averages cannot determine daily flood timing. The ET comparison depends on the reference product.",
+          "区域月平均径流无法确定日尺度洪峰时间。蒸散发评价受参照产品影响。"
+        ],
+        "tryIt": [
+          "Hold runoff physics constant and vary vegetation dynamics. Track spring ET and runoff bias together.",
+          "固定产流方案，改变植被动态设置，同时跟踪春季蒸散发和径流偏差。"
+        ]
+      },
+      "area": {
+        "lon": -99,
+        "lat": 38.5,
+        "aliases": [
+          "美国本土",
+          "美国",
+          "CONUS",
+          "United States",
+          "contiguous US",
+          "conterminous US",
+          "HUC2",
+          "美国水文分区"
+        ],
+        "topics": [
+          "runoff",
+          "et",
+          "vegetation"
+        ],
+        "advice": [
+          "For regional water balance, verify vegetation seasonality alongside runoff. A good runoff score can coexist with ET bias.",
+          "区域水量平衡评价中应同时核对植被季节性和径流。径流表现较好时仍可能存在蒸散发偏差。"
+        ]
+      },
+      "source": "https://repository.library.noaa.gov/view/noaa/63516/noaa_63516_DS1.pdf",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "cai-nldas-2014",
+        "cite": "Cai et al.",
+        "year": 2014,
+        "title": "Assessment of simulated water balance from Noah, Noah-MP, CLM, and VIC over CONUS using the NLDAS test bed",
+        "doi": "10.1002/2014JD022113",
+        "processes": [
+          "soil-liquid-water",
+          "evapotranspiration-budget",
+          "run",
+          "column-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Contiguous US · NLDAS test bed",
+          "美国本土 · NLDAS 试验区"
+        ],
+        "design": [
+          "The same NLDAS-2 forcing drove Noah, Noah-MP, CLM4 and VIC. The authors evaluated soil moisture, ET, water storage and streamflow against common observations.",
+          "用同一套 NLDAS-2 数据驱动 Noah、Noah-MP、CLM4 和 VIC，采用统一观测评价土壤水分、蒸散发、陆地储水和河流流量。"
+        ],
+        "finding": [
+          "Noah-MP ranked highest for soil moisture but its spring ET rose too quickly. CLM4 ranked first for ET and VIC for streamflow.",
+          "Noah-MP 的土壤水分表现最好，但春季蒸散发增长过快。蒸散发和河流流量表现最好的分别是 CLM4 和 VIC。"
+        ],
+        "scope": [
+          "The comparison ranks complete land models. The VIC result does not identify a preferred runoff switch inside Noah-MP.",
+          "比较对象为完整陆面模式。VIC 的流量表现不能用于确定 Noah-MP 内部的优选产流开关。"
+        ],
+        "tryIt": [
+          "Compare the springtime rise in ET with the drawdown of soil water under identical forcing.",
+          "固定气象驱动，比较春季蒸散发增幅和土壤水分消耗。"
+        ]
+      },
+      "area": {
+        "lon": -99,
+        "lat": 38.5,
+        "aliases": [
+          "美国本土",
+          "美国",
+          "CONUS",
+          "United States",
+          "contiguous US",
+          "conterminous US",
+          "NLDAS",
+          "NLDAS-2"
+        ],
+        "topics": [
+          "soil",
+          "et",
+          "flow"
+        ],
+        "advice": [
+          "Choose the target variable first. Check the full seasonal cycle rather than a single annual score.",
+          "先确定评价变量，再核查完整的季节变化及全年评分。"
+        ]
+      },
+      "source": "https://www.pnnl.gov/publications/assessment-simulated-water-balance-noah-noah-mp-clm-and-vic-over-conus-using-nldas",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "cai-mississippi-2014",
+        "cite": "Cai et al.",
+        "year": 2014,
+        "title": "Hydrological evaluation of the Noah-MP land surface model for the Mississippi River Basin",
+        "doi": "10.1002/2013JD020792",
+        "processes": [
+          "run",
+          "groundwater-recharge",
+          "soil-properties",
+          "soil-liquid-water",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Mississippi River Basin, US",
+          "美国密西西比河流域"
+        ],
+        "design": [
+          "Noah-MP and Noah were driven at 1/8° with NLDAS-2. Reference data included USGS discharge and groundwater, SCAN soil moisture, AmeriFlux ET and GRACE storage anomalies.",
+          "用 1/8° NLDAS-2 驱动比较 Noah-MP 和 Noah。参照数据包括 USGS 流量与地下水、SCAN 土壤水分、AmeriFlux 蒸散发和 GRACE 储水异常。"
+        ],
+        "finding": [
+          "Noah-MP improved runoff and groundwater estimates relative to Noah. Its upper two soil layers agreed with SCAN at 0–10 and 10–40 cm. Domain-wide spin-up took 34 years for water table depth, 11 for runoff and 8 for total soil water (Fig. 3).",
+          "相对 Noah，Noah-MP 改善了径流和地下水模拟，0—10 cm 和 10—40 cm 两层土壤水分与 SCAN 观测一致。全区地下水埋深达到稳定需要 34 年，径流需 11 年，整柱土壤水分需 8 年（图 3）。"
+        ],
+        "scope": [
+          "The reported spin-up is specific to this domain and setup. Several physical processes changed between models.",
+          "预热年限取决于研究区和模型设置。模式间有多个物理过程同时改变。"
+        ],
+        "tryIt": [
+          "Before ranking runoff schemes, compare initial and final deep storage across repeated forcing cycles.",
+          "比较径流方案前，在重复驱动周期中核查深层储水的期初、期末差异。"
+        ]
+      },
+      "area": {
+        "lon": -91.5,
+        "lat": 38.2,
+        "aliases": [
+          "密西西比河",
+          "密西西比",
+          "密西西比河流域",
+          "Mississippi Basin",
+          "Mississippi River Basin",
+          "Mississippi River",
+          "美国",
+          "United States"
+        ],
+        "topics": [
+          "runoff",
+          "flow",
+          "groundwater",
+          "soil",
+          "et"
+        ],
+        "advice": [
+          "Check deep storage convergence first, then test sensitivity to saturated hydraulic conductivity.",
+          "先检验深层储水是否趋稳，再考察饱和导水率敏感性。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/abs/10.1002/2013JD020792",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "bass-west-2023",
+        "cite": "Bass et al.",
+        "year": 2023,
+        "title": "Achieving Realistic Runoff in the Western United States with a Land Surface Model Forced by Dynamically Downscaled Meteorology",
+        "doi": "10.1175/JHM-D-22-0047.1",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "atmospheric-forcing"
+        ],
+        "schemes": [],
+        "region": [
+          "Western US · 586 basins",
+          "美国西部 · 586 个流域"
+        ],
+        "design": [
+          "Using 9 km ERA5 forcing downscaled by WRF, the authors selected Noah-MP physics, calibrated parameters and transferred them to ungauged basins. Daily flow evaluations covered 1954–2021.",
+          "利用 WRF 降尺度的 9 km ERA5 驱动，选择 Noah-MP 物理方案、率定参数并向无资料流域移用。日流量评价覆盖 1954—2021 年。"
+        ],
+        "finding": [
+          "Across the 586 basins with daily natural flow records, streamflow bias fell from 24.2% to 4.4% and median daily NSE rose from 0.12 to 0.36.",
+          "在有天然日流量资料的 586 个流域，流量偏差从 24.2% 降至 4.4%，日流量 NSE 中位数从 0.12 升至 0.36。"
+        ],
+        "scope": [
+          "The improvement includes configuration and calibration. It does not quantify the effect of a single runoff option.",
+          "改进来自模型配置和参数率定等多个环节，单个产流开关的贡献待确认。"
+        ],
+        "tryIt": [
+          "Compare default and calibrated parameters within each runoff scheme before transferring them between basins.",
+          "在各产流方案内分别比较默认参数和率定参数，再跨流域移用。"
+        ]
+      },
+      "area": {
+        "lon": -115.5,
+        "lat": 41.8,
+        "aliases": [
+          "美国西部",
+          "美西",
+          "western US",
+          "western United States",
+          "WUS"
+        ],
+        "topics": [
+          "runoff",
+          "flow"
+        ],
+        "advice": [
+          "Validate transfer to withheld basins and report daily and monthly scores separately.",
+          "用未参与率定的流域检验参数移用，分开报告日尺度与月尺度表现。"
+        ]
+      },
+      "source": "https://journals.ametsoc.org/view/journals/hydr/24/2/JHM-D-22-0047.1.xml",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "nie-high-plains-2018",
+        "cite": "Nie et al.",
+        "year": 2018,
+        "title": "Groundwater Withdrawals Under Drought: Reconciling GRACE and Land Surface Models in the United States High Plains Aquifer",
+        "doi": "10.1029/2017WR022178",
+        "processes": [
+          "irrigation-method",
+          "groundwater-recharge",
+          "column-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "High Plains Aquifer, US",
+          "美国高平原含水层"
+        ],
+        "design": [
+          "An extended Noah-MP represented groundwater pumping for irrigation and monthly vegetation cover changes during drought. GRACE storage and well records supplied independent constraints.",
+          "研究在 Noah-MP 中加入地下水抽灌和逐月植被覆盖变化，用 GRACE 储水和井水位资料约束干旱期模拟。"
+        ],
+        "finding": [
+          "Adding pumping improved agreement with GRACE and wells in the southern High Plains, including Texas and Kansas. Results varied in Nebraska. The simulated withdrawal magnitude still disagreed with USGS records.",
+          "加入抽灌后，高平原南部包括得克萨斯和堪萨斯的储水及地下水消耗模拟更接近观测。内布拉斯加的结果不一致，模拟取水量与 USGS 资料仍有差异。"
+        ],
+        "scope": [
+          "The authors used a modified pumping routine. A standard irrigation switch alone cannot reproduce the experiment.",
+          "研究修改了抽水过程。仅改变常规灌溉开关无法复现该试验。"
+        ],
+        "tryIt": [
+          "Compare simulations with and without pumping under the same drought forcing. Check storage decline against water withdrawals.",
+          "在相同干旱驱动下，比较有无抽灌时的储水下降量，并对照实际取水量。"
+        ]
+      },
+      "area": {
+        "lon": -101,
+        "lat": 38,
+        "aliases": [
+          "高平原含水层",
+          "美国高平原",
+          "堪萨斯",
+          "内布拉斯加",
+          "得克萨斯",
+          "德克萨斯",
+          "High Plains",
+          "High Plains Aquifer",
+          "HPA",
+          "Kansas",
+          "Nebraska",
+          "Texas"
+        ],
+        "topics": [
+          "groundwater"
+        ],
+        "advice": [
+          "Constrain groundwater storage and irrigation withdrawals separately, especially where groundwater sustains irrigation.",
+          "在依赖地下水灌溉的地区，分别用储水量和灌溉取水资料约束模型。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2017WR022178",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "pilotto-amazon-2015",
+        "cite": "Pilotto et al.",
+        "year": 2015,
+        "title": "Comparisons of the Noah-MP land surface model simulations with measurements of forest and crop sites in Amazonia",
+        "doi": "10.1007/s00703-015-0399-8",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "soil-liquid-water",
+          "soil-snow-heat",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Amazonia · forest and cropland sites",
+          "亚马孙地区 · 森林与农田站点"
+        ],
+        "design": [
+          "Tower measurements at an Amazon forest site and a cropland site were used to evaluate Noah-MP soil and surface energy simulations. The study also assessed runoff by land cover.",
+          "研究利用亚马孙地区森林和农田两个通量塔站点评价 Noah-MP 的土壤与地表能量模拟，并比较不同下垫面的径流。"
+        ],
+        "finding": [
+          "Both sites showed a cold soil temperature bias. The seasonal surface runoff pattern was captured at both, but cropland baseflow was poorly simulated. Total runoff agreed better at the forest site.",
+          "两站土壤温度均偏低。模型再现了两站地表径流的季节变化，但农田基流模拟较差，森林站总径流更接近观测。"
+        ],
+        "scope": [
+          "These two sites cannot establish a ranking for the whole Amazon basin. The point marks the region only.",
+          "两个站点无法确定整个亚马孙流域的方案排序。地图点仅标记大致区域。"
+        ],
+        "tryIt": [
+          "Compare surface runoff and baseflow separately under forest and cropland conditions.",
+          "分别比较森林与农田的地表径流和基流。"
+        ]
+      },
+      "area": {
+        "lon": -60,
+        "lat": -5,
+        "aliases": [
+          "亚马孙",
+          "亚马逊",
+          "亚马孙地区",
+          "亚马孙雨林",
+          "Amazon",
+          "Amazonia",
+          "Amazon forest",
+          "南美",
+          "巴西",
+          "Brazil"
+        ],
+        "topics": [
+          "runoff",
+          "soil",
+          "energy"
+        ],
+        "advice": [
+          "Check baseflow separately even when the seasonal surface runoff cycle is reproduced.",
+          "即使地表径流季节变化合理，也需单独核对基流。"
+        ]
+      },
+      "source": "https://www.ccst.inpe.br/publicacao/comparisons-of-the-noah-mp-land-surface-model-simulations-with-measurements-of-forest-and-crop-sites-in-amazonia/",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "niu-sleepers-2011",
+        "cite": "Niu et al.",
+        "year": 2011,
+        "title": "The community Noah land surface model with multiparameterization options (Noah-MP): 1. Model description and evaluation with local-scale measurements",
+        "doi": "10.1029/2010JD015139",
+        "processes": [
+          "snow-accumulation",
+          "snow-melt-refreeze",
+          "frozen-permeability",
+          "run",
+          "ptp"
+        ],
+        "schemes": [
+          "PTP3"
+        ],
+        "region": [
+          "Sleepers River W-3, Vermont, US",
+          "美国佛蒙特州 · 斯利珀斯河 W-3 子流域"
+        ],
+        "design": [
+          "At the 8.4 km² W-3 catchment, Noah-MP and Noah V3 were evaluated against snow depth, snow water equivalent (SWE) and discharge observations. The local experiment applied a freezing-point precipitation threshold.",
+          "研究在 8.4 km² 的 W-3 子流域，利用雪深、雪水当量及流量观测比较 Noah-MP 和 Noah V3。当地试验以冰点为雨雪划分阈值。"
+        ],
+        "finding": [
+          "Noah-MP better reproduced SWE during accumulation and melt. The authors linked improved peak and recession behavior to greater frozen-soil permeability.",
+          "Noah-MP 对积累期和消融期雪水当量的模拟均有改善。作者将径流峰值和退水过程的改善与更高的冻土透水性联系起来。"
+        ],
+        "scope": [
+          "The two models differ in several processes. The threshold identifies this setup, with no claim that it is optimal. The map shows the Vermont evaluation only.",
+          "两种模式有多项物理过程差异。冰点阈值是该试验设置，是否最优待确认。地图仅标记佛蒙特州试验。"
+        ],
+        "tryIt": [
+          "Keep precipitation partitioning fixed and compare melt timing and drainage under different frozen-soil permeability assumptions.",
+          "固定雨雪划分，改变冻土透水性假设，比较融雪时间与排水。"
+        ]
+      },
+      "area": {
+        "lon": -72.42,
+        "lat": 44.43,
+        "aliases": [
+          "佛蒙特",
+          "斯利珀斯河",
+          "Sleepers River",
+          "Sleepers",
+          "Vermont",
+          "W-3"
+        ],
+        "topics": [
+          "snow",
+          "runoff",
+          "flow"
+        ],
+        "advice": [
+          "Check SWE and recession behavior together to separate snow storage errors from frozen-soil infiltration errors.",
+          "同时核查雪水当量和退水过程，区分积雪储量与冻土入渗误差。"
+        ]
+      },
+      "source": "https://www.jsg.utexas.edu/noah-mp/files/Niupaper2011.pdf",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "he-wus-2019",
+        "cite": "He et al.",
+        "year": 2019,
+        "title": "Can Convection-Permitting Modeling Provide Decent Precipitation for Offline High-Resolution Snowpack Simulations Over Mountains?",
+        "doi": "10.1029/2019JD030823",
+        "processes": [
+          "atmospheric-forcing",
+          "snow-accumulation",
+          "snow-melt-refreeze"
+        ],
+        "schemes": [],
+        "region": [
+          "Western US mountains · SNOTEL",
+          "美国西部山区 · SNOTEL 站网"
+        ],
+        "design": [
+          "Offline Noah-MP experiments at 4 km compared precipitation products against SNOTEL peak snow water equivalent (SWE) and peak dates during water year 2013.",
+          "2013 水文年，研究以不同降水产品驱动 4 km 离线 Noah-MP，用 SNOTEL 观测评价雪水当量峰值及其出现日期。"
+        ],
+        "finding": [
+          "For the western mountains as a whole, WRF precipitation produced the smallest peak SWE bias, about −64 mm. The simulated peak was roughly five days early. PRISM performed better in interior mountains.",
+          "美国西部山区整体上，WRF 降水驱动下的雪水当量峰值偏差最小，约为 −64 mm，峰值约提前 5 天出现。内陆山区采用 PRISM 的表现更好。"
+        ],
+        "scope": [
+          "The result concerns a single water year and fixed physics. Snow storage peaks and river flood peaks require different observations.",
+          "结果基于一个水文年和固定物理设置。积雪储量峰值与河道洪峰需分别观测验证。"
+        ],
+        "tryIt": [
+          "Hold the snow physics fixed and switch precipitation inputs before changing snow parameters.",
+          "先固定积雪物理设置，更换降水输入，再调整积雪参数。"
+        ]
+      },
+      "area": {
+        "lon": -115.5,
+        "lat": 41.8,
+        "aliases": [
+          "美国西部",
+          "美西",
+          "western US",
+          "western United States",
+          "WUS",
+          "美国西部山区",
+          "SNOTEL",
+          "western US mountains"
+        ],
+        "topics": [
+          "snow"
+        ],
+        "advice": [
+          "Evaluate peak SWE amount and timing separately for coastal and interior ranges.",
+          "对沿海及内陆山地分别评价雪水当量峰值大小和出现日期。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2019jd030823",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "abolafia-turbulence-2021",
+        "cite": "Abolafia-Rosenzweig et al.",
+        "year": 2021,
+        "title": "Implementation and Evaluation of a Unified Turbulence Parameterization Throughout the Canopy and Roughness Sublayer in Noah-MP Snow Simulations",
+        "doi": "10.1029/2021MS002665",
+        "processes": [
+          "surface-drag",
+          "surface-energy-balance",
+          "snow-melt-refreeze"
+        ],
+        "schemes": [],
+        "region": [
+          "Western US · 647 SNOTEL stations",
+          "美国西部 · 647 个 SNOTEL 站点"
+        ],
+        "design": [
+          "Daily snow water equivalent (SWE) at 647 stations tested standard Monin–Obukhov turbulence against an extension for the canopy and roughness sublayer. Two AmeriFlux sites informed the energy budget analysis.",
+          "研究用 647 站每日雪水当量对比常规莫宁–奥布霍夫方案与考虑冠层和粗糙子层的扩展方案，并用两个 AmeriFlux 站分析能量平衡。"
+        ],
+        "finding": [
+          "The extension reduced SWE RMSE at about 65% of sites (64% in the abstract, 65% in the text for Fig. 4a) and raised correlation at 69%. Closed shrublands showed the largest gains and deciduous broadleaf forest the largest declines.",
+          "采用扩展方案后，约 65% 的站点雪水当量均方根误差降低（摘要为 64%，正文图 4a 说明为 65%），69% 的站点相关系数提高。郁闭灌丛改善最多，落叶阔叶林退化最大。"
+        ],
+        "scope": [
+          "The percentages count sites with improvements. They do not measure the percentage reduction in error. The extension is specific to this study.",
+          "百分比表示指标改善的站点占比。误差本身的降幅需另查。扩展方案为论文中的实现。"
+        ],
+        "tryIt": [
+          "Compare the melt period by vegetation class and inspect turbulent heat fluxes over the snow surface.",
+          "按植被类型比较消融期，检查雪面湍流热通量。"
+        ]
+      },
+      "area": {
+        "lon": -115.5,
+        "lat": 41.8,
+        "aliases": [
+          "美国西部",
+          "美西",
+          "western US",
+          "western United States",
+          "WUS",
+          "SNOTEL",
+          "美国西部积雪站"
+        ],
+        "topics": [
+          "snow",
+          "energy"
+        ],
+        "advice": [
+          "Stratify the evaluation by canopy cover before comparing surface exchange schemes.",
+          "先按冠层覆盖情况分组，再比较地表交换方案。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2021MS002665",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "abolafia-albedo-2022",
+        "cite": "Abolafia-Rosenzweig et al.",
+        "year": 2022,
+        "title": "Evaluation and Optimization of Snow Albedo Scheme in Noah-MP Land Surface Model Using In Situ Spectral Observations in the Colorado Rockies",
+        "doi": "10.1029/2022MS003141",
+        "processes": [
+          "albedo",
+          "surface-shortwave-budget",
+          "snow-grain-aging"
+        ],
+        "schemes": [
+          "ALBEDO1"
+        ],
+        "region": [
+          "Colorado Rockies · Senator Beck and East River",
+          "科罗拉多落基山 · Senator Beck 与 East River"
+        ],
+        "design": [
+          "Visible and near-infrared albedo observations at Colorado sites constrained the BATS snow albedo parameters in Noah-MP.",
+          "研究依据科罗拉多站点可见光与近红外反照率观测，约束 Noah-MP 中 BATS 积雪反照率方案的参数。"
+        ],
+        "finding": [
+          "In both bands, the mean daily span across parameter combinations exceeded 0.45 in albedo. Optimization reduced fresh-snow bias and better captured albedo decay.",
+          "在两个波段中，参数组合间反照率的每日极差平均均超过 0.45。优化后，新雪反照率偏差减小，反照率衰减过程更接近观测。"
+        ],
+        "scope": [
+          "The spread comes from varying parameters within BATS. The study does not rank all albedo schemes or demonstrate improved streamflow.",
+          "离散程度来自 BATS 内部参数变化。其他反照率方案的排序及河流流量是否改善均待确认。"
+        ],
+        "tryIt": [
+          "With BATS fixed, vary fresh-snow reflectance and decay separately. Compare absorbed shortwave radiation through melt.",
+          "固定 BATS，分别改变新雪反照率和衰减参数，对比消融期吸收的短波辐射。"
+        ]
+      },
+      "area": {
+        "lon": -107.5,
+        "lat": 38.7,
+        "aliases": [
+          "科罗拉多落基山",
+          "科罗拉多州",
+          "Colorado Rockies",
+          "Senator Beck",
+          "East River",
+          "落基山脉"
+        ],
+        "topics": [
+          "snow",
+          "energy"
+        ],
+        "advice": [
+          "Use separate observations of fresh snow and aged snow to constrain initial albedo and its evolution.",
+          "用新雪和老化积雪观测分别约束初始反照率与后续变化。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2022MS003141",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "minder-new-york-2025",
+        "cite": "Minder et al.",
+        "year": 2025,
+        "title": "Evaluating and Improving Snow in the National Water Model, Using Observations from the New York State Mesonet",
+        "doi": "10.1175/JHM-D-24-0057.1",
+        "processes": [
+          "ptp",
+          "albedo",
+          "snow-accumulation",
+          "snow-melt-refreeze"
+        ],
+        "schemes": [
+          "PTP1",
+          "PTP3"
+        ],
+        "region": [
+          "New York State Mesonet, US",
+          "美国纽约州 · 中尺度气象站网"
+        ],
+        "design": [
+          "For the 2019–20 and 2020–21 snow seasons, the authors compared Noah-MP point runs with distributed National Water Model runs. Tests included Jordan and a 0 °C rain–snow threshold.",
+          "研究比较了 2019—2020 和 2020—2021 两个雪季的 Noah-MP 单点模拟与美国国家水文模型分布式模拟，测试了 Jordan 和 0 °C 雨雪阈值等设置。"
+        ],
+        "finding": [
+          "Changing precipitation phase reduced excess snow accumulation at points. Faster albedo decay improved local ablation. Distributed experiments showed no clear improvement in snow water equivalent or streamflow.",
+          "更换降水相态划分方法后，单点积雪累积偏多的问题得到缓解。加快反照率衰减改善了局地消融模拟。分布式雪水当量和流量表现未见明确改善。"
+        ],
+        "scope": [
+          "Meteorological forcing, land cover and other hydrological processes complicate transfer from points to a distributed model.",
+          "气象驱动、土地覆盖和其他水文过程都会影响单点改进向分布式模型的迁移。"
+        ],
+        "tryIt": [
+          "Compare PTP1 and PTP3 first. Then vary albedo decay and evaluate accumulation and melt separately.",
+          "先比较 PTP1 和 PTP3，再改变反照率衰减速度，分开评价积累与消融。"
+        ]
+      },
+      "area": {
+        "lon": -75.5,
+        "lat": 42.95,
+        "aliases": [
+          "纽约州",
+          "纽约",
+          "New York",
+          "New York State Mesonet",
+          "NYSM"
+        ],
+        "topics": [
+          "snow",
+          "flow"
+        ],
+        "advice": [
+          "Check snow station improvements against distributed SWE and streamflow before adopting the change.",
+          "先用分布式雪水当量和流量核对单站改进，再决定是否调整区域设置。"
+        ]
+      },
+      "source": "https://journals.ametsoc.org/view/journals/hydr/26/1/JHM-D-24-0057.1.xml",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "liu-crop-2016",
+        "cite": "Liu et al.",
+        "year": 2016,
+        "title": "Noah-MP-Crop: Introducing dynamic crop growth in the Noah-MP land surface model",
+        "doi": "10.1002/2016JD025597",
+        "processes": [
+          "crop",
+          "crop-development-carbon",
+          "dynamic-vegetation",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "US Midwest · Bondville and Mead",
+          "美国中西部 · 邦德维尔与米德"
+        ],
+        "design": [
+          "Noah-MP-Crop introduced maize and soybean growth and planting dates. Field observations were compared with dynamic vegetation and prescribed leaf area index (LAI) experiments.",
+          "Noah-MP-Crop 引入玉米、大豆生长过程和播种日期。研究用农田观测对照动态植被和给定叶面积指数试验。"
+        ],
+        "finding": [
+          "Crop-specific phenology improved leaf area and biomass estimates. Heat fluxes improved especially early in the growing season, when the previous model produced excessive leaf area.",
+          "区分作物物候后，叶面积和生物量模拟得到改善。原模型在生长初期叶面积偏高，这一阶段热通量改善尤为明显。"
+        ],
+        "scope": [
+          "These are field-scale results for two crops. Transfer to other crops or planting calendars requires local data.",
+          "这是两种作物的田间尺度结果。其他作物和播种制度需用当地资料检验。"
+        ],
+        "tryIt": [
+          "Compare leaf area trajectories, then inspect sensible and latent heat partitioning early in the growing season.",
+          "先比较叶面积变化，再检查生长初期感热和潜热分配。"
+        ]
+      },
+      "area": {
+        "lon": -96.48,
+        "lat": 41.17,
+        "aliases": [
+          "Mead",
+          "米德",
+          "Bondville",
+          "邦德维尔",
+          "伊利诺伊",
+          "内布拉斯加",
+          "Nebraska",
+          "Illinois",
+          "US Midwest",
+          "美国中西部"
+        ],
+        "topics": [
+          "vegetation",
+          "energy"
+        ],
+        "advice": [
+          "Constrain planting dates and canopy development before attributing heat flux errors to surface exchange.",
+          "先核对播期和冠层发育，再判断热通量偏差是否与地表交换有关。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016JD025597",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "liu-root-2020",
+        "cite": "Liu et al.",
+        "year": 2020,
+        "title": "Implementing Dynamic Rooting Depth for Improved Simulation of Soil Moisture and Land Surface Feedbacks in Noah-MP-Crop",
+        "doi": "10.1029/2019MS001786",
+        "processes": [
+          "crop",
+          "soil-liquid-water",
+          "soil-water-stress",
+          "evapotranspiration-budget",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "US Midwest · Bondville and Mead",
+          "美国中西部 · 邦德维尔与米德"
+        ],
+        "design": [
+          "At two Midwestern cropland sites, the authors tested fixed and seasonally varying rooting depths in Noah-MP-Crop against soil moisture and surface heat fluxes.",
+          "在美国中西部两个农田站点，研究用土壤水分和地表热通量观测对比 Noah-MP-Crop 的固定与动态根深设置。"
+        ],
+        "finding": [
+          "For soybeans at Mead in June, dynamic roots reduced sensible heat MAE by 52% to 35.1 W m⁻². Daytime latent heat MAE fell by 41% to 78.0 W m⁻² (Table 2).",
+          "米德大豆站 6 月，动态根深使感热平均绝对误差下降 52%，降至 35.1 W m⁻²。白天潜热平均绝对误差下降 41%，降至 78.0 W m⁻²（表 2）。"
+        ],
+        "scope": [
+          "These numbers apply to one site, crop and month. Bondville showed a different seasonal pattern.",
+          "数值限于特定站点、作物和月份。邦德维尔的改善时段有所不同。"
+        ],
+        "tryIt": [
+          "Change the depth available for root water uptake and track soil water stress and latent heat through crop development.",
+          "改变根系可吸水深度，跟踪作物发育过程中的水分胁迫和潜热。"
+        ]
+      },
+      "area": {
+        "lon": -96.48,
+        "lat": 41.17,
+        "aliases": [
+          "Mead",
+          "米德",
+          "Bondville",
+          "邦德维尔",
+          "伊利诺伊",
+          "内布拉斯加",
+          "Nebraska",
+          "Illinois",
+          "US Midwest",
+          "美国中西部"
+        ],
+        "topics": [
+          "soil",
+          "energy",
+          "vegetation"
+        ],
+        "advice": [
+          "Evaluate rooting depth by growth stage using soil moisture profiles and heat fluxes together.",
+          "按生育阶段结合土壤水分剖面和热通量评价根深设置。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2019MS001786",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "zhang-irrigation-2020",
+        "cite": "Zhang et al.",
+        "year": 2020,
+        "title": "Joint Modeling of Crop and Irrigation in the central United States Using the Noah-MP Land Surface Model",
+        "doi": "10.1029/2020MS002159",
+        "processes": [
+          "crop",
+          "irrigation-trigger",
+          "crop-development-carbon"
+        ],
+        "schemes": [],
+        "region": [
+          "Central US · Lower Mississippi irrigation comparison",
+          "美国中部 · 密西西比河下游灌溉评估"
+        ],
+        "design": [
+          "Noah-MP-Crop simulations compared uniform and state-specific planting and harvest dates. The authors checked irrigation against USGS water use data in Nebraska and the lower Mississippi basin.",
+          "研究利用 Noah-MP-Crop 比较统一与分州播种、收获日期，并用 USGS 用水资料评价内布拉斯加和密西西比河下游的灌溉量。"
+        ],
+        "finding": [
+          "For the lower Mississippi, state-specific dates reduced irrigation RMSE from 29.67 to 26.24 mm and raised R² from 0.89 to 0.92 (Fig. 9).",
+          "在密西西比河下游，分州设置播收日期后，灌溉量均方根误差从 29.67 降至 26.24 mm，R² 从 0.89 升至 0.92（图 9）。"
+        ],
+        "scope": [
+          "The numerical comparison concerns irrigation amounts in the lower Mississippi only. It does not validate runoff or crop yield in every state.",
+          "这些数值仅对应密西西比河下游灌溉量，不能用于判断各州径流或产量表现。"
+        ],
+        "tryIt": [
+          "Hold the irrigation rule fixed and compare simulated water demand under different planting calendars.",
+          "固定灌溉规则，比较不同播种日历下的模拟需水量。"
+        ]
+      },
+      "area": {
+        "lon": -91,
+        "lat": 34.5,
+        "aliases": [
+          "美国中部",
+          "密西西比河下游",
+          "内布拉斯加",
+          "Lower Mississippi River Basin",
+          "Lower Mississippi",
+          "Nebraska",
+          "US Corn Belt",
+          "美国玉米带",
+          "Central US"
+        ],
+        "topics": [
+          "vegetation"
+        ],
+        "advice": [
+          "Check crop calendars against regional management records before adjusting irrigation thresholds.",
+          "调整灌溉阈值前先根据当地管理记录核对播收日历。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2020MS002159",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "chen-aspen-2016",
+        "cite": "Chen et al.",
+        "year": 2016,
+        "title": "The incorporation of an organic soil layer in the Noah-MP land surface model and its evaluation over a boreal aspen forest",
+        "doi": "10.5194/acp-16-8375-2016",
+        "processes": [
+          "soil-properties",
+          "soil-snow-heat",
+          "soil-liquid-water",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Old Aspen, Saskatchewan, Canada",
+          "加拿大萨斯喀彻温省 · Old Aspen 站"
+        ],
+        "design": [
+          "Observations at the BERMS Old Aspen site were used to test the effect of explicitly adding a forest-floor organic soil layer in Noah-MP.",
+          "研究利用 BERMS 的 Old Aspen 森林站观测，检验在 Noah-MP 中显式加入林下有机土层的影响。"
+        ],
+        "finding": [
+          "Adding organic soil improved the seasonal temperature cycle below 10 cm and soil moisture at 40–100 cm. Spring sensible and latent heat fluxes also improved, particularly in wet years.",
+          "加入有机土层后，10 cm 以下的土温季节变化及 40—100 cm 土壤水分模拟改善。春季感热与潜热也更接近观测，湿润年尤其明显。"
+        ],
+        "scope": [
+          "This was a site-specific modification for a boreal forest. Its value in other vegetation and soil types remains unconfirmed.",
+          "该改动在北方森林单站检验，其他植被与土壤类型下的适用性待确认。"
+        ],
+        "tryIt": [
+          "Compare soil profiles with and without the organic layer and inspect spring thaw timing before comparing fluxes.",
+          "比较有无有机层的土壤剖面，先核对春季解冻时间，再比较热通量。"
+        ]
+      },
+      "area": {
+        "lon": -106.2,
+        "lat": 53.7,
+        "aliases": [
+          "加拿大",
+          "加拿大草原省",
+          "萨斯喀彻温",
+          "北方森林",
+          "Canada",
+          "Saskatchewan",
+          "BERMS",
+          "Old Aspen",
+          "SK-OAS"
+        ],
+        "topics": [
+          "soil",
+          "energy"
+        ],
+        "advice": [
+          "Check the local organic layer thickness and compare moisture and temperature by depth.",
+          "核对有机层厚度，按深度分别比较土壤水分和温度。"
+        ]
+      },
+      "source": "https://acp.copernicus.org/articles/16/8375/2016/",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "martinez-la-plata-2016",
+        "cite": "Martinez et al.",
+        "year": 2016,
+        "title": "Effects of a Groundwater Scheme on the Simulation of Soil Moisture and Evapotranspiration over Southern South America",
+        "doi": "10.1175/JHM-D-16-0051.1",
+        "processes": [
+          "groundwater-recharge",
+          "subsurface-runoff",
+          "soil-liquid-water",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Southern South America · La Plata and Amazon regions",
+          "南美洲南部 · 拉普拉塔与亚马孙部分地区"
+        ],
+        "design": [
+          "At 20 km, the authors compared free drainage, SIMGM and Miguez-Macho and Fan (MMF) groundwater physics. A 5 km experiment tested how resolution changed the MMF response.",
+          "研究在 20 km 网格比较自由排水、SIMGM 和 Miguez-Macho 与 Fan（MMF）地下水方案，并以 5 km 试验检验分辨率对 MMF 响应的影响。"
+        ],
+        "finding": [
+          "MMF brought seasonal water storage amplitudes closer to GRACE in parts of the Amazon and east-central Brazil. Groundwater increased simulated ET more strongly at 5 km than at 20 km in the La Plata basin.",
+          "在亚马孙部分地区和巴西中东部，MMF 模拟的储水季节振幅更接近 GRACE。拉普拉塔河流域模拟中，地下水对蒸散发的增幅在 5 km 下大于 20 km。"
+        ],
+        "scope": [
+          "A stronger simulated ET response at finer resolution is a sensitivity result. ET accuracy requires independent validation.",
+          "分辨率越细，模拟蒸散发对地下水的响应越强。蒸散发精度是否提高需另行验证。"
+        ],
+        "tryIt": [
+          "Compare drainage assumptions first at a fixed resolution. Repeat at a second resolution and examine changes in soil water and ET.",
+          "先固定分辨率比较排水假设，再改变分辨率，检查土壤水分与蒸散发的响应。"
+        ]
+      },
+      "area": {
+        "lon": -58,
+        "lat": -25,
+        "aliases": [
+          "南美",
+          "南美洲南部",
+          "拉普拉塔",
+          "拉普拉塔河流域",
+          "巴西中东部",
+          "La Plata",
+          "La Plata basin",
+          "southern South America"
+        ],
+        "topics": [
+          "soil",
+          "groundwater",
+          "et",
+          "tws"
+        ],
+        "advice": [
+          "Compare groundwater effects within each grid spacing and check the seasonal storage cycle independently.",
+          "分别在每种网格尺度检验地下水效应，并独立评价储水季节变化。"
+        ]
+      },
+      "source": "https://journals.ametsoc.org/view/journals/hydr/17/11/jhm-d-16-0051_1.xml",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "recalde-wtsa-2022",
+        "cite": "Recalde-Coronel et al.",
+        "year": 2022,
+        "title": "Influence of Vegetation on Simulation of the Water Balance and Hydrological Response to El Niño–Southern Oscillation in Western Tropical South America",
+        "doi": "10.1175/JHM-D-21-0081.1",
+        "processes": [
+          "dynamic-vegetation",
+          "evapotranspiration-budget",
+          "soil-liquid-water",
+          "run"
+        ],
+        "schemes": [],
+        "region": [
+          "Western tropical South America",
+          "南美洲热带西部"
+        ],
+        "design": [
+          "Three 10 km LIS/Noah-MP experiments used fixed MODIS vegetation, time-varying MODIS vegetation or the dynamic leaf model. HyMAP routed surface runoff and baseflow.",
+          "研究在 10 km 网格对比固定 MODIS 植被、时变 MODIS 植被和动态叶片模型三种 LIS/Noah-MP 设置，用 HyMAP 汇流。"
+        ],
+        "finding": [
+          "Vegetation fields differed substantially, yet changes in ET, runoff and soil moisture were generally small relative to their seasonal and year-to-year variability. Some extremes showed larger differences.",
+          "植被场差异明显，但蒸散发、径流及土壤水分的差异相对其季节和年际变化通常较小。部分极端事件的差异更大。"
+        ],
+        "scope": [
+          "The regional mean can obscure local sensitivity in water-limited areas. Event-specific forecast skill remains unconfirmed.",
+          "区域平均可能掩盖水分受限区的局地敏感性。单场事件的预报能力待确认。"
+        ],
+        "tryIt": [
+          "Keep forcing fixed and compare dry and humid regions separately under prescribed and dynamic vegetation.",
+          "固定气象驱动，在干湿区域分别比较给定植被和动态植被模拟。"
+        ]
+      },
+      "area": {
+        "lon": -74.5,
+        "lat": -8.5,
+        "aliases": [
+          "南美",
+          "南美洲热带西部",
+          "热带南美西部",
+          "秘鲁",
+          "安第斯山",
+          "WTSA",
+          "western tropical South America",
+          "Peru",
+          "tropical Andes"
+        ],
+        "topics": [
+          "vegetation",
+          "et",
+          "runoff",
+          "soil"
+        ],
+        "advice": [
+          "Use prescribed vegetation as a reference and check extremes before deciding whether time-varying inputs help.",
+          "以给定植被作参照，通过极端事件检验时变植被输入能否改善模拟。"
+        ]
+      },
+      "source": "https://journals.ametsoc.org/view/journals/hydr/23/11/JHM-D-21-0081.1.xml",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "sahraei-atacama-2026",
+        "cite": "Sahraei et al.",
+        "year": 2026,
+        "title": "Numerical simulation of hydrological response to extreme rainfall in Atacama Desert",
+        "doi": "10.1007/s11069-026-08013-z",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "atmospheric-forcing",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Salado River · Atacama Desert, Chile",
+          "智利阿塔卡马沙漠 · 萨拉多河流域"
+        ],
+        "design": [
+          "The authors reconstructed the 24–26 March 2015 flood using a 13-day coupled WRF–Noah-MP–HMS simulation. An eight-year ERA5-driven offline run provided a historical comparison.",
+          "研究利用 13 天的 WRF–Noah-MP–HMS 耦合模拟重建 2015 年 3 月 24—26 日洪水，并用 ERA5 驱动的 8 年离线模拟提供历史参照。"
+        ],
+        "finding": [
+          "Simulated peak discharge reached about 1,000 m³/s at El Salado and 930 m³/s at Chañaral, consistent with earlier independent estimates. Daily flow exceeded the 99.9th percentile of the modeled distribution.",
+          "模拟洪峰流量在 El Salado 约为 1,000 m³/s，在 Chañaral 约为 930 m³/s，与已有独立估算相符。该事件日流量超过模拟分布的第 99.9 百分位。"
+        ],
+        "scope": [
+          "The peaks were reconstructed under sparse observations. The model percentile does not establish a return period or a preferred runoff scheme.",
+          "观测稀少，洪峰为模拟重建值。模拟百分位不足以确定重现期或优选产流方案。"
+        ],
+        "tryIt": [
+          "Vary initial wetness under the same storm and separate runoff production from the effects of channel routing.",
+          "固定暴雨输入，改变初始湿度，分别检查产流和河道汇流的影响。"
+        ]
+      },
+      "area": {
+        "lon": -70.4,
+        "lat": -26.4,
+        "aliases": [
+          "智利",
+          "阿塔卡马",
+          "萨拉多河",
+          "智利北部",
+          "Chile",
+          "Atacama",
+          "Salado River",
+          "El Salado",
+          "Chañaral"
+        ],
+        "topics": [
+          "flood",
+          "flow",
+          "runoff"
+        ],
+        "advice": [
+          "Evaluate rainfall and routing along with runoff before attributing a peak error to land physics.",
+          "先结合降雨和汇流评价产流，再分析洪峰误差来源。"
+        ]
+      },
+      "source": "https://link.springer.com/article/10.1007/s11069-026-08013-z",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "bracalenti-chaco-2024",
+        "cite": "Bracalenti et al.",
+        "year": 2024,
+        "title": "The agricultural expansion in South America's Dry Chaco: regional hydroclimate effects",
+        "doi": "10.5194/hess-28-3281-2024",
+        "processes": [
+          "dynamic-vegetation",
+          "surface-energy-balance",
+          "evapotranspiration-budget",
+          "soil-liquid-water",
+          "run"
+        ],
+        "schemes": [],
+        "region": [
+          "Dry Chaco, South America",
+          "南美洲 · 干查科地区"
+        ],
+        "design": [
+          "Coupled WRF–Noah-MP simulations tested observed land-cover changes from 2001 to 2015 and a separate agricultural expansion scenario. The control climate was checked against reference products.",
+          "WRF 与 Noah-MP 耦合模拟分别检验 2001—2015 年观测到的土地覆盖变化和进一步农业扩张情景，并利用参照产品评价对照试验气候。"
+        ],
+        "finding": [
+          "The control showed little rainfall bias over the Dry Chaco but underestimated monthly rainfall by roughly 30–50 mm in the Humid Chaco. Observed land-cover changes reduced simulated summer runoff by about 8% in the Dry Chaco.",
+          "对照试验在干查科的降雨偏差较小，在湿查科月降雨偏低约 30—50 mm。输入实际土地覆盖变化后，干查科模拟夏季总径流减少约 8%。"
+        ],
+        "scope": [
+          "The runoff change is a model response under the study’s atmospheric conditions. An observed runoff trend is unconfirmed.",
+          "径流变化是给定大气条件下的模拟响应。实际径流趋势待确认。"
+        ],
+        "tryIt": [
+          "Compare vegetation and bare-ground fractions and track where reduced water availability limits ET.",
+          "比较植被与裸地比例，检查哪些区域的蒸散发受水分不足限制。"
+        ]
+      },
+      "area": {
+        "lon": -61.5,
+        "lat": -23.5,
+        "aliases": [
+          "南美",
+          "查科",
+          "干查科",
+          "湿查科",
+          "大查科",
+          "Dry Chaco",
+          "Gran Chaco",
+          "Humid Chaco",
+          "Chaco"
+        ],
+        "topics": [
+          "vegetation",
+          "et",
+          "soil",
+          "runoff",
+          "energy"
+        ],
+        "advice": [
+          "Evaluate the dry and humid subregions separately and distinguish rainfall bias from land-cover sensitivity.",
+          "分开评价干湿分区，区分降雨偏差与土地覆盖敏感性。"
+        ]
+      },
+      "source": "https://hess.copernicus.org/articles/28/3281/2024/index.html",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "yang-basins-2011",
+        "cite": "Yang et al.",
+        "year": 2011,
+        "title": "The community Noah land surface model with multiparameterization options (Noah-MP): 2. Evaluation over global river basins",
+        "doi": "10.1029/2010JD015140",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "frozen-permeability",
+          "snow-melt-refreeze",
+          "soil-water-stress",
+          "stomata",
+          "dynamic-vegetation"
+        ],
+        "schemes": [],
+        "region": [
+          "50 large river basins worldwide",
+          "全球 50 个大型流域"
+        ],
+        "design": [
+          "The authors compared six incremental model configurations and a 36-member physics ensemble. They assessed runoff against GRDC estimates for 50 major basins.",
+          "研究比较了 6 组逐步改进的模式配置和 36 个物理方案组合，利用 GRDC 数据评价全球 50 个大型流域的径流。"
+        ],
+        "finding": [
+          "The ensemble mean outperformed each individual member for runoff across the basins. The fully augmented EXP6 run alone exceeded the aggregate GRDC runoff estimate by 18.4%.",
+          "在 50 个流域的综合评价中，集合平均径流优于各单一成员。单独采用完整改进配置 EXP6 时，径流总量较 GRDC 估计高 18.4%。"
+        ],
+        "scope": [
+          "The aggregate includes cold and tropical catchments. The fully augmented model performed worse in the Congo basin than the earlier model.",
+          "汇总结果包含寒区和热带流域。相较原模式，完整改进配置在刚果河流域的径流模拟表现反而下降。"
+        ],
+        "tryIt": [
+          "Keep forcing fixed and compare ensemble mean runoff with the members, then repeat by climate.",
+          "固定气象驱动，逐气候区比较集合平均径流和单一成员。"
+        ]
+      },
+      "area": {
+        "lon": null,
+        "lat": null,
+        "aliases": [
+          "全球",
+          "global",
+          "worldwide",
+          "全球大流域",
+          "50 river basins"
+        ],
+        "topics": [
+          "runoff",
+          "soil",
+          "snow",
+          "et"
+        ],
+        "advice": [
+          "Check basin-specific seasonal runoff and total volume separately before using a global ensemble ranking.",
+          "先分流域检验径流季节变化和总量，再考虑采用全球集合排序。"
+        ]
+      },
+      "source": "https://www.jsg.utexas.edu/noah-mp/files/ZL_Yang2011.pdf",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "li-global-2022",
+        "cite": "Li et al.",
+        "year": 2022,
+        "title": "Global Evaluation of the Noah-MP Land Surface Model and Suggestions for Selecting Parameterization Schemes",
+        "doi": "10.1029/2021JD035753",
+        "processes": [
+          "run",
+          "soil-liquid-water",
+          "surface-energy-balance",
+          "snow-accumulation",
+          "leaf-photosynthesis",
+          "dynamic-vegetation"
+        ],
+        "schemes": [],
+        "region": [
+          "Global land-cover classes",
+          "全球不同地表覆盖类型"
+        ],
+        "design": [
+          "An ensemble was evaluated against global products for annual means and seasonal cycles of eight variables including runoff, snow water equivalent, leaf area and productivity.",
+          "研究利用多套全球数据，评价集合模拟中径流、雪水当量、叶面积指数和总初级生产力等 8 个变量的年均值和季节变化。"
+        ],
+        "finding": [
+          "Even the best simulations had annual mean leaf area index and gross primary productivity biases exceeding 40% across most herbaceous regions. Global land surface temperature and net radiation agreed more closely with reference products.",
+          "即使选取表现较好的模拟，多数草本植被区的年平均叶面积指数和总初级生产力偏差幅度仍超过 40%。全球地表温度和净辐射与参照数据的一致性较好。"
+        ],
+        "scope": [
+          "The 40% result applies to vegetation variables. Runoff and snow skill require separate evaluation.",
+          "40% 的偏差针对植被变量，径流和雪过程需分别评价。"
+        ],
+        "tryIt": [
+          "Rank the same members for vegetation and hydrology within each cover type.",
+          "按地表覆盖类型，分别对同一批成员的植被变量和水文变量排序。"
+        ]
+      },
+      "area": {
+        "lon": null,
+        "lat": null,
+        "aliases": [
+          "全球",
+          "global",
+          "worldwide",
+          "全球陆地",
+          "land-cover classes"
+        ],
+        "topics": [
+          "energy",
+          "runoff",
+          "soil",
+          "snow",
+          "vegetation"
+        ],
+        "advice": [
+          "Use several objectives and examine ranking changes between cover types.",
+          "同时考虑多个评价指标，检查方案排序能否跨地表覆盖类型保持稳定。"
+        ]
+      },
+      "source": "https://experts.arizona.edu/en/publications/global-evaluation-of-the-noah-mp-land-surface-model-and-suggestio/",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "he-lis-2025",
+        "cite": "He et al.",
+        "year": 2025,
+        "title": "Benchmarking and evaluating the NASA Land Information System (version 7.5.2) coupled with the refactored Noah-MP land surface model (version 5.0)",
+        "doi": "10.5194/gmd-18-8439-2025",
+        "processes": [
+          "cover",
+          "albedo",
+          "snow-accumulation",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Global LIS benchmarks",
+          "全球 LIS 基准试验"
+        ],
+        "design": [
+          "LIS/Noah-MP v4.0.1 and v5.0 were evaluated over 2018–2022. References included MODIS for snow cover and SMAP for surface soil moisture.",
+          "研究比较了 2018—2022 年 LIS/Noah-MP v4.0.1 和 v5.0 的模拟，使用 MODIS 评价积雪覆盖率、SMAP 评价表层土壤水分。"
+        ],
+        "finding": [
+          "Global mean snow cover fraction bias fell from +0.11 to +0.07 with v5.0. Under USAF forcing, mean surface soil moisture bias increased from +0.003 to +0.008 m³/m³.",
+          "换用 v5.0 后，全球平均积雪覆盖率偏差从 +0.11 降到 +0.07。在 USAF 驱动下，表层土壤体积含水量平均偏差从 +0.003 增到 +0.008 m³/m³。"
+        ],
+        "scope": [
+          "Regional soil moisture errors partly cancel globally. Several model components changed between releases.",
+          "区域土壤水分的正负偏差在全球平均时会部分抵消，两个版本也包含多项过程改动。"
+        ],
+        "tryIt": [
+          "Compare spring snow cover and water equivalent while keeping forcing unchanged.",
+          "固定驱动，联合比较春季积雪覆盖率和雪水当量。"
+        ]
+      },
+      "area": {
+        "lon": null,
+        "lat": null,
+        "aliases": [
+          "全球",
+          "global",
+          "worldwide",
+          "NASA LIS",
+          "LIS全球"
+        ],
+        "topics": [
+          "snow",
+          "soil"
+        ],
+        "advice": [
+          "Retain the exact model version and check for opposing changes in snow and soil errors.",
+          "记录完整模式版本，检查雪与土壤水分的模拟误差是否呈相反变化。"
+        ]
+      },
+      "source": "https://gmd.copernicus.org/articles/18/8439/2025/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "pan-fluxnet-2025",
+        "cite": "Pan et al.",
+        "year": 2025,
+        "title": "Evaluation of Noah-MP Land Surface Model-Simulated Water and Carbon Fluxes Using the FLUXNET Dataset",
+        "doi": "10.3390/land14071400",
+        "processes": [
+          "evapotranspiration-budget",
+          "leaf-photosynthesis"
+        ],
+        "schemes": [],
+        "region": [
+          "105 FLUXNET sites worldwide",
+          "全球 105 个 FLUXNET 站点"
+        ],
+        "design": [
+          "Noah-MP v5.0 evapotranspiration and gross primary productivity were compared with FLUXNET2015 observations at 105 sites across 12 vegetation types from half-hourly to annual scales.",
+          "研究利用 FLUXNET2015 中 12 类植被的 105 个站点，评价 Noah-MP v5.0 从半小时到年尺度的蒸散发和总初级生产力。"
+        ],
+        "finding": [
+          "The model reproduced daily and seasonal cycles but struggled with interannual ET variability in temperate and continental climates. ET deviations were largest for woody savannas.",
+          "模式能再现日变化和季节变化，但对温带及大陆性气候区蒸散发年际变化的刻画不足。木本稀树草原的蒸散发偏差最大。"
+        ],
+        "scope": [
+          "The available sites cover specific vegetation and climate combinations. Site rankings need local checks before regional use.",
+          "各站点代表特定植被和气候组合，向区域推广时需当地数据检验。"
+        ],
+        "tryIt": [
+          "Compare diurnal ET curves, seasonal totals and annual anomalies separately.",
+          "分别比较蒸散发日变化、季节总量和年际距平。"
+        ]
+      },
+      "area": {
+        "lon": null,
+        "lat": null,
+        "aliases": [
+          "全球",
+          "global",
+          "worldwide",
+          "FLUXNET",
+          "FLUXNET2015",
+          "全球通量站"
+        ],
+        "topics": [
+          "et",
+          "vegetation"
+        ],
+        "advice": [
+          "For a local ET study, select comparable vegetation and assess interannual skill in addition to the seasonal cycle.",
+          "研究区域蒸散发时，选择植被相近的通量站，并在季节变化之外检验年际变化。"
+        ]
+      },
+      "source": "https://www.mdpi.com/2073-445X/14/7/1400",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "jung-korea-2020",
+        "cite": "Jung et al.",
+        "year": 2020,
+        "title": "Towards a soil moisture drought monitoring system for South Korea",
+        "doi": "10.1016/j.jhydrol.2020.125176",
+        "processes": [
+          "atmospheric-forcing",
+          "soil-properties",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Four major basins in South Korea",
+          "韩国四大流域"
+        ],
+        "design": [
+          "KLDAS used Noah-MP with local rainfall forcing and soil texture. The authors used field data from 2013–2015 and one-month SPI for 1982–2016 to assess moisture conditions in four basins.",
+          "KLDAS 使用本地降水和土壤质地数据驱动 Noah-MP。研究结合 2013—2015 年站点观测及 1982—2016 年的单月标准化降水指数，评价四个流域的土壤水分。"
+        ],
+        "finding": [
+          "KLDAS tracked basin soil moisture and its variability better than GLDAS, FLDAS and ESA CCI. Its estimated drought extent in 2015 was the largest in the 35-year record in the Han and Geum basins.",
+          "在流域土壤水分及其变化的刻画上，KLDAS 优于 GLDAS、FLDAS 和 ESA CCI。韩国汉江和锦江流域 2015 年的估计干旱面积均为 35 年内最大。"
+        ],
+        "scope": [
+          "This measures agricultural drought. Streamflow deficits and the individual contribution of each input remain unverified.",
+          "此处评价农业干旱，河川流量亏缺及各项输入的独立贡献仍待确认。"
+        ],
+        "tryIt": [
+          "Replace rainfall and soil texture separately, then compare moisture anomalies.",
+          "分别替换降水和土壤质地数据，对比土壤水分距平。"
+        ]
+      },
+      "area": {
+        "lon": 127.7,
+        "lat": 36.3,
+        "aliases": [
+          "韩国",
+          "南韩",
+          "韩国汉江",
+          "韩国汉江流域",
+          "韩国锦江",
+          "South Korea",
+          "Han River",
+          "Geum River",
+          "KLDAS"
+        ],
+        "topics": [
+          "soil"
+        ],
+        "advice": [
+          "Check local inputs against station data before attributing drought differences to a scheme.",
+          "先用站点数据核验本地输入，再分析干旱模拟差异与方案选择的关系。"
+        ]
+      },
+      "source": "https://ntrs.nasa.gov/citations/20210012728",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "attada-india-2018",
+        "cite": "Attada et al.",
+        "year": 2018,
+        "title": "Assessment of Land Surface Models in a High-Resolution Atmospheric Model during Indian Summer Monsoon",
+        "doi": "10.1007/s00024-018-1868-z",
+        "processes": [
+          "soil-liquid-water",
+          "soil-snow-heat",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Indian summer monsoon region",
+          "印度夏季风区"
+        ],
+        "design": [
+          "The study ran WRF at 10 km with thermal diffusion, RUC, Noah and Noah-MP for the 2010 summer monsoon, using field observations and reanalysis for comparison.",
+          "研究对 2010 年印度夏季风开展 10 km WRF 模拟，以站点观测及再分析数据比较热扩散、RUC、Noah 和 Noah-MP 四种陆面配置。"
+        ],
+        "finding": [
+          "Noah-MP and RUC both reproduced the spatial and temporal patterns of soil temperature and moisture over the upper 2 m. The simpler thermal diffusion configuration performed better for surface wind speed.",
+          "Noah-MP 和 RUC 均较好地再现了 0—2 m 土壤温度和水分的时空分布。近地面风速则以热扩散配置表现更好。"
+        ],
+        "scope": [
+          "The evaluation covers one monsoon season and compares land models within WRF. Internal Noah-MP switches were not ranked.",
+          "评价限于一个季风季和 WRF 的陆面模式间差异，Noah-MP 内部方案的排序待确认。"
+        ],
+        "tryIt": [
+          "Compare soil moisture in each layer through monsoon onset and withdrawal.",
+          "对比季风建立和撤退期间各层土壤水分。"
+        ]
+      },
+      "area": {
+        "lon": 78.5,
+        "lat": 23,
+        "aliases": [
+          "印度",
+          "India",
+          "Indian monsoon",
+          "印度季风",
+          "南亚",
+          "South Asia"
+        ],
+        "topics": [
+          "soil",
+          "energy"
+        ],
+        "advice": [
+          "Use several monsoon years to check whether the soil response persists.",
+          "建议补充不同季风年份，检验土壤响应是否稳定。"
+        ]
+      },
+      "source": "https://repository.kaust.edu.sa/bitstreams/250091df-29bf-46b8-bef8-94fc9a782ebf/download",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "huggannavar-ganga-2023",
+        "cite": "Huggannavar & Indu",
+        "year": 2023,
+        "title": "Ramifications of groundwater model in WRF/Noah-MP coupled system: Effects on soil-moisture and regional climate simulation",
+        "doi": "10.1002/hyp.14967",
+        "processes": [
+          "groundwater-recharge",
+          "subsurface-runoff",
+          "soil-liquid-water",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Ganga basin in India",
+          "印度恒河流域"
+        ],
+        "design": [
+          "WRF–Noah-MP runs compared free drainage with the Miguez-Macho groundwater scheme in three seasonal periods per year from 2008 to 2014.",
+          "研究以 2008—2014 年季风前、季风期及季风后三个时段，对比 WRF–Noah-MP 自由排水与 Miguez-Macho 地下水方案。"
+        ],
+        "finding": [
+          "With groundwater, simulated moisture improved in the top and bottom soil layers, and mean latent heat flux underestimation decreased by about 28 W/m². Water table depth was still overestimated.",
+          "引入地下水方案后，表层和底层土壤水分模拟改善，潜热通量的平均低估幅度减小约 28 W/m²，地下水埋深仍然偏大。"
+        ],
+        "scope": [
+          "The experiment omitted groundwater pumping. The authors compared coupled model configurations, and a version-specific RUN number remains unconfirmed.",
+          "该试验未考虑地下水开采。研究对比耦合模式配置，对应的 RUN 编号待确认。"
+        ],
+        "tryIt": [
+          "Track moisture by layer and latent heat flux for the same forcing under alternative lower boundaries.",
+          "在相同驱动下改变下边界条件，跟踪分层土壤水分和潜热通量。"
+        ]
+      },
+      "area": {
+        "lon": 81.8,
+        "lat": 26.5,
+        "aliases": [
+          "印度",
+          "印度恒河",
+          "恒河",
+          "Ganga",
+          "Ganges",
+          "India",
+          "南亚",
+          "South Asia"
+        ],
+        "topics": [
+          "groundwater",
+          "soil",
+          "energy"
+        ],
+        "advice": [
+          "Check soil moisture and water table depth together before transferring the groundwater treatment.",
+          "同时核验土壤水分和地下水埋深，再判断是否采用该地下水处理方式。"
+        ]
+      },
+      "source": "https://onlinelibrary.wiley.com/doi/10.1002/hyp.14967",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "ahmad-south-asia-2024",
+        "cite": "Ahmad et al.",
+        "year": 2024,
+        "title": "Influence of SMAP soil moisture retrieval assimilation on runoff estimation across South Asia",
+        "doi": "10.1016/j.jhydrol.2024.131550",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Indus, Ganges and Brahmaputra basins",
+          "南亚印度河、恒河和布拉马普特拉河流域"
+        ],
+        "design": [
+          "The authors ran Noah-MP with and without SMAP surface soil moisture assimilation in three large basins and routed runoff with HyMAP.",
+          "研究在三个大型流域对比同化和未同化 SMAP 表层土壤水分的 Noah-MP 试验，并利用 HyMAP 汇流。"
+        ],
+        "finding": [
+          "Assimilation affected baseflow more than surface runoff. In the lower Indus irrigation zone and wet parts of Bangladesh, some routed flow estimates increased by over 70% relative to the run without assimilation.",
+          "同化对基流的影响大于地表径流。在印度河下游灌区及孟加拉国多雨地区，部分汇流后流量估计较未同化试验增加超过 70%。"
+        ],
+        "scope": [
+          "The increase measures a simulation change, not a gain in accuracy. Reservoir operations were omitted. Ganges and Brahmaputra results varied by station.",
+          "增幅描述模拟流量变化，不能直接解释为精度提升。试验未考虑水库调度。恒河和布拉马普特拉河的结果因站点而异。"
+        ],
+        "tryIt": [
+          "Separate surface runoff and baseflow before comparing routed discharge at successive gauges.",
+          "先区分地表径流和基流，再逐站比较汇流后的流量。"
+        ]
+      },
+      "area": {
+        "lon": 82,
+        "lat": 27,
+        "aliases": [
+          "印度河",
+          "恒河",
+          "布拉马普特拉河",
+          "南亚",
+          "South Asia",
+          "Indus",
+          "Ganga",
+          "Ganges",
+          "Brahmaputra"
+        ],
+        "topics": [
+          "runoff",
+          "flow"
+        ],
+        "advice": [
+          "Evaluate reservoir effects and irrigation separately before adjusting the runoff formulation.",
+          "在调整产流方案之前，分别核查水库和灌溉影响。"
+        ]
+      },
+      "source": "https://ntrs.nasa.gov/citations/20240008329",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "zhou-irrigation-2024",
+        "cite": "Zhou et al.",
+        "year": 2024,
+        "title": "Satellite-informed simulation of irrigation in South Asia: Opportunities and uncertainties",
+        "doi": "10.1016/j.jhydrol.2024.131758",
+        "processes": [
+          "irrigation-trigger",
+          "irrigation-method",
+          "soil-properties",
+          "evapotranspiration-budget",
+          "groundwater-recharge"
+        ],
+        "schemes": [],
+        "region": [
+          "Irrigated South Asia",
+          "南亚灌溉区"
+        ],
+        "design": [
+          "A demand-driven irrigation scheme was added to LIS/Noah-MP. Simulated ET, soil water and groundwater trends were assessed against satellite and field data.",
+          "研究在 LIS/Noah-MP 中引入需水驱动的灌溉方案，结合卫星和实地数据评价蒸散发、土壤水分及地下水趋势。"
+        ],
+        "finding": [
+          "Adding irrigation generally improved ET and groundwater depletion estimates. Soil moisture agreed better with observations in irrigated Pakistan but worse in parts of India.",
+          "引入灌溉后，蒸散发和地下水消耗趋势的估计总体改善。土壤水分与观测的一致性在巴基斯坦灌区提高，在印度部分地区下降。"
+        ],
+        "scope": [
+          "ET reference products carry uncertainty. Local irrigation fractions and soil texture can affect the response.",
+          "蒸散发参照产品存在不确定性，灌溉面积比例和土壤质地也可能影响结果。"
+        ],
+        "tryIt": [
+          "Compare runs with and without irrigation while varying the irrigated fraction and soil texture separately.",
+          "对比有无灌溉的试验，分别改变灌溉面积比例和土壤质地。"
+        ]
+      },
+      "area": {
+        "lon": 73.5,
+        "lat": 29.5,
+        "aliases": [
+          "南亚",
+          "印度",
+          "巴基斯坦",
+          "South Asia",
+          "India",
+          "Pakistan",
+          "南亚灌区"
+        ],
+        "topics": [
+          "et",
+          "soil",
+          "groundwater"
+        ],
+        "advice": [
+          "Check soil moisture and groundwater jointly in each irrigation district before transferring the scheme.",
+          "按灌区联合检验土壤水分与地下水，再考虑移用方案。"
+        ]
+      },
+      "source": "https://www.sciencedirect.com/science/article/pii/S0022169424011545",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "scherrer-europe-2023",
+        "cite": "Scherrer et al.",
+        "year": 2023,
+        "title": "Bias-blind and bias-aware assimilation of leaf area index into the Noah-MP land surface model over Europe",
+        "doi": "10.5194/hess-27-4087-2023",
+        "processes": [
+          "dynamic-vegetation",
+          "leaf-photosynthesis",
+          "evapotranspiration-budget",
+          "soil-liquid-water",
+          "run"
+        ],
+        "schemes": [],
+        "region": [
+          "Europe",
+          "欧洲"
+        ],
+        "design": [
+          "The authors assimilated Copernicus leaf area index (LAI) into Noah-MP over Europe with ERA5 forcing for 2002–2019. They compared direct assimilation with two approaches to bias correction.",
+          "研究采用 ERA5 驱动欧洲 2002—2019 年的 Noah-MP 模拟，对比直接同化 Copernicus 叶面积指数与两种偏差订正方法。"
+        ],
+        "finding": [
+          "Where LAI bias was large, direct assimilation improved the agreement of productivity, ET and runoff with independent products while worsening the agreement of soil moisture with ESA CCI.",
+          "在叶面积指数偏差较大的区域，直接同化提高了总初级生产力、蒸散发和径流与独立产品的一致性，但降低了土壤水分与 ESA CCI 的一致性。"
+        ],
+        "scope": [
+          "A larger assimilated canopy may deplete simulated soil water when irrigation is omitted. Soil moisture results depended on initial bias and reference data.",
+          "若未模拟灌溉，同化后增大的叶面积可能加快土壤耗水。土壤水分结果受原有偏差和参照数据影响。"
+        ],
+        "tryIt": [
+          "Inspect soil moisture alongside ET when changing canopy state.",
+          "改变冠层状态时，同步检查土壤水分和蒸散发。"
+        ]
+      },
+      "area": {
+        "lon": 12,
+        "lat": 50,
+        "aliases": [
+          "欧洲",
+          "Europe",
+          "欧洲大陆",
+          "European domain"
+        ],
+        "topics": [
+          "vegetation",
+          "et",
+          "soil",
+          "runoff"
+        ],
+        "advice": [
+          "Stratify by LAI bias and assess the water balance before adopting a correction method.",
+          "按叶面积指数偏差分组，检查水量平衡后再选择订正方法。"
+        ]
+      },
+      "source": "https://hess.copernicus.org/articles/27/4087/2023/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "heyvaert-europe-2024",
+        "cite": "Heyvaert et al.",
+        "year": 2024,
+        "title": "Joint assimilation of satellite-based surface soil moisture and vegetation conditions into the Noah-MP land surface model",
+        "doi": "10.1016/j.srs.2024.100129",
+        "processes": [
+          "soil-liquid-water",
+          "dynamic-vegetation",
+          "leaf-photosynthesis",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Europe and the Mediterranean",
+          "欧洲及地中海地区"
+        ],
+        "design": [
+          "Five assimilation experiments and a model-only run used Noah-MP v4.0.1 at 0.25° over the Euro-Mediterranean region from April 2015 to December 2022.",
+          "研究在欧洲及地中海地区使用 0.25° Noah-MP v4.0.1，比较 2015 年 4 月至 2022 年 12 月的 5 组同化试验和未同化对照。"
+        ],
+        "finding": [
+          "Assimilating surface soil moisture alone increased the median anomaly correlation by 0.02. Joint assimilation with vegetation optical depth reduced surface soil moisture ensemble spread by 21% relative to the model-only run.",
+          "单独同化表层土壤水分后，其距平相关系数中位数提高 0.02。与未同化对照相比，联合同化土壤水分和植被光学厚度后，表层土壤水分集合离散度下降 21%。"
+        ],
+        "scope": [
+          "A narrower ensemble can still be biased. The correlation gain and spread reduction describe different experiments.",
+          "集合离散度减小后仍可能存在系统偏差。相关系数和离散度两项结果来自不同试验。"
+        ],
+        "tryIt": [
+          "Track both ensemble dispersion and independent errors when adding vegetation information.",
+          "引入植被信息时，同时比较集合离散度与独立观测误差。"
+        ]
+      },
+      "area": {
+        "lon": 12,
+        "lat": 50,
+        "aliases": [
+          "欧洲",
+          "Europe",
+          "地中海",
+          "Mediterranean",
+          "Euro-Mediterranean"
+        ],
+        "topics": [
+          "soil",
+          "vegetation",
+          "et"
+        ],
+        "advice": [
+          "Verify moisture profiles and carbon uptake separately when choosing assimilation inputs.",
+          "选择同化数据时，分别检验土壤水分剖面与植被碳吸收。"
+        ]
+      },
+      "source": "https://lirias.kuleuven.be/retrieve/5fc81f9b-bd35-46d7-8289-2b4d0cd24c41",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "ingwersen-gecros-2018",
+        "cite": "Ingwersen et al.",
+        "year": 2018,
+        "title": "Coupling the land surface model Noah-MP with the generic crop growth model Gecros: Model description, calibration and validation",
+        "doi": "10.1016/j.agrformet.2018.06.023",
+        "processes": [
+          "crop",
+          "crop-development-carbon",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Southwest Germany",
+          "德国西南部"
+        ],
+        "design": [
+          "Noah-MP was coupled with Gecros and calibrated and independently validated for winter wheat and maize over 16 growing seasons in two climate regions of southwest Germany.",
+          "研究将 Noah-MP 与 Gecros 耦合，在德国西南部两个气候区开展冬小麦和玉米的率定与独立验证，共覆盖 16 个生长季。"
+        ],
+        "finding": [
+          "Winter wheat simulations performed better than maize simulations, for which cultivar phenology varied more. The coupled model altered the simulated partition of ET into transpiration and soil evaporation.",
+          "冬小麦的模拟表现优于玉米，玉米品种间的物候差异较大。耦合后，模拟蒸散发中蒸腾和土壤蒸发的分配发生明显变化。"
+        ],
+        "scope": [
+          "Gecros is a coupled crop model. Its calibration requires cultivar information and does not establish a preference among standard Noah-MP crop switches.",
+          "Gecros 是外接作物模式，其率定需要品种信息。标准 Noah-MP 作物方案的优选结论待确认。"
+        ],
+        "tryIt": [
+          "Compare crop phenology, transpiration and soil evaporation at similar total ET.",
+          "在总蒸散发相近时，对比作物物候、蒸腾和土壤蒸发。"
+        ]
+      },
+      "area": {
+        "lon": 9.3,
+        "lat": 48.55,
+        "aliases": [
+          "德国",
+          "德国西南",
+          "Germany",
+          "southwest Germany",
+          "欧洲",
+          "Europe"
+        ],
+        "topics": [
+          "vegetation",
+          "et"
+        ],
+        "advice": [
+          "Validate each crop and cultivar with independent seasons before extrapolating regional water demand.",
+          "先用独立生长季分作物、分品种验证，再推算区域需水量。"
+        ]
+      },
+      "source": "https://www.sciencedirect.com/science/article/pii/S0168192318302144",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "constantinidou-mena-2020",
+        "cite": "Constantinidou et al.",
+        "year": 2020,
+        "title": "Performance of Land Surface Schemes in the WRF Model for Climate Simulations over the MENA-CORDEX Domain",
+        "doi": "10.1007/s41748-020-00187-1",
+        "processes": [
+          "surface-energy-balance",
+          "soil-liquid-water",
+          "dynamic-vegetation"
+        ],
+        "schemes": [],
+        "region": [
+          "Middle East and North Africa",
+          "中东和北非"
+        ],
+        "design": [
+          "Six WRF configurations included Noah-MP with and without dynamic vegetation. The authors evaluated monthly temperature, precipitation, net radiation and soil moisture over 2000–2010 at roughly 50 km.",
+          "研究比较 6 组 WRF 配置，包括开启和关闭动态植被的 Noah-MP。以约 50 km 分辨率评价 2000—2010 年月尺度温度、降水、净辐射和土壤水分。"
+        ],
+        "finding": [
+          "Noah ranked first and Noah-MP followed in the overall evaluation across climate variables. The two Noah-MP configurations were 2–3 °C warmer than Noah in parts of northern Africa.",
+          "多项气候变量综合评价中，Noah 排名第一，Noah-MP 次之。在北非部分地区，两种 Noah-MP 配置的模拟气温均比 Noah 高 2—3 °C。"
+        ],
+        "scope": [
+          "This temperature difference is between model configurations. The monthly ranking does not establish daily extreme-event skill.",
+          "气温差值是模式配置之间的差别。月尺度排序无法验证逐日极端事件的模拟能力。"
+        ],
+        "tryIt": [
+          "Switch vegetation dynamics on and off and evaluate radiation and moisture independently.",
+          "切换动态植被，分别检验净辐射和土壤水分。"
+        ]
+      },
+      "area": {
+        "lon": 30,
+        "lat": 24,
+        "aliases": [
+          "中东",
+          "北非",
+          "Middle East",
+          "North Africa",
+          "MENA",
+          "MENA-CORDEX"
+        ],
+        "topics": [
+          "energy",
+          "soil"
+        ],
+        "advice": [
+          "Evaluate each subregion and target variable at the intended resolution.",
+          "按目标分辨率、子区域和变量分别检验配置。"
+        ]
+      },
+      "source": "https://link.springer.com/article/10.1007/s41748-020-00187-1",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "achugbu-west-africa-2020",
+        "cite": "Achugbu et al.",
+        "year": 2020,
+        "title": "Assessment of WRF Land Surface Model Performance over West Africa",
+        "doi": "10.1155/2020/6205308",
+        "processes": [
+          "groundwater-recharge",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "West Africa",
+          "西非"
+        ],
+        "design": [
+          "The 12 km WRF experiments used Noah, Noah-MP, Noah-MP with groundwater and CLM4 in December 2011–February 2012 and July–September 2012. The authors compared rainfall to TRMM and surface temperature to ERA-Interim.",
+          "研究在 12 km WRF 中比较 Noah、Noah-MP、含地下水模块的 Noah-MP 和 CLM4。对照 TRMM 降水和 ERA-Interim 地表温度，评价 2011 年 12 月至 2012 年 2 月及 2012 年 7—9 月。"
+        ],
+        "finding": [
+          "Across the two seasonal windows and both variables, the groundwater-enabled Noah-MP configuration ranked highest overall. Relative skill varied by variable and land surface condition.",
+          "综合两个季节窗口的降水和地表温度，启用地下水的 Noah-MP 表现最好。具体排名随评价变量和下垫面条件变化。"
+        ],
+        "scope": [
+          "The evaluation focused on meteorological variables in two short periods. Groundwater levels and runoff require separate observations.",
+          "评价针对两个较短时段的气象变量，地下水位和径流仍需单独观测检验。"
+        ],
+        "tryIt": [
+          "Compare surface energy responses with different lower-boundary water supply.",
+          "改变下边界供水条件，对比地表能量响应。"
+        ]
+      },
+      "area": {
+        "lon": -2,
+        "lat": 11,
+        "aliases": [
+          "西非",
+          "West Africa",
+          "Western Africa",
+          "非洲",
+          "Africa"
+        ],
+        "topics": [
+          "energy"
+        ],
+        "advice": [
+          "Use the groundwater configuration as a comparison in regional climate tests and evaluate wet and dry seasons independently.",
+          "区域气候试验可加入地下水配置作为对照，并分干湿季检验。"
+        ]
+      },
+      "source": "https://onlinelibrary.wiley.com/doi/10.1155/2020/6205308",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "kumar-australia-2021",
+        "cite": "Kumar et al.",
+        "year": 2021,
+        "title": "The 2019–2020 Australian Drought and Bushfires Altered the Partitioning of Hydrological Fluxes",
+        "doi": "10.1029/2020GL091411",
+        "processes": [
+          "dynamic-vegetation",
+          "evapotranspiration-budget",
+          "run",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Southeast Australia",
+          "澳大利亚东南部"
+        ],
+        "design": [
+          "The study assimilated SMAP vegetation optical depth or leaf area index into 0.01° Noah-MP v3.6 and assessed ET against ALEXI and OzFlux. An additional experiment isolated the 2019–2020 vegetation disturbance signal.",
+          "研究将 SMAP 植被光学厚度或叶面积指数同化到 0.01° Noah-MP v3.6，用 ALEXI 和 OzFlux 检验蒸散发，并另设试验分析 2019—2020 年植被扰动。"
+        ],
+        "finding": [
+          "Compared with ALEXI, local ET energy-flux RMSE reductions reached 25 W/m² and temporal correlation gains reached 0.28. The disturbance experiment indicated reduced transpiration and greater bare-soil evaporation and runoff.",
+          "对照 ALEXI，局地蒸散发能量通量的均方根误差最多下降 25 W/m²，时间相关系数增幅最高为 0.28。扰动试验显示蒸腾减少，裸土蒸发和径流增加。"
+        ],
+        "scope": [
+          "These are local maxima across assimilation configurations. Drought and fire effects on vegetation overlap.",
+          "数值为各同化配置中出现的局地最大改善幅度。干旱与火灾对植被的影响存在重叠。"
+        ],
+        "tryIt": [
+          "Keep rainfall fixed and assess how vegetation loss changes the components of ET and runoff.",
+          "固定降雨，检查植被减少时蒸散发组分和径流的变化。"
+        ]
+      },
+      "area": {
+        "lon": 147,
+        "lat": -32.5,
+        "aliases": [
+          "澳大利亚",
+          "澳洲",
+          "澳大利亚东南部",
+          "东南澳大利亚",
+          "Australia",
+          "southeast Australia",
+          "新南威尔士",
+          "New South Wales",
+          "Victoria",
+          "维多利亚州"
+        ],
+        "topics": [
+          "et",
+          "runoff",
+          "soil",
+          "vegetation"
+        ],
+        "advice": [
+          "Compare ET components and runoff jointly when assessing post-disturbance recovery.",
+          "评价扰动后的恢复过程时，联合检验蒸散发组分和径流。"
+        ]
+      },
+      "source": "https://orca.cardiff.ac.uk/id/eprint/138485/1/2020GL091411.pdf",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "rummler-danube-2022",
+        "cite": "Rummler et al.",
+        "year": 2022,
+        "title": "Lateral terrestrial water fluxes in the LSM of WRF-Hydro: Benefits of a 2D groundwater representation",
+        "doi": "10.1002/hyp.14510",
+        "processes": [
+          "subsurface-runoff",
+          "groundwater-recharge",
+          "soil-liquid-water",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Upper Danube basin",
+          "多瑙河上游"
+        ],
+        "design": [
+          "Two uncalibrated, offline WRF-Hydro runs with Noah-MP compared free drainage and a two-dimensional groundwater scheme using hourly discharge during water year 2016.",
+          "研究以 2016 水文年的小时流量为依据，比较两个未率定的离线 WRF-Hydro 与 Noah-MP 试验，分别采用自由排水和二维地下水方案。"
+        ],
+        "finding": [
+          "Mean discharge KGE reached 0.79 with two-dimensional groundwater and 0.57 with free drainage. Upward groundwater supply helped sustain soil water and ET during dry periods.",
+          "二维地下水和自由排水方案的流量 KGE 均值分别为 0.79 和 0.57。干旱期间，地下水向上补给有助于维持土壤水分与蒸散发。"
+        ],
+        "scope": [
+          "This comparison includes lateral flow and routing for one water year. A single soil column cannot represent the full groundwater exchange.",
+          "该比较包含侧向流和汇流，流量评估限于一个水文年。单土柱无法完整表示地下水侧向交换。"
+        ],
+        "tryIt": [
+          "Contrast free drainage with groundwater supply and compare recession flow and dry-period ET.",
+          "对照自由排水和地下水补给试验，比较退水过程与干旱期蒸散发。"
+        ]
+      },
+      "area": {
+        "lon": 11.5,
+        "lat": 48.4,
+        "aliases": [
+          "上多瑙河",
+          "多瑙河上游",
+          "多瑙河",
+          "Upper Danube",
+          "Danube",
+          "欧洲",
+          "Europe"
+        ],
+        "topics": [
+          "flow",
+          "soil",
+          "et",
+          "groundwater"
+        ],
+        "advice": [
+          "Test lateral groundwater in a distributed model and verify flow across wet and dry years.",
+          "可在分布式模式中试验侧向地下水过程，跨丰枯年检验流量。"
+        ]
+      },
+      "source": "https://publikationen.bibliothek.kit.edu/1000145758/148728291",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "campoverde-rhine-2025",
+        "cite": "Campoverde et al.",
+        "year": 2025,
+        "title": "Streamflow simulations for the extreme drought event of 2018 on the Rhine River Basin using WRF-Hydro",
+        "doi": "10.1080/15715124.2025.2581608",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "soil-properties"
+        ],
+        "schemes": [],
+        "region": [
+          "Rhine basin",
+          "莱茵河流域"
+        ],
+        "design": [
+          "An ERA5-driven WRF-Hydro system with 3 km Noah-MP was calibrated on 2016–2017 flows and used to reconstruct the 2018 Rhine drought. The authors also examined Lake Constance outflow.",
+          "研究利用 ERA5 驱动含 3 km Noah-MP 的 WRF-Hydro 系统，用 2016—2017 年流量率定，重建 2018 年莱茵河干旱，并检查博登湖出流的影响。"
+        ],
+        "finding": [
+          "After roughness optimization, median NSE/KGE reached 0.49/0.62 in calibration (2016–2017) and 0.60/0.70 in validation (2018). The lake module smoothed flow too strongly.",
+          "优化糙率后，2016—2017 年率定期流量 NSE 和 KGE 中位数分别为 0.49 和 0.62，2018 年验证期分别为 0.60 和 0.70。湖泊模块使流量过程过于平滑。"
+        ],
+        "scope": [
+          "The scores summarize streamflow performance. The 2018 case alone cannot establish performance for all low flows or the general value of lake modules.",
+          "评分反映流量模拟表现。单场干旱无法确定其他低流量事件的表现，也难以判定湖泊模块在其他流域的适用性。"
+        ],
+        "tryIt": [
+          "Compare recession timing with identical runoff forcing under two lake-routing treatments.",
+          "固定产流输入，比较两种湖泊汇流处理下的退水时间。"
+        ]
+      },
+      "area": {
+        "lon": 7.7,
+        "lat": 49.5,
+        "aliases": [
+          "莱茵河",
+          "莱茵河流域",
+          "Rhine",
+          "Rhine River",
+          "欧洲",
+          "Europe"
+        ],
+        "topics": [
+          "flow",
+          "lowflow"
+        ],
+        "advice": [
+          "Verify lake outflow before attributing low-flow errors to land-surface drainage.",
+          "在分析陆面排水方案对枯水误差的影响前，先核验湖泊出流。"
+        ]
+      },
+      "source": "https://iahr.tandfonline.com/doi/pdf/10.1080/15715124.2025.2581608",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "verri-ofanto-2017",
+        "cite": "Verri et al.",
+        "year": 2017,
+        "title": "A meteo-hydrological modelling system for the reconstruction of river runoff: the case of the Ofanto river catchment",
+        "doi": "10.5194/nhess-17-1741-2017",
+        "processes": [
+          "atmospheric-forcing",
+          "run",
+          "soil-properties",
+          "subsurface-runoff"
+        ],
+        "schemes": [],
+        "region": [
+          "Ofanto basin, Italy",
+          "意大利奥凡托河流域"
+        ],
+        "design": [
+          "WRF, Noah-MP and WRF-Hydro reconstructed two three-month periods covering floods in winter 2011 and autumn 2013. The authors evaluated rainfall and discharge and calibrated hydrologic coefficients.",
+          "研究结合 WRF、Noah-MP 和 WRF-Hydro，重建 2011 年冬季和 2013 年秋季两个各 3 个月的含洪水时段，检验降水和流量并率定水文参数。"
+        ],
+        "finding": [
+          "The calibrated infiltration and aquifer coefficients varied by season. Correcting WRF rainfall with gauge observations improved discharge reconstruction beyond extending the atmospheric spin-up alone.",
+          "率定结果显示入渗和含水层系数存在季节差异。延长大气模式预热时间后，利用雨量站观测订正 WRF 降水还可进一步改善流量重建。"
+        ],
+        "scope": [
+          "Only two seasonal periods were tested. Differences in rainfall error and calibrated coefficients may both affect the hydrograph.",
+          "仅检验两个季节时段，降水误差和率定系数的变化都可能影响流量过程线。"
+        ],
+        "tryIt": [
+          "Run the same infiltration settings under raw and corrected rainfall before recalibrating.",
+          "先固定入渗参数比较原始与订正降水，再重新率定。"
+        ]
+      },
+      "area": {
+        "lon": 15.65,
+        "lat": 41.1,
+        "aliases": [
+          "奥凡托河",
+          "奥凡托",
+          "Ofanto",
+          "意大利",
+          "Italy",
+          "欧洲",
+          "Europe"
+        ],
+        "topics": [
+          "flow",
+          "flood",
+          "runoff"
+        ],
+        "advice": [
+          "Evaluate whether parameters calibrated in one season reproduce the other season without retuning.",
+          "将一季率定参数直接移用于另一季，检验季节间的可迁移性。"
+        ]
+      },
+      "source": "https://nhess.copernicus.org/articles/17/1741/2017/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "sofokleous-cyprus-2023",
+        "cite": "Sofokleous et al.",
+        "year": 2023,
+        "title": "Grid-based calibration of the WRF-Hydro with Noah-MP model with improved groundwater and transpiration process equations",
+        "doi": "10.1016/j.jhydrol.2022.128991",
+        "processes": [
+          "run",
+          "soil-properties",
+          "subsurface-runoff",
+          "stomata",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "31 mountain watersheds in Cyprus",
+          "塞浦路斯 31 个山区小流域"
+        ],
+        "design": [
+          "Across 31 watersheds of 5–115 km², the authors modified groundwater loss and nocturnal transpiration equations and calibrated infiltration, conductivity and percolation by spatial class.",
+          "研究覆盖 31 个面积为 5—115 km² 的小流域，修改地下水损失和夜间蒸腾方程，并分区率定入渗、导水和渗漏参数。"
+        ],
+        "finding": [
+          "Median streamflow NSE fell from 0.49 during calibration (2011–2013) to 0.02 in the drier evaluation period (2013–2018). The new groundwater loss term reduced mean total flow by 30%.",
+          "流量 NSE 中位数从率定期（2011—2013 年）的 0.49 降至较干的验证期（2013—2018 年）的 0.02。新增地下水损失项使总流量平均减少 30%。"
+        ],
+        "scope": [
+          "The paper modified equations in a coupled system. Correcting the volume bias did not ensure skill under drier conditions.",
+          "研究修改了耦合系统中的方程。改善水量偏差后，偏干时段的流量模拟仍有明显局限。"
+        ],
+        "tryIt": [
+          "Change groundwater loss and nocturnal transpiration separately and compare volume bias and NSE.",
+          "分别改变地下水损失与夜间蒸腾处理，比较水量偏差和 NSE。"
+        ]
+      },
+      "area": {
+        "lon": 32.88,
+        "lat": 34.95,
+        "aliases": [
+          "塞浦路斯",
+          "Cyprus",
+          "东地中海",
+          "Eastern Mediterranean",
+          "地中海",
+          "Mediterranean",
+          "欧洲",
+          "Europe"
+        ],
+        "topics": [
+          "flow",
+          "et",
+          "groundwater"
+        ],
+        "advice": [
+          "Use independent dry years and include zero-flow periods in local validation.",
+          "建议用独立干旱年份检验，并在评价中保留断流时段。"
+        ]
+      },
+      "source": "https://repository.cyi.ac.cy/bitstream/CyI/1837/1/1-s2.0-S002216942201561X-main.pdf",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "busschaert-po-2026",
+        "cite": "Busschaert et al.",
+        "year": 2026,
+        "title": "On the gap between crop and land surface models: comparing irrigation and other land surface estimates from AquaCrop and Noah-MP over the Po Valley",
+        "doi": "10.5194/hess-30-2579-2026",
+        "processes": [
+          "irrigation-method",
+          "canopy-interception",
+          "evapotranspiration-budget",
+          "soil-liquid-water",
+          "run"
+        ],
+        "schemes": [],
+        "region": [
+          "Po Valley, Italy",
+          "意大利波河平原"
+        ],
+        "design": [
+          "AquaCrop and Noah-MP simulated sprinkler irrigation during 2015–2022 on 1 km² cells. The authors compared local irrigation records and satellite soil moisture, vegetation and ET.",
+          "研究以 1 km² 网格比较 AquaCrop 与 Noah-MP 在 2015—2022 年的喷灌模拟，并利用当地灌溉记录及卫星土壤水分、植被和蒸散发产品评价。"
+        ],
+        "finding": [
+          "Annual irrigation averaged 434 mm in Noah-MP and 268 mm in AquaCrop. For fortnightly surface moisture against downscaled SMAP, unbiased RMS differences were 0.04 and 0.05 m³/m³ respectively.",
+          "Noah-MP 与 AquaCrop 模拟的年均灌溉量分别为 434 和 268 mm。两周平均表层土壤水分与降尺度 SMAP 的去偏均方根差依次为 0.04 和 0.05 m³/m³。"
+        ],
+        "scope": [
+          "The models treat irrigation losses differently. Field application, conveyance and crop uptake should be distinguished when interpreting totals.",
+          "两种模式对灌溉损失的处理不同，解释总量时需区分田间施水、输水损失和作物吸水。"
+        ],
+        "tryIt": [
+          "Track interception, runoff and soil evaporation under the same irrigation schedule.",
+          "固定灌溉日程，跟踪截留、径流和土壤蒸发。"
+        ]
+      },
+      "area": {
+        "lon": 10.1,
+        "lat": 45.1,
+        "aliases": [
+          "波河",
+          "波河平原",
+          "Po Valley",
+          "Po River",
+          "意大利",
+          "Italy",
+          "欧洲",
+          "Europe"
+        ],
+        "topics": [
+          "soil",
+          "et",
+          "vegetation"
+        ],
+        "advice": [
+          "Check the accounting boundary for irrigation water before comparing annual estimates.",
+          "比较年灌溉量前，先统一各项耗水与损失的统计口径。"
+        ]
+      },
+      "source": "https://hess.copernicus.org/articles/30/2579/2026/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "hamitouche-med-2026",
+        "cite": "Hamitouche et al.",
+        "year": 2026,
+        "title": "Towards improved Euro-Mediterranean discharge simulations in regional coupled climate models: a comparative assessment of hydrologic performance",
+        "doi": "10.5194/gmd-19-2881-2026",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "atmospheric-forcing"
+        ],
+        "schemes": [],
+        "region": [
+          "Euro-Mediterranean river basins",
+          "欧洲与地中海地区河流"
+        ],
+        "design": [
+          "The authors evaluated daily discharge from CaMa-Flood driven by ENEA-REG runoff and from WRF-Hydro driven by atmospheric fields. Both modelling paths used Noah-MP.",
+          "研究比较使用 ENEA-REG 径流驱动的 CaMa-Flood 与气象场驱动的 WRF-Hydro 模拟日流量的表现，两条模拟路径均使用 Noah-MP。"
+        ],
+        "finding": [
+          "The lag maximizing daily streamflow cross-correlation averaged 4.8 days for default WRF-Hydro and 8.5 days for CaMa-Flood. Without the Danube these means were 5.3 and 5.0 days. Calibrated WRF-Hydro averaged 2 days.",
+          "按日流量序列互相关最大时的时滞计算，默认 WRF-Hydro 和 CaMa-Flood 的平均时滞分别为 4.8 天和 8.5 天。剔除多瑙河后分别为 5.3 天和 5.0 天。率定后 WRF-Hydro 总体平均时滞为 2 天。"
+        ],
+        "scope": [
+          "The Danube strongly influenced the aggregate. These differences involve routing and coupling as well as land-surface runoff.",
+          "多瑙河对总体统计的影响较大。结果还包含汇流与耦合方式的差异，无法单独归因于陆面产流。"
+        ],
+        "tryIt": [
+          "Leave out one basin at a time and recalculate the mean lag between daily flow series.",
+          "逐次剔除一个流域，重算日流量序列的平均时滞。"
+        ]
+      },
+      "area": {
+        "lon": 15.4,
+        "lat": 44,
+        "aliases": [
+          "欧洲",
+          "Europe",
+          "地中海",
+          "Mediterranean",
+          "Euro-Mediterranean",
+          "多瑙河",
+          "Danube",
+          "Goeksu",
+          "Göksu"
+        ],
+        "topics": [
+          "flow"
+        ],
+        "advice": [
+          "Check basin-level streamflow lag and routing effects before adjusting runoff physics.",
+          "先检查各流域的日流量序列时滞与汇流影响，再调整产流过程。"
+        ]
+      },
+      "source": "https://gmd.copernicus.org/articles/19/2881/2026/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "ndiaye-senegal-2026",
+        "cite": "Ndiaye et al.",
+        "year": 2026,
+        "title": "Evaluation of the WRF-Hydro model output based on different rainfall input data over the upper basin of the Senegal River",
+        "doi": "10.2166/nh.2026.044",
+        "processes": [
+          "atmospheric-forcing",
+          "run"
+        ],
+        "schemes": [],
+        "region": [
+          "Upper Senegal River basin",
+          "塞内加尔河上游"
+        ],
+        "design": [
+          "The study calibrated offline WRF-Hydro with Noah-MP using IMERG precipitation, then compared IMERG, WRF and ERA5-Land rainfall inputs for 2011–2020 against observed flow.",
+          "研究使用 IMERG 降水率定含 Noah-MP 的离线 WRF-Hydro，以 2011—2020 年实测流量比较 IMERG、WRF 与 ERA5-Land 三套降水驱动。"
+        ],
+        "finding": [
+          "Streamflow KGE was 0.78 with IMERG and 0.73 with WRF. WRF had the smaller absolute volume bias, while ERA5-Land underestimated flow by 56%.",
+          "IMERG 和 WRF 驱动下的流量 KGE 分别为 0.78 和 0.73。WRF 驱动的水量偏差绝对值较小，ERA5-Land 驱动则低估流量 56%。"
+        ],
+        "scope": [
+          "Calibration used IMERG, which affects interpretation of the forcing comparison. KGE and volume bias favored different inputs.",
+          "率定所用的 IMERG 可能影响驱动比较。KGE 与水量偏差对应的较优输入不同。"
+        ],
+        "tryIt": [
+          "Hold parameters fixed and compare runoff totals, then change only the rainfall input.",
+          "固定参数，只更换降水输入，比较径流总量。"
+        ]
+      },
+      "area": {
+        "lon": -10.8,
+        "lat": 13,
+        "aliases": [
+          "塞内加尔河",
+          "塞内加尔河上游",
+          "Senegal River",
+          "Upper Senegal",
+          "西非",
+          "West Africa",
+          "非洲",
+          "Africa"
+        ],
+        "topics": [
+          "flow"
+        ],
+        "advice": [
+          "Evaluate the forcing products with more than one metric before selecting runoff parameters.",
+          "先用多项指标检验驱动产品，再选择产流参数。"
+        ]
+      },
+      "source": "https://opus.bibliothek.uni-augsburg.de/opus4/frontdoor/deliver/index/docId/127735/file/127735.pdf",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "nie-morocco-2022",
+        "cite": "Nie et al.",
+        "year": 2022,
+        "title": "Towards effective drought monitoring in the Middle East and North Africa (MENA) region: implications from assimilating leaf area index and soil moisture into the Noah-MP land surface model for Morocco",
+        "doi": "10.5194/hess-26-2365-2022",
+        "processes": [
+          "dynamic-vegetation",
+          "evapotranspiration-budget",
+          "irrigation-trigger",
+          "soil-liquid-water"
+        ],
+        "schemes": [],
+        "region": [
+          "Northern Morocco",
+          "摩洛哥北部"
+        ],
+        "design": [
+          "The authors separately assimilated satellite soil moisture and leaf area index into LIS/Noah-MP v4.0.1 in northern Morocco and compared drought classifications and water and carbon flux estimates.",
+          "研究在摩洛哥北部分别将卫星土壤水分和叶面积指数同化到 LIS/Noah-MP v4.0.1，比较干旱等级与水碳通量。"
+        ],
+        "finding": [
+          "Assimilating leaf area improved transpiration and carbon flux estimates and reduced summer ET overestimation. Assimilating soil moisture alone degraded the simulated interannual variations of ET and carbon fluxes.",
+          "同化叶面积指数改善了蒸腾和碳通量估计，减轻夏季蒸散发高估。仅同化土壤水分则降低了蒸散发和碳通量年际变化的模拟表现。"
+        ],
+        "scope": [
+          "Growth timing and irrigation interacted in this setup. The drought classifications do not verify river low flows.",
+          "这一配置中的植被生长时序与灌溉存在相互影响。此处的干旱分级无法验证河流枯水过程。"
+        ],
+        "tryIt": [
+          "Check canopy timing and soil water before comparing summer ET and transpiration.",
+          "先检查冠层生长时序和土壤水分，再比较夏季蒸散发与蒸腾。"
+        ]
+      },
+      "area": {
+        "lon": -6.4,
+        "lat": 33.3,
+        "aliases": [
+          "摩洛哥",
+          "摩洛哥北部",
+          "Morocco",
+          "Northern Morocco",
+          "北非",
+          "North Africa",
+          "非洲",
+          "Africa"
+        ],
+        "topics": [
+          "et",
+          "vegetation",
+          "soil"
+        ],
+        "advice": [
+          "Evaluate vegetation, soil water and irrigation together when choosing drought-monitoring inputs.",
+          "选择干旱监测输入时，联合检验植被、土壤水分和灌溉。"
+        ]
+      },
+      "source": "https://hess.copernicus.org/articles/26/2365/2022/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "li-africa-tws-2026",
+        "cite": "Li et al.",
+        "year": 2026,
+        "title": "Skills in sub-seasonal to seasonal terrestrial water storage forecasting: insights from the FEWS NET land data assimilation system",
+        "doi": "10.5194/hess-30-1097-2026",
+        "processes": [
+          "column-budget",
+          "soil-liquid-water",
+          "groundwater-recharge"
+        ],
+        "schemes": [],
+        "region": [
+          "Africa · terrestrial water storage",
+          "非洲陆地水储量"
+        ],
+        "design": [
+          "The authors evaluated FLDAS reanalysis and seasonal terrestrial water storage forecasts from Noah-MP and CLSM with GRACE and GRACE-FO. They examined soil and groundwater storage and six African river basins.",
+          "研究用 GRACE 和 GRACE-FO 评价 FLDAS 中 Noah-MP 与 CLSM 的陆地水储量再分析及季节预报，并分析土壤与地下水储量和非洲六个流域。"
+        ],
+        "finding": [
+          "Correlations of domain-mean interannual terrestrial water storage in the reanalysis initial conditions with GRACE/FO were 0.56 for Noah-MP and 0.72 for CLSM. Noah-MP had higher nonseasonal correlations in the Niger and Chad basins, while CLSM generally led in the Congo, Nile and Zambezi.",
+          "再分析初始条件与 GRACE/FO 的全区平均陆地水储量年际变化相关系数在 Noah-MP 和 CLSM 中分别为 0.56 和 0.72。尼日尔河和乍得湖流域的非季节分量相关性以 Noah-MP 较高，刚果河、尼罗河和赞比西河流域则多为 CLSM 较高。"
+        ],
+        "scope": [
+          "GRACE constrains total water storage. These correlations do not validate individual groundwater or soil moisture components.",
+          "GRACE 约束陆地总水储量，这些相关系数无法单独验证地下水或土壤水分。"
+        ],
+        "tryIt": [
+          "Separate the seasonal cycle and anomalies and track contributions from each storage component.",
+          "拆分季节循环与距平，检查各储量分量的贡献。"
+        ]
+      },
+      "area": {
+        "lon": 19,
+        "lat": 3,
+        "aliases": [
+          "非洲",
+          "Africa",
+          "刚果河",
+          "Congo basin",
+          "尼罗河",
+          "Nile",
+          "赞比西河",
+          "Zambezi",
+          "尼日尔河",
+          "Niger basin",
+          "乍得湖",
+          "Lake Chad",
+          "奥兰治河",
+          "Orange River",
+          "FLDAS"
+        ],
+        "topics": [
+          "tws"
+        ],
+        "advice": [
+          "Validate total storage and each component with appropriate independent observations.",
+          "总储量和分量应分别选用相应的独立观测检验。"
+        ]
+      },
+      "source": "https://hess.copernicus.org/articles/30/1097/2026/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "ali-india-2019",
+        "cite": "Ali et al.",
+        "year": 2019,
+        "title": "Increased flood risk in Indian sub-continent under the warming climate",
+        "doi": "10.1016/j.wace.2019.100212",
+        "processes": [
+          "run",
+          "subsurface-runoff",
+          "soil-properties",
+          "sfr"
+        ],
+        "schemes": [],
+        "region": [
+          "18 Indian subcontinent river basins",
+          "印度次大陆 18 个流域"
+        ],
+        "design": [
+          "Noah-MP surface runoff and baseflow were routed to gauges in 18 basins. The team evaluated daily and monthly flow and used bias-corrected CMIP5 forcing for flood projections.",
+          "研究将 18 个流域的 Noah-MP 地表径流和基流汇流至水文站，评价日、月流量，并使用偏差订正的 CMIP5 驱动预估洪水。"
+        ],
+        "finding": [
+          "Most basins had NSE above 0.6 during calibration and evaluation at both timescales. Most also had streamflow correlations above 0.85. A TOPMODEL-based runoff treatment was used.",
+          "多数流域在率定和检验期的日、月流量 NSE 均超过 0.6，且多数流域的流量相关系数超过 0.85。该研究采用基于 TOPMODEL 的产流处理。"
+        ],
+        "scope": [
+          "The scores describe routed historical discharge. They do not verify future return levels or establish a preferred TOPMODEL switch.",
+          "评分针对历史汇流流量。未来重现水平及 TOPMODEL 具体选项的优选仍待检验。"
+        ],
+        "tryIt": [
+          "Compare daily and monthly rankings and assess multiday flood volumes separately.",
+          "对比日、月尺度排序，另行检验连续多日的洪量。"
+        ]
+      },
+      "area": {
+        "lon": 78.5,
+        "lat": 23,
+        "aliases": [
+          "印度次大陆",
+          "印度",
+          "India",
+          "Indian subcontinent",
+          "南亚",
+          "South Asia"
+        ],
+        "topics": [
+          "flow",
+          "flood",
+          "runoff"
+        ],
+        "advice": [
+          "Evaluate volume and timing on held-out high flows before using historical scores to guide flood projections.",
+          "用独立洪水样本检验洪量和峰现时间，再判断历史评分对洪水预估的参考价值。"
+        ]
+      },
+      "source": "https://www.sciencedirect.com/science/article/pii/S2212094718301932",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "sharma-india-reservoirs-2026",
+        "cite": "Sharma et al.",
+        "year": 2026,
+        "title": "Impact of Reservoirs on Streamflow Extremes in India",
+        "doi": "10.1029/2026GL125455",
+        "processes": [
+          "run",
+          "subsurface-runoff"
+        ],
+        "schemes": [],
+        "region": [
+          "India · regulated rivers",
+          "印度受水库调节河流"
+        ],
+        "design": [
+          "The study passed Noah-MP runoff to mizuRoute with and without 223 reservoirs. It assessed monthly flow at 71 gauges and compared monsoon high flows and pre-monsoon low flows.",
+          "研究把 Noah-MP 径流输入 mizuRoute，对比考虑与不考虑 223 座水库的试验，利用 71 个站点评价月流量，并分析季风期高流量和季风前低流量。"
+        ],
+        "finding": [
+          "Including reservoirs increased median monthly flow NSE from 0.42 to 0.60 and KGE from 0.40 to 0.47. Modelled monsoon high-flow peaks were attenuated by a median 46.1%.",
+          "加入水库后，月流量 NSE 中位数由 0.42 增至 0.60，KGE 中位数由 0.40 增至 0.47。模拟季风期高流量峰值的削减幅度中位数为 46.1%。"
+        ],
+        "scope": [
+          "These changes reflect a routing and regulation experiment. The 71-gauge comparison excludes the Indus and Brahmaputra basins.",
+          "这些变化来自汇流和水库调节试验。71 站流量评价未覆盖印度河及布拉马普特拉河流域。"
+        ],
+        "tryIt": [
+          "Feed identical runoff into regulated and naturalized routing experiments.",
+          "固定产流输入，比较含水库调节与天然汇流的流量过程。"
+        ]
+      },
+      "area": {
+        "lon": 78.5,
+        "lat": 23,
+        "aliases": [
+          "印度",
+          "India",
+          "南亚",
+          "South Asia",
+          "印度次大陆",
+          "Indian subcontinent"
+        ],
+        "topics": [
+          "flow",
+          "flood",
+          "lowflow"
+        ],
+        "advice": [
+          "Separate reservoir regulation effects before using downstream extremes to rank runoff schemes.",
+          "用下游极端流量评价产流方案前，应先区分水库调节的作用。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2026GL125455",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "dixit-kerala-2022",
+        "cite": "Dixit et al.",
+        "year": 2022,
+        "title": "Role of changing land use and land cover (LULC) on the 2018 megafloods over Kerala, India",
+        "doi": "10.3354/cr01701",
+        "processes": [
+          "run",
+          "surface-roughness",
+          "atmospheric-forcing"
+        ],
+        "schemes": [],
+        "region": [
+          "Kerala, India",
+          "印度喀拉拉邦"
+        ],
+        "design": [
+          "WRF-Hydro with Noah-MP used the same August 2018 flood forcing with land-cover maps from 1985, 1995, 2005 and 2018. Discharge was assessed at 11 stations.",
+          "研究固定 2018 年 8 月洪水的气象驱动，在含 Noah-MP 的 WRF-Hydro 中替换 1985、1995、2005 和 2018 年的土地覆盖图，对照 11 个站点的流量。"
+        ],
+        "finding": [
+          "Seven of 11 stations had discharge R² of at least 0.4. With 2005 instead of 1995 land cover, simulated high flow (Q10) rose over 10% at many stations and by about 50% at some.",
+          "11 个站点中有 7 个站的流量 R² 不低于 0.4。将 1995 年的土地覆盖换成 2005 年的，多个站点的模拟高流量 Q10 增幅超过 10%，部分站点接近 50%。"
+        ],
+        "scope": [
+          "Q10 is a high-flow statistic. The experiment changes land cover for one storm and does not measure an observed trend in annual flood peaks.",
+          "Q10 是高流量统计量。该试验考察一场暴雨下不同土地覆盖的影响，无法据此推断实测年洪峰趋势。"
+        ],
+        "tryIt": [
+          "Use a single rainfall sequence and change land cover in paired runs before comparing high flow.",
+          "在成对试验中固定降雨序列，改变土地覆盖并比较高流量。"
+        ]
+      },
+      "area": {
+        "lon": 76.5,
+        "lat": 10.3,
+        "aliases": [
+          "喀拉拉",
+          "喀拉拉邦",
+          "印度",
+          "Kerala",
+          "India",
+          "南亚",
+          "South Asia"
+        ],
+        "topics": [
+          "flood",
+          "flow"
+        ],
+        "advice": [
+          "Check gauge-level performance and reservoir representation before interpreting local flood differences.",
+          "解释局地洪水差异前，先检查各站流量模拟表现和水库表示方式。"
+        ]
+      },
+      "source": "https://repository.library.noaa.gov/view/noaa/53015/noaa_53015_DS1.pdf",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "chakraborty-asia-2025",
+        "cite": "Chakraborty & Saharia",
+        "year": 2025,
+        "title": "Joint assimilation of satellite soil moisture and vegetation conditions improves estimates of gross primary production and evapotranspiration over South Asia",
+        "doi": "10.1016/j.agrformet.2025.110765",
+        "processes": [
+          "soil-liquid-water",
+          "dynamic-vegetation",
+          "evapotranspiration-budget",
+          "leaf-photosynthesis"
+        ],
+        "schemes": [],
+        "region": [
+          "South Asia · northern and central India",
+          "南亚，重点为印度北部与中部"
+        ],
+        "design": [
+          "Within ILDAS, Noah-MP jointly assimilated SMAP soil moisture and GLASS leaf area index. Field observations and satellite products were used to check carbon and water fluxes.",
+          "研究在 ILDAS 的 Noah-MP 中联合同化 SMAP 土壤水分与 GLASS 叶面积指数，利用实测和卫星产品评价水碳通量。"
+        ],
+        "finding": [
+          "Assimilation improved gross primary productivity and ET estimates over croplands and grasslands. In central and northern India the pre-monsoon ET difference between the two runs had a standard deviation of 29.33 mm/month.",
+          "联合同化改善了耕地与草地的总初级生产力和蒸散发估计。在印度中北部，季风前同化与未同化试验的蒸散发差值标准差达 29.33 mm/月。"
+        ],
+        "scope": [
+          "The reported standard deviation quantifies differences between simulations. Accuracy gains varied by season and vegetation cover.",
+          "该标准差描述两组模拟之差，精度改善程度随季节和植被类型而变化。"
+        ],
+        "tryIt": [
+          "Assess moisture and canopy information separately and jointly during the pre-monsoon season.",
+          "季风前分别引入土壤水分和冠层信息，再与联合引入的试验进行比较。"
+        ]
+      },
+      "area": {
+        "lon": 79.5,
+        "lat": 25,
+        "aliases": [
+          "印度",
+          "印度北部",
+          "印度中部",
+          "India",
+          "northern India",
+          "central India",
+          "南亚",
+          "South Asia"
+        ],
+        "topics": [
+          "soil",
+          "vegetation",
+          "et"
+        ],
+        "advice": [
+          "Stratify evaluation by cover and season and use independent flux data.",
+          "按覆盖类型和季节分组，并采用独立通量数据评价。"
+        ]
+      },
+      "source": "https://www.sciencedirect.com/science/article/abs/pii/S0168192325003843",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "bair-hma-2020",
+        "cite": "Bair et al.",
+        "year": 2020,
+        "title": "Comparison of modeled snow properties in Afghanistan, Pakistan, and Tajikistan",
+        "doi": "10.5194/tc-14-331-2020",
+        "processes": [
+          "snow-accumulation",
+          "snow-melt-refreeze",
+          "atmospheric-forcing"
+        ],
+        "schemes": [],
+        "region": [
+          "Afghanistan, Pakistan and Tajikistan · mountains",
+          "阿富汗、巴基斯坦和塔吉克斯坦山区"
+        ],
+        "design": [
+          "The authors compared Noah-MP v3.6 driven by MERRA-2 with ParBal, Alpine3D and GLDAS-2 at 25 km and used field snow depths to inform their snow reconstructions.",
+          "研究在 25 km 尺度比较 MERRA-2 驱动的 Noah-MP v3.6、ParBal、Alpine3D 与 GLDAS-2，并利用实测雪深辅助积雪重建。"
+        ],
+        "finding": [
+          "Noah-MP had the largest peaks in area-mean snow water equivalent, 562 mm in 2017 and 331 mm in 2018, but was among the earliest to lose its snow cover.",
+          "Noah-MP 模拟的区域平均雪水当量峰值在各模式中最高，2017 年和 2018 年分别为 562 和 331 mm，同时积雪消失时间在各模式中较早。"
+        ],
+        "scope": [
+          "These values are model estimates. High-elevation snowfall remained uncertain, and differences in precipitation forcing may contribute to the spread.",
+          "峰值为模拟值。高海拔降雪尚存不确定性，降水驱动差异可能影响模式间离散程度。"
+        ],
+        "tryIt": [
+          "Compare peak snow mass and the disappearance date under alternative precipitation forcings.",
+          "在不同降水驱动下同时比较峰值雪量和积雪消失日期。"
+        ]
+      },
+      "area": {
+        "lon": 72.5,
+        "lat": 36.8,
+        "aliases": [
+          "阿富汗",
+          "巴基斯坦",
+          "塔吉克斯坦",
+          "Afghanistan",
+          "Pakistan",
+          "Tajikistan",
+          "亚洲高山区西部",
+          "western High Mountain Asia"
+        ],
+        "topics": [
+          "snow"
+        ],
+        "advice": [
+          "Check snowfall and ablation separately when larger simulated snow mass coexists with early melt-out.",
+          "若模拟雪量较大但积雪消失较早，分别检查降雪输入和消融过程。"
+        ]
+      },
+      "source": "https://tc.copernicus.org/articles/14/331/2020/",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-24",
+      "study": {
+        "id": "ahmad-hma-2021",
+        "cite": "Ahmad et al.",
+        "year": 2021,
+        "title": "Passive Microwave Brightness Temperature Assimilation to Improve Snow Mass Estimation across Complex Terrain in Pakistan, Afghanistan, and Tajikistan",
+        "doi": "10.1109/JSTARS.2021.3102965",
+        "processes": [
+          "snow-accumulation",
+          "snow-melt-refreeze"
+        ],
+        "schemes": [],
+        "region": [
+          "Northwestern High Mountain Asia",
+          "亚洲高山区西北部"
+        ],
+        "design": [
+          "The team assimilated AMSR2 brightness temperature differences into the Noah-MP snow simulation with an ensemble Kalman filter and checked snow mass against in situ data.",
+          "研究以集合卡尔曼滤波将 AMSR2 亮温差同化到 Noah-MP 积雪模拟，利用实地数据检验雪量。"
+        ],
+        "finding": [
+          "During dry snow accumulation, assimilation reduced bias in 76% and RMSE in 58% of the comparison pixels. The microwave signal carried less snow mass information during ablation.",
+          "在干雪累积阶段，同化使 76% 的对比像元偏差减小、58% 的对比像元均方根误差减小。消融期的微波信号对雪量的指示能力较弱。"
+        ],
+        "scope": [
+          "Percentages refer to the share of comparison pixels that improved. They do not quantify the size of the error reduction.",
+          "百分比指误差减小的对比像元占比，单个像元的误差降幅需另行评价。"
+        ],
+        "tryIt": [
+          "Compute bias and RMSE separately for accumulation and ablation periods.",
+          "分积累期和消融期计算偏差与均方根误差。"
+        ]
+      },
+      "area": {
+        "lon": 72.5,
+        "lat": 36.8,
+        "aliases": [
+          "阿富汗",
+          "巴基斯坦",
+          "塔吉克斯坦",
+          "Afghanistan",
+          "Pakistan",
+          "Tajikistan",
+          "亚洲高山区西北部",
+          "northwestern High Mountain Asia"
+        ],
+        "topics": [
+          "snow"
+        ],
+        "advice": [
+          "Check the seasonal information content of observation inputs before comparing snow options.",
+          "在比较积雪方案前，先检查观测对各阶段雪量的约束能力。"
+        ]
+      },
+      "source": "https://ntrs.nasa.gov/api/citations/20220000082/downloads/Passive_Microwave_Brightness_Temperature_Assimilation_to_Improve_Snow_Mass_Estimation_across_Complex_Terrain_in_Pakistan_Afghanistan_and_Tajikistan.pdf",
+      "evidence": "full"
     }
   ]
 }

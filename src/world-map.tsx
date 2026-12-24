@@ -7,7 +7,7 @@ import {Distance,GeoLabels,LayerNotes,MapLayers,useOverlay} from "./map-layers";
 import { land } from "./world-land";
 import "./world-map.css";
 
-type Marker = { id:string; label:string; lon:number; lat:number; count:number };
+type Marker = { id:string; label:string; lon:number; lat:number; count:number; items?:Study[]; group?:boolean };
 type Props = { children?:ReactNode; study?:Study; focus:number; markers:Marker[]; active:string; onSelect:(id:string)=>void };
 type Point = { x:number; y:number };
 type Size = { w:number; h:number };
@@ -39,6 +39,31 @@ function toolbar(p:Point,{w,h}:Size){return p.x>w-161&&p.y>h-62;}
 
 // Resolve collisions in screen pixels. Preserve the geographic anchor and draw
 // a leader whenever a marker moves so adjacent studies stay individually accessible.
+function cluster(markers:Marker[],view:View,size:Size,active:string,zh:boolean){
+  const visible=markers.filter(m=>inside(screen(m,view,size),size));
+  if(view.zoom>=16||visible.length<7)return visible;
+  // Keep the selected marker clickable and merge nearby locations at screen scale.
+  const bins:{lon:number;lat:number;items:Marker[]}[]=[];
+  const limit=(size.w<480?39:46)/scale(size,view.zoom);
+  for(const m of visible){
+    if(m.id===active)continue;
+    let best:typeof bins[number]|undefined,d=limit;
+    for(const bin of bins){
+      const dist=Math.hypot(m.lon-bin.lon,m.lat-bin.lat);
+      if(dist<d){d=dist;best=bin;}
+    }
+    if(!best){bins.push({lon:m.lon,lat:m.lat,items:[m]});continue;}
+    const n=best.items.push(m);
+    best.lon+=(m.lon-best.lon)/n;best.lat+=(m.lat-best.lat)/n;
+  }
+  const groups=bins.map(({lon,lat,items})=>{
+    if(items.length===1)return items[0];
+    const count=new Set(items.flatMap(m=>m.items?.map(s=>s.id)??[m.id])).size;
+    return {id:"group-"+items[0].id,lon,lat,group:true,count,
+      label:zh?"放大查看 "+items.length+" 处研究区":"Zoom to "+items.length+" locations"};
+  });
+  return [...visible.filter(m=>m.id===active),...groups];
+}
 function distribute(markers:Marker[],view:View,size:Size){
   const placed:Pin[]=[];
   const gap=size.w<480?29:33;
@@ -110,7 +135,8 @@ export default function WorldMap({markers,active,onSelect,study,focus,children}:
   const view=useMemo(()=>constrain(camera,size),[camera,size]);
   const [hover,highlight]=useState("");
   const [drag,dragging]=useState(false);
-  const pins=useMemo(()=>distribute(markers,view,size),[markers,view,size]);
+  const zh=t("en","zh")==="zh";
+  const pins=useMemo(()=>distribute(cluster(markers,view,size,active,zh),view,size),[markers,view,size,active,zh]);
   const selected=pins.find(p=>p.id===active);
   const current=pins.find(p=>p.id===hover)??selected;
   const k=scale(size,view.zoom);
@@ -246,10 +272,10 @@ export default function WorldMap({markers,active,onSelect,study,focus,children}:
       </svg>
       {pins.map(p=><button type="button" key={p.id} className="wm-pin" style={{left:p.x,top:p.y}}
         aria-label={p.label+" · "+p.count+t(p.count===1?" study":" studies"," 篇论文")}
-        aria-pressed={p.id===active} data-many={p.count>1}
+        aria-pressed={p.group?undefined:p.id===active} data-group={p.group} data-many={p.count>1||p.group}
         onMouseEnter={()=>highlight(p.id)} onMouseLeave={()=>highlight("")}
         onFocus={()=>highlight(p.id)} onBlur={()=>highlight("")}
-        onClick={()=>onSelect(p.id)}><span>{p.count>1?p.count:""}</span></button>)}
+        onClick={()=>{if(p.group){highlight("");move(constrain({x:p.lon+180,y:90-p.lat,zoom:Math.min(maxZoom,view.zoom*2.5)},size));}else onSelect(p.id);}}><span>{p.count>1||p.group?p.count:""}</span></button>)}
       {current&&!drag&&(view.zoom<2.6||hover&&hover!==active)&&<Callout pin={current} pins={pins} size={size}/>}
       {view.zoom>=2.6&&<Distance scale={k} lat={90-view.y}/>}
       <div className="wm-controls">
@@ -260,7 +286,7 @@ export default function WorldMap({markers,active,onSelect,study,focus,children}:
       </div>
     </div>
     <div className="wm-note" id={id+"-tip"}>
-      <span>{!study?t("Select a study to view its coverage.","选择论文后可查看研究范围。"):view.zoom<2.6?t("Choose a pin to zoom in. Numbers count papers.","点选标记放大研究区，数字为论文篇数。"):current?.id===active?current.label:marker?.label}</span>
+      <span>{!study?t("Select a study to view its coverage.","选择论文后可查看研究范围。"):pins.some(p=>p.group)?t("Numbers count papers. Select a blue group to zoom in.","数字为论文篇数。点蓝色圆点展开相邻研究区。"):view.zoom<2.6?t("Choose a pin to zoom in. Numbers count papers.","点选标记放大研究区，数字为论文篇数。"):current?.id===active?current.label:marker?.label}</span>
       <span className="wm-wheel">{t("Scroll to zoom · Drag to pan","滚轮缩放 · 拖动平移")}</span>
       <span className="wm-zoom">{view.zoom.toFixed(1)}×</span>
       <span className="wm-a11y">{t("Use the wheel or plus and minus to zoom, arrows to pan and Home to reset.","滚轮或加减键缩放，方向键平移，Home 键恢复全图。")}</span>

@@ -4,6 +4,7 @@ import type {Area} from "./atlas-data";
 export const goals:Record<string,[string,string,RegExp]>={
   flood:["Floods","洪水与洪峰",/洪水|洪峰|暴雨|洪量|峰现|(?:流量|径流|产流)峰值|峰值(?:流量|径流|产流)|floods?|peak (?:flow|discharge|runoff)|(?:runoff|discharge|flow) peaks?/],
   lowflow:["Low flows","低流量",/低流量|枯季|枯水|低流|低水|水文干旱|low ?flows?|hydrological drought|q80/],
+  tws:["Terrestrial water storage","陆地水储量",/陆地水储量|水储量|terrestrial water storage|\btws(?:a)?\b|\bgrace(?: fo)?\b/],
   groundwater:["Groundwater","地下水",/地下水|水位|ground ?water|water table/],
   soil:["Soil moisture","土壤水分",/土壤水分|土壤水|土壤湿度|土壤湿|土壤含水量|含水量|soil (?:moisture|water content|water)/],
   et:["Evapotranspiration","蒸散与蒸腾",/蒸散发|蒸散|蒸腾|蒸发|evapotranspiration|evaporation|transpiration|\bet\b/],
@@ -31,7 +32,7 @@ function canonical(text:string){
     .replace(/\boptcanopyradiationtransfer\b/g,"rad").replace(/\boptgroundresistanceevap\b/g,"sfr")
     .replace(/(?<=\d)(?=(?:run|ptp|rad|sfr|cover|compaction|albedo)\s*\d)/g," ");
 }
-const includes=(text:string,alias:string)=>/[\u4e00-\u9fff]/.test(alias)?text.includes(alias):
+const includes=(text:string,alias:string)=>alias==="南亚"?/(?<!东)南亚(?!马)/.test(text):alias==="印度"?/印度(?!河)/.test(text):/[\u4e00-\u9fff]/.test(alias)?text.includes(alias):
   new RegExp("(^|[^a-z0-9])"+alias.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=$|[^a-z0-9])").test(text);
 
 const codePattern=/\b(run|ptp|sfr|rad|albedo|compaction|cover)\s*[:=]?\s*(\d+)\b/g;
@@ -75,6 +76,10 @@ function locationScore(q:string,s:Study,a:Area){
   const aliases=[...a.aliases,...s.region].map(canonical)
     .filter(v=>v&&v!=="汉江"&&includes(q,v)).sort((a,b)=>b.length-a.length);
   if(!aliases.length)return 0;
+  // An explicit country qualifier must agree with the specific place match.
+  for(const [country,countryAlias] of [["美国",/美国|united states|mississippi|us west|western us|conus/],["中国",/中国|china|雅江|西藏|青藏高原/]] as const){
+    if(q.includes(country)&&![...a.aliases,...s.region].some(v=>countryAlias.test(canonical(v))))return 0;
+  }
   const specific=aliases.find(v=>!broad.has(v));
   if(!specific)return topicOnly(aliases.reduce((rest,v)=>rest.replaceAll(v," "),q))?aliases[0].length:0;
   if(aliases.some(v=>/拉孜|奴各沙|羊村|玛曲|禹城|栾城|鼎湖山|\b(?:lazi|lhatse|nugesha|yangcun|maqu|yucheng|luancheng|dinghushan)\b/.test(v)))return 100;
@@ -104,7 +109,9 @@ export function searchAtlas(studies:Study[],areas:Record<string,Area>,input:stri
   const unlocated=!text||Boolean(codes.length||requested.length||named.length||goal)&&topicOnly(q);
   const regional=longest?scores.filter(x=>x.score===longest).map(x=>x.s):unlocated?studies:[];
   const outside=unsupported.test(q)||(!goal&&!requested.length&&/降雨|降水|\brainfall\b|\bprecipitation\b/.test(q));
-  const hits=outside?[]:regional.filter(s=>(!goal||areas[s.id].topics.includes(goal))
+  const peak=goal==="flood"&&/洪峰|峰现|流量峰值|peak (flow|discharge|runoff)/.test(q);
+  const broaderFlood=new Set(["qiu-pearl-2026","ali-india-2019","sharma-india-reservoirs-2026","dixit-kerala-2022"]);
+  const hits=outside?[]:regional.filter(s=>(!peak||!broaderFlood.has(s.id))&&(!goal||areas[s.id].topics.includes(goal))
     &&codes.every(c=>s.schemes.includes(c))&&requested.every(id=>s.processes.includes(id))
     &&named.every(([,group])=>group.some(code=>s.schemes.includes(code))));
   return {goal,codes,regional,hits,place:longest>0};

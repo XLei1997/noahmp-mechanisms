@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, Search } from "lucide-react";
 import { useTranslation } from "./i18n";
 import type { Study } from "./study-data";
 import { studies, feedStatus, weekly, areas } from "./atlas-data";
+const Radar=lazy(()=>import("./radar"));
 const Atlas=lazy(()=>import("./atlas"));
 import { catalogCore } from "./catalog-core";
 import { catalogOptions } from "./catalog-options";
@@ -83,12 +84,14 @@ function StudyDetail({study:s,navigate}:{study:Study;navigate:Nav}){
   const {language,t}=useTranslation();
   const i=language==="zh"?1:0;
   const apply=useApply(navigate);
+  const proof=weekly?.records.find(r=>r.study.id===s.id);
   const entries=s.processes.map(id=>linked.find(p=>p.id===id)!);
   return <article className="study-detail">
     <button className="study-back-list" onClick={()=>document.querySelector(".study-filters")?.scrollIntoView({block:"start"})}>↑ {t("Back to results","返回筛选与论文列表")}</button>
     <div className="study-byline"><b>{ref(s)}</b><a href={"#study-map-"+s.id}>{s.region[i]} · {areas[s.id].lon===null?t("Regional search","区域检索"):t("Map","地图")} ↗</a></div>
     <h2 lang="en">{s.title}</h2>
     <a className="study-doi" href={"https://doi.org/"+s.doi} target="_blank" rel="noreferrer">DOI {s.doi} <ArrowUpRight size={14}/></a>
+    {proof?.source&&<div><a className="study-doi" href={proof.source} target="_blank" rel="noreferrer">{proof.evidence==="full"?t("Source · Full text checked","核查来源 · 正文"):t("Source · Abstract checked","核查来源 · 摘要")}</a></div>}
     <div className="study-result"><h3>{t("What the authors found","论文发现")}</h3><p>{s.finding[i]}</p>
       {s===studies[0]&&<a href="#study-climate">{t("Compare by climate","查看分区评价图")} →</a>}
       {s.id==="zheng-2019"&&<a href="#study-sensitivity">{t("Compare by variable","查看过程敏感性图")} →</a>}</div>
@@ -183,7 +186,8 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
   const apply=useApply(navigate);
   const focus=hash==="#papers"?(process.id==="run"?"#study-climate":"#study-related"):hash;
   const map=focus==="#study-map"||focus.startsWith("#study-map-")||focus.startsWith("#study-map?");
-  const recent=focus==="#study-updates";
+  const recent=focus==="#study-updates", radar=focus==="#study-radar";
+  const reviewed=radar?studies.map(study=>weekly?.records.find(r=>r.study.id===study.id)??{study,area:areas[study.id]}):[];
   const climate=focus==="#study-climate", sensitivity=focus==="#study-sensitivity";
   return <section className="study-page">
     <div className="journey-heading">
@@ -193,13 +197,14 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
     </div>
     <nav className="run-tabs" aria-label={t("Study views","文献视图")}>
       <a href="#study-map" aria-current={map?"page":undefined}>{t("Map & questions","地图与问答")}</a>
+      <a href="#study-radar" aria-current={radar?"page":undefined}>{t("Literature radar","文献雷达")}</a>
       <a href="#study-climate" aria-current={climate?"page":undefined}>{t("Discharge by climate","分气候区流量评估")}</a>
       <a href="#study-sensitivity" aria-current={sensitivity?"page":undefined}>{t("Process sensitivity","过程敏感性")}</a>
-      <a href="#study-index" aria-current={!map&&!recent&&!climate&&!sensitivity?"page":undefined}>{t("Study index","论文索引")} · {studies.length}</a>
+      <a href="#study-index" aria-current={!radar&&!map&&!recent&&!climate&&!sensitivity?"page":undefined}>{t("Study index","论文索引")} · {studies.length}</a>
       <a href="#study-updates" aria-current={recent?"page":undefined}>{t("Updates","文献更新")}</a>
     </nav>
     {feedStatus==="failed"&&<p role="status">{t("Showing the bundled collection. Weekly data could not be verified.","本次未能加载并核验更新数据，暂时显示内置文献。")}</p>}
-    {recent?<section className="study-updates"><h2>{t("Literature updates","文献更新记录")}</h2>
+    {radar?<Suspense fallback={<p>{t("Loading literature…","载入文献…")}</p>}><Radar reviews={reviewed} zh={language==="zh"} waiting={feedStatus==="loading"} failed={feedStatus==="failed"}/></Suspense>:recent?<section className="study-updates"><h2>{t("Literature updates","文献更新记录")}</h2>
       <p>{weekly?t("Latest search","最近核查")+" · "+weekly.checked:feedStatus==="loading"?t("Loading…","加载中…"):t("Update unconfirmed","更新状态待确认")}</p>
       <p>{t("Weekly screening covers published Noah-MP evaluations. We check the DOI, study design and geographic scope before linking a result to an experiment. Dates below show when a paper joined the feed.","每周检索已发表的 Noah-MP 评估论文，核对 DOI、试验设计和区域适用范围后再关联实验。下列日期是收录时间，论文发表年份另列。")}</p>
       {weekly?.records.slice().sort((a,b)=>b.added.localeCompare(a.added)).map(({study:s,added})=>

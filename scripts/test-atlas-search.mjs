@@ -27,6 +27,11 @@ test("regional questions recognize names, natural wording and bilingual variants
   for(const q of ["QTP runoff","Qinghai–Tibetan Plateau runoff","中国青藏高原地区河川径流"])has(q,"li-2024");
   has("美国西部哪个参数化方案组适合模拟洪峰？","su-2025");
   has("Floods in the Western U.S.","su-2025");
+  has("中国黄河径流","nmh-yellow-2025");
+  has("US runoff in the Mississippi Basin","cai-mississippi-2014");
+  has("非洲陆地水储量","li-africa-tws-2026");
+  has("珠江洪水","qiu-pearl-2026");
+  has("中国0.1°径流","qian-soil-china-2025");
   has("中国 地下水补给","li-2026");
   has("我想在中国进行地下水模拟，选择什么参数化方案比较好？","li-2026");
   has("US low flows","wang-2026");
@@ -55,13 +60,13 @@ test("topic, process and scheme-only searches keep every requested constraint",(
 
 test("unsupported variables, locations and switches never broaden to nearby results",()=>{
   for(const q of ["在美国西部模拟低流量","low flows in the Western US","雅江流量峰值","雅江气温","雅江 VIC",
-    "雅江降雨","雅江 RUN99","雅江 RUN4PTP9","中国黄河径流","中国上海径流","中国汉江","美国西部长江径流",
-    "US runoff in the Mississippi Basin","Amazon wind speed","未知流域的蒸散发","Sahara runoff","unknownxyz"]){
+    "雅江降雨","雅江 RUN99","雅江 RUN4PTP9","中国汉江径流","中国上海径流","中国汉江","美国西部长江径流",
+    "US runoff in the Kuskokwim Basin","Amazon wind speed","东南亚径流","珠江洪峰","未知流域的蒸散发","Sahara runoff","unknownxyz"]){
     assert.deepEqual(ids(q),[],q);
   }
   assert.equal(search("在美国西部模拟低流量").place,true);
   assert.equal(search("雅江流量峰值").goal,"flood");
-  assert.equal(search("中国黄河径流").place,false);
+  assert.equal(search("中国汉江径流").place,false);
 });
 
 test("bibliographic lookups use the paper, not inferred keywords in a title",()=>{

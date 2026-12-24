@@ -1,0 +1,60 @@
+.nrad{background:white;border:1px solid #d3e2db;border-radius:16px;padding:clamp(14px,2vw,26px);color:#193c36;line-height:1.62;font-size:16px;margin:0 0 20px;overflow-wrap:anywhere}
+.nrad :is(h2,h3,p){margin:0}
+.nrad button,.nrad a{color:#0d6458;font-weight:650;font-size:14px}
+.nrad button{background:#f6faf8;border:1px solid #c8ddd5;cursor:pointer;border-radius:9px;padding:8px 13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.nrad button:hover:not(:disabled){background:#ecf6f1;border-color:#6c9c8c}
+.nrad button:disabled{opacity:.58;cursor:default}
+.nrad button:focus-visible,.nrad a:focus-visible,.nrad summary:focus-visible,.nr-filters label:focus-within{outline:2px solid #1d7b67;outline-offset:2px}
+.nrad a:hover{text-decoration:underline}
+.nrad .nr-head,.nr-line,.nr-meta,.nr-pages,.nr-links,.nr-line div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;justify-content:space-between}
+.nrad .nr-head h2{font-size:21px;line-height:1.4}
+.nrad .nr-head p,.nr-method{color:#527068;font-size:14px;margin-top:3px}
+.nr-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.nrad .nr-tabs button{padding:14px;display:flex;justify-content:flex-start;line-height:1.3;text-align:left;background:#f6f9f8}
+.nrad .nr-tabs button b{margin-left:auto;font-size:24px;font-variant-numeric:tabular-nums}
+.nrad .nr-tabs button[aria-pressed=true],.nrad .nr-tabs button[aria-pressed=true]:hover{background:#125e51;border-color:#125e51;color:white}
+.nr-info{font-size:14px;color:#465f59;margin:8px 0 16px}
+.nrad .nr-filters{display:flex;gap:8px;scroll-margin-top:88px;flex-wrap:wrap}
+.nrad .nr-filters label{display:flex;align-items:center;gap:7px;margin:0;min-width:110px;flex:1 0 115px;position:relative;padding:0 10px;border:1px solid #bdcfc9;border-radius:9px;color:#47736a;background:white}
+.nrad .nr-filters .nr-key{flex:3 0 195px}
+.nrad .nr-filters svg{flex:none}
+.nrad .nr-filters select+svg{position:absolute;right:9px;pointer-events:none}
+.nrad .nr-filters :is(input,select){min-width:0;padding:0;width:100%;margin:0;border:0;outline:none!important;font-size:15px;min-height:42px;background:transparent;appearance:none;color:#1e413a}
+.nrad .nr-filters select{padding-right:16px;cursor:pointer}
+.nr-line{color:#405f58;font-size:14px;margin:12px 0}
+.nr-line div{gap:7px}
+.nrad .nr-line button{padding:4px 9px;font-weight:550;font-size:14px}
+.nr-paper{padding:18px 0;border-top:1px solid #ddeae4}
+.nrad .nr-meta{font-size:14px;color:#3f665e}
+.nrad .nr-meta small{font-size:13px;color:#486760}
+.nrad .nr-paper h3{font-size:18px;line-height:1.4;margin:5px 0;color:#153f38}
+.nrad .nr-target{font-size:14px;font-weight:650;color:#165e86;margin:3px 0 6px}
+.nrad .nr-paper p{max-width:86ch}
+.nrad .nr-paper .nr-scope{font-size:15px;color:#51675f;margin-top:6px}
+.nrad .nr-paper details{margin:9px 0 0;font-size:15px}
+.nrad summary{font-size:14px;font-weight:600;cursor:pointer;color:#326659}
+.nrad details p{margin-top:6px}
+.nrad .nr-links{justify-content:flex-start;margin-top:11px;gap:7px 18px}
+.nrad .nr-links a{overflow-wrap:anywhere}
+.nrad .nr-links button{margin-left:auto;padding:5px 10px}
+.nr-pages{justify-content:center;font-size:14px;padding:14px 0 5px;border-top:1px solid #ddeae4}
+.nr-empty{padding:36px 8px;text-align:center}
+.nr-empty button{margin-top:12px}
+.nr-method{margin-top:15px}
+@media(max-width:840px){
+.nr-tabs{gap:6px}
+.nrad .nr-tabs button{flex-direction:column-reverse;padding:10px 4px;text-align:center;font-size:14px;align-items:center;justify-content:flex-end;gap:4px}
+.nrad .nr-tabs button b{margin:0;font-size:21px}
+.nrad .nr-tabs svg{display:none}
+.nrad .nr-filters .nr-key{flex:1 1 100%}
+.nrad .nr-filters :is(input,select){font-size:16px}
+.nrad .nr-links button{margin-left:0}
+.nrad .nr-paper h3{font-size:17px}
+}
+@media(max-width:500px){
+.nrad .nr-filters label,.nrad .nr-filters button{flex:1 0 42%;min-width:0}
+.nrad .nr-tabs button{font-size:13px}
+.nrad .nr-tabs button b{font-size:19px}
+.nrad .nr-head h2{font-size:19px}
+.nr-meta{gap:3px 10px}
+}
