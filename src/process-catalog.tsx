@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { List, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpen, CloudRain, Droplets, Layers3, Leaf, Mountain, Pause, Play, Search, Snowflake, Sun, Trees } from "lucide-react";
 import { catalogCore } from "./catalog-core";
 import { catalogOptions } from "./catalog-options";
@@ -9,6 +9,8 @@ import { StudyLink } from "./study-view";
 import { ComparisonPicker, SchemeBadge } from "./comparison";
 import { localizeProcess } from "./catalog-zh";
 import { useTranslation } from "./i18n";
+
+const FormulaPanel=lazy(()=>import("./formula-panel"));
 
 export { processTitle } from "./catalog-zh";
 
@@ -85,12 +87,18 @@ function Pathway({ entry }: { entry: ProcessEntry }) {
   </section>;
 }
 
-function OptionCompare({ flag, options, demo }: { demo?:DemoId; flag?: string; options: NonNullable<ProcessEntry["options"]> }) {
+function OptionCompare({ id, flag, options, demo }: { id:string; demo?:DemoId; flag?: string; options: NonNullable<ProcessEntry["options"]> }) {
   const { t } = useTranslation();
   const all=options.map((option,i)=>({id:demo?sampledOption(demo,option.value):i,label:option.value+" · "+option.name,option}));
   const choices=all.filter(item=>demo!=="albedo"||item.id!==2);
   const comparison=useGuideSelection(demo,options.length);
-  return <section className="pc-options" aria-label={t("Model options", "模型方案")}>
+  const active=comparison.selected.flatMap(key=>choices.filter(c=>c.id===key).map(c=>c.option));
+  const readings=demo==="albedo"?[...active,...options.slice(2).map(o=>({...o,reference:true}))]:active;
+  return <>
+  <Suspense fallback={<p className="pc-scope">{t("Loading equations…","正在载入公式…")}</p>}>
+    <FormulaPanel id={id} choices={readings}/>
+  </Suspense>
+  <section className="pc-options" aria-label={t("Model options", "模型方案")}>
     <h3>{options.length > 1 ? t("How do the schemes differ?", "各方案有什么区别？") : t("Model option", "模型方案")}</h3>
     {demo&&<p className="pc-synced">{t("Use the baseline as your reference. These choices also apply in the lab.","以基准方案为参照，添加想比较的方案。所选方案会同步到实验。")}</p>}
     {choices.length>1 && <ComparisonPicker options={choices} comparison={comparison}/>}
@@ -106,7 +114,7 @@ function OptionCompare({ flag, options, demo }: { demo?:DemoId; flag?: string; o
       })}
     </div>
     {demo==="albedo"&&all.slice(2).map(({option})=><details className="pc-scope" key={option.value}><summary>{option.name} · {t("Guide only","仅提供原理")}</summary><p>{option.detail} {option.status}</p><code>{flag} = {option.value}</code></details>)}
-  </section>;
+  </section></>;
 }
 
 export default function ProcessCatalog({ selected, onSelect }: { selected: ProcessEntry; onSelect: (id: string) => void }) {
@@ -222,7 +230,10 @@ export default function ProcessCatalog({ selected, onSelect }: { selected: Proce
           {selected.demo&&<a className="pc-lab-link" href="#process-lab"><Play size={15}/> {t("Open interactive lab", "打开交互实验")} <ArrowRight size={15}/></a>}
         </div>
         <Pathway key={"pathway-" + selected.id} entry={detail}/>
-        {detail.options?.length ? <OptionCompare key={"options-" + selected.id} demo={selected.demo} flag={selected.flag} options={detail.options}/> : null}
+        {detail.options?.length ? <OptionCompare key={"options-" + selected.id} id={selected.id} demo={selected.demo} flag={selected.flag} options={detail.options}/> :
+          <Suspense fallback={<p className="pc-scope">{t("Loading equation…","正在载入公式…")}</p>}>
+            <FormulaPanel key={selected.id} id={selected.id}/>
+          </Suspense>}
         {detail.scope && <p className="pc-scope">{detail.scope}</p>}
         <details key={"sources-"+selected.id} className="pc-source">
           <summary>{detail.flag ? t("Switch values and source code","方案开关与源码") : t("View source code","查看源码")}</summary>

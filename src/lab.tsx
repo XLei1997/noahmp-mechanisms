@@ -143,7 +143,7 @@ export default function MechanismLab(){
       <div hidden={view==="sources"||view==="home"||demo!=="run"}><Coach hash={hash}/></div>
       <div hidden={view!=="guide"}>
         <div className="journey-heading"><div><h1>{t("Process guide","物理过程原理")}</h1>
-          <p>{t("Pick a process to read how it works. Choose Interactive for hands-on experiments.","选一个过程了解它如何计算。想动手试试，可以先选「可实验」。")}</p></div>
+          <p>{t("Choose a process to see its equation, symbols and source. Select Interactive to try a lab.","选一个过程，查看公式、符号和源码。想动手试试，可以先选「可实验」。")}</p></div>
           <small>{processes.length} {t("entries","个条目")} · {demos.length} {t("labs","个实验")}</small></div>
         <ProcessCatalog selected={process} onSelect={id=>navigate(id,"selected-process")}/>
       </div>

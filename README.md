@@ -6,6 +6,14 @@ Browse eight categories of land-surface physics in the NCAR Noah-MP [v5.2.1 rele
 
 Search by process, scheme, switch name, or source module. Each entry traces model inputs, physical relationships and outputs, with links to the pinned implementation. The catalog covers all 32 integer physics options and five SNICAR logical switches in [the configuration type](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/src/ConfigVarType.F90), plus the principal fixed processes and special surface branches. Option comparisons describe the model's behavior and identify dependencies on host configuration or external inputs. Use the **7 interactive labs** filter to explore the teaching animations and controlled Fortran samples.
 
+## Reading the equations
+
+Open the [process guide](https://xlei1997.github.io/noahmp-mechanisms/?lang=en&process=run#process-catalog). Each of the 64 entries includes an equation or decision rule, its physical interpretation, symbol definitions, applicable units and a link to lines in the pinned NCAR source. The guide uses compact notation and can regroup algebra or convert rates to depths. Read the linked branch for all guards, iterative solves, table definitions and host-specific dependencies. The equation panels describe the physical model. The separate teaching labs retain their existing level of approximation.
+
+Fifteen entries include option-specific panels for 55 switch values. Use the formula buttons to inspect the current selection. Change the baseline and comparisons in the existing picker below. The guide also includes a single-step Schaake exercise with ice adjustment set to one, an inactive hydraulic conductivity floor and zero subsequent saturation overflow. The two sliders change only this exercise.
+
+KaTeX renders static formulas locally as HTML with accessible MathML. See the generated third-party notices for the license. Run `node --test scripts/test-formulas.mjs` after changing the equations. Set `NOAHMP_ROOT` to a local checkout of the pinned revision to check referenced paths and line intervals as well.
+
 ## Find your way around
 
 Start from the [home page](https://xlei1997.github.io/noahmp-mechanisms/?lang=en) to watch a storm, compare schemes, or look up a region. The [feature directory](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh#features) separates available tools, ongoing work on regional coverage and capabilities outside this site. Expand an available category for all its links. The counts follow the catalog and validated study index.
