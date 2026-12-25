@@ -1,12 +1,13 @@
 import { useSelectionsForLab } from "./lab-selection";
 import { lessonPreset } from "./lessons";
+import {showNumber} from "./run-calculations";
 import RunNavigation from "./run-navigation";
 import ProcessBridge from "./process-bridge";
 import FactorLab from "./factor-lab";
 import { readRunHash, factorPrefix } from "./factor-design";
 import ParameterLab from "./parameter-lab";
 import RoutineLab from "./routine-lab";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, memo, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, CloudRain, Download, Link2, Settings2, MoveDownRight, Pause, Play, RotateCcw, Waves } from "lucide-react";
 import type { MotionClock } from "./canvas-animation";
 import { Range, Select, fixed } from "./controls";
@@ -34,6 +35,7 @@ import type { RunId } from "./schemes";
 import Terrain, { colors, defaultCamera } from "./terrain";
 import type { Camera, Flow } from "./terrain";
 
+const LiveWork = lazy(()=>import("./run-live"));
 const EventComparison = memo(CrossEventLab);
 
 const flowLabels: Record<Flow,[string,string]> = {
@@ -61,9 +63,29 @@ const shareMessages: Record<string,string> = {
   "The current experiment could not be saved as a link.":"无法为当前试验生成链接。",
 };
 
-function Scene({index,id,frame,camera,rotate,focus,playing,arrows,clock}:{
+function StepPreview({frame,phase}:{frame:RunFrame;phase:1|2|3}){
+  const {t}=useTranslation();
+  const tr=frame.trace;
+  if(!tr)return null;
+  const p=tr.partition;
+  const rule=p.id==="RUN3"?"W − I*":p.id==="RUN7"?"W × G × H":p.id==="RUN8"?<>R<sub>i</sub> + R<sub>s</sub><sup>*</sup></>:
+    p.id==="RUN6"?<>[W − U + Cx<sup>1+b</sup>]<sub>0</sub><sup>W</sup></>:<>W × f<sub>s</sub></>;
+  const expression=phase===1?<>R₀ = {rule}</>:phase===2?"I = min(I*, A)":<>R = R<sub>s</sub> + R<sub>b</sub></>;
+  const amount=phase===1?p.runoff:phase===2?tr.infiltrated:tr.runoff+tr.subsurface;
+  return <button className="rl-jump" type="button" onClick={()=>{
+    const target=document.getElementById("rl-"+p.id);
+    if(!target)return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"start"});
+  }}>
+    <span>{expression} ≈ {showNumber(amount)} mm</span>
+    <small>{t("Show work","看代入")} ↓</small>
+  </button>;
+}
+
+function Scene({index,id,frame,camera,rotate,focus,playing,arrows,clock,phase}:{
   index:number;id:RunId;frame:RunFrame;camera:Camera;rotate:(yaw:number,tilt:number)=>void;focus:Flow|null;playing:boolean;
-  arrows:boolean;clock:MotionClock;
+  arrows:boolean;clock:MotionClock;phase?:1|2|3;
 }){
   const { language,t }=useTranslation();
   const scheme=localizeScheme(id,language);
@@ -81,6 +103,7 @@ function Scene({index,id,frame,camera,rotate,focus,playing,arrows,clock}:{
         <strong data-testid={id+"-"+flow}>{fixed(frame[flow])}</strong><small> mm/h</small>
       </div>)}
     </div>
+    {phase&&<StepPreview frame={frame} phase={phase}/>}
     <details className="rn-soil">
     <summary aria-label={id+" · "+t("Soil details","土层详情")}>{t("Soil details","土层详情")}</summary>
     <div className="ml-scene-subtitle">{scheme.family}</div>
@@ -162,6 +185,10 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
   },[active,stage]);
   const { language,t }=useTranslation();
   const [initialLink] = useState(()=>readRunHash(window.location.hash));
+  const savedStage=useMemo(()=>routeHash.startsWith("#experiment=")?readRunHash(routeHash).experiment?.calculation:undefined,[routeHash]);
+  const linked=stage&&(routeHash==="#run-calculation"||!!savedStage);
+  const [phase,setPhase]=useState<1|2|3>(savedStage??1);
+  useEffect(()=>{if(savedStage)setPhase(savedStage);},[routeHash,savedStage]);
   const [factorRoute,setFactorRoute] = useState(()=>({setup:initialLink.factor,revision:0}));
   const [crossRoute,setCrossRoute] = useState(()=>({...readCrossEventHash(window.location.hash),revision:0}));
   const initial = initialLink.experiment;
@@ -234,6 +261,11 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
   },[forcing,language]);
   useEffect(()=>{
     if(!playing)return;
+    // A linked lesson advances one solver step at a time, including short bursts in a long record.
+    if(linked){
+      const timer=window.setInterval(()=>setTime(t=>Math.min(end,(Math.round(t/step)+1)*step)),600/speed);
+      return ()=>window.clearInterval(timer);
+    }
     let previous=performance.now();
     const timer=window.setInterval(()=>{
       const now=performance.now();
@@ -242,7 +274,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
       setTime(t=>Math.min(end,t+increment));
     },50);
     return()=>window.clearInterval(timer);
-  },[playing,end,speed]);
+  },[playing,end,speed,linked,step]);
   useEffect(()=>{if(time>=end&&playing)setPlaying(false);},[time,end,playing]);
   useEffect(()=>{
     if (!routeHash.startsWith("#experiment=") && !routeHash.startsWith(factorPrefix) && !isCrossEventHash(routeHash)) experimentRoute.current = "";
@@ -343,7 +375,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     const hadCrossEvent = isCrossEventHash(url.hash);
     const hadSharedSetup = url.hash.startsWith("#experiment=") || url.hash.startsWith(factorPrefix) || hadCrossEvent;
     if (hadSharedSetup) {
-      url.hash = hadCrossEvent ? "run-cross-events" : url.hash.startsWith(factorPrefix) ? "run-factors" : "process-lab";
+      url.hash = hadCrossEvent ? "run-cross-events" : url.hash.startsWith(factorPrefix) ? "run-factors" : linked ? "run-calculation" : "process-lab";
       experimentRoute.current = "";
     }
     if (hadCrossEvent) setCrossRoute(previous => ({...previous,invalid:false}));
@@ -382,7 +414,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     setShareMessage("");
     try {
       const link = localizeShareUrl(makeExperimentLink({
-        baseline, comparisons, forcing, conditions, time:currentBaseline.time, metric, cumulative, difference:showDifference,
+        baseline, comparisons, forcing, conditions, time:currentBaseline.time, metric, cumulative, difference:showDifference, calculation:linked?phase:undefined,
       },window.location.href),language);
       setManualLink(link);
       try {
@@ -409,11 +441,11 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     }
   }
 
-  return <section className="ml-run" aria-label={t("Runoff and groundwater","径流与地下水")}>
-    <RunNavigation section={section} active={active}/>
+  return <section className={linked?"ml-run rl-mode":"ml-run"} aria-label={t("Runoff and groundwater","径流与地下水")}>
+    <RunNavigation section={linked?"run-calculation":section} active={active}/>
     <details className="run-settings" open={showConfig} onToggle={e=>setShowConfig(e.currentTarget.open)}>
       <summary>
-        <Settings2 size={16} aria-hidden="true"/>{batch||routine?t("Change schemes","更换方案"):t("Schemes & inputs","方案与输入设置")}
+        <Settings2 size={16} aria-hidden="true"/>{batch||routine?t("Change schemes","更换方案"):linked?t("Edit schemes & rainfall","更换方案与降雨事件"):t("Schemes & inputs","方案与输入设置")}
         <span>{selected.join(" · ")}{!routine&&!batch&&"　"+(eventDisplay?.title??t("Uniform rain","均匀降雨"))}</span>
         <strong>{routine?"Fortran "+version:t("Teaching model","简化教学模型")}</strong><ChevronDown size={16} aria-hidden="true"/>
       </summary>
@@ -454,6 +486,13 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
         <Range label={t("Rainfall duration","降雨历时")} min={.5} max={6} step={.25} value={conditions.duration} unit="h" onChange={v=>tune("duration",v)}/></>}
         <Range label={t("Initial soil wetness","初始土壤湿度")} min={15} max={96} step={1} value={conditions.wetness} unit="%" onChange={v=>tune("wetness",v)}/>
         <Range label={t("Saturated hydraulic conductivity","饱和导水率")} min={4} max={36} step={1} value={conditions.conductivity} unit="mm/h" onChange={v=>tune("conductivity",v)}/>
+        {linked&&<div className="rl-quick">
+          <strong>{t("Compare with ","对照基准 ")}{baseline}</strong>
+          <div>{comparisonOptions.map(({id,label})=><button key={id} type="button" title={label} aria-label={label}
+            disabled={id===baseline} aria-pressed={selected.includes(id)}
+            onClick={()=>{setPlaying(false);comparison.toggleComparison(id);}}>{id}</button>)}</div>
+          <small>{t("Select any other scheme to add or remove it. Change the baseline above.","点选其他方案即可加入或移除。基准在上方更换。")}</small>
+        </div>}
         <div className="ml-rain-total"><CloudRain size={20}/><span>{t("Total rainfall","总降雨量")}</span><strong>{fixed(forcing?rainStats(forcing).total:conditions.rain*conditions.duration,1)} <small>mm</small></strong></div>
         {forcing&&<p className="ml-control-note ml-event-initial">{t("All selected schemes use the same rainfall record. Adjust the assumed soil wetness and conductivity to explore sensitivity.","所有选定方案使用同一降雨记录。调整假定的初始土壤湿度和导水率，探索结果的敏感性。")}</p>}
         {hasMMF&&<div className="ml-boundary">
@@ -503,9 +542,15 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
         </div>
         {activeFocus&&<p className="ml-stage-note">{t(...flowDescriptions[activeFocus])}</p>}
         <div className="ml-scenes comparison-scenes" data-count={selected.length} data-enlarged={enlarged}>
-          {snapshots.map(({id,frame},index)=><Scene key={id} index={index} id={id} frame={frame}
+          {snapshots.map(({id,frame},index)=><Scene key={id} index={index} id={id} frame={frame} phase={linked?phase:undefined}
             camera={camera} rotate={rotate} focus={activeFocus} playing={playing||animateStep} arrows={arrows} clock={motionClock.current}/>)}
         </div>
+        {linked&&active&&<Suspense fallback={<p className="ml-valley-note">{t("Loading equations…","正在排版公式…")}</p>}>
+          <LiveWork snapshots={snapshots} ends={simulations.map(({id,frames})=>({id,frame:frames.at(-1)!}))}
+            phase={phase} selectPhase={v=>{setPhase(v);setFocus(v===1?"surface":v===2?"infiltration":"subsurface");}}
+            index={frameIndex} count={baselineFrames.length-1} seek={i=>scrub(i*step)}
+            playing={playing} toggle={togglePlayback}/>
+        </Suspense>}
         <div className="rn-view">
           <div className="ml-illustration-controls">
             <button type="button" aria-pressed={arrows} onClick={()=>setArrows(value=>!value)}>

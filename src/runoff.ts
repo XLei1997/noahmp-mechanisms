@@ -25,13 +25,61 @@ export const surfaceDefaults = Object.freeze({
   vicShape: .45, freeWaterPower: 1.4, dynamicVicShape: .4,
 });
 export type SurfaceParameter = keyof typeof surfaceDefaults;
-type SurfaceValues = Readonly<Record<SurfaceParameter | "soilCapacity" | "topCapacity", number>>;
+export type SurfaceValues = Readonly<Record<SurfaceParameter | "soilCapacity" | "topCapacity", number>>;
 export type SurfaceChange = { parameter: SurfaceParameter; value: number };
 const layerThicknessMm = [100, 300, 600, 1000];
 const clip = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const fraction = (value: number) => clip(value, 0, 1);
 
+type VicCurve = { unfilled: number; maxSurficialCapacity: number; remaining: number };
+
+// These are the actual terms of the teaching calculation. Runoff and storage
+// are depths (mm), capacity is a rate (mm/h), and water-table depth is in m.
+export type PartitionTrace = { runoff: number } & (
+  | { id: "RUN1" | "RUN2" | "RUN5"; area: number; effectiveDepth: number; aquifer: number | null }
+  | { id: "RUN3"; area: null; potentialStorage: number; available: number; capacity: number }
+  | { id: "RUN4"; area: number }
+  | ({ id: "RUN6"; area: number } & VicCurve)
+  | { id: "RUN7"; area: null; fieldCapacity: number; tension: number; free: number; saturatedGeneration: number; freeWaterFraction: number }
+  | ({ id: "RUN8"; area: number; susceptibleInput: number; saturated: number; excess: number; capacity: number } & VicCurve)
+);
+
+export type RunTrace = {
+  step: number;           // h
+  wettingHours: number;   // time with positive input before this step
+  conductivity: number;  // mm/h
+  initialWetness: number;
+  topWetness: number;     // surface layer at the start, fraction of saturation
+  parameters: SurfaceValues;
+  partition: PartitionTrace;
+  baseflow: {
+    // After vertical transfers and before discharge. Stores and fluxes in mm.
+    bottomWater: number;
+    bottomCapacity: number;
+    bottomWetness: number;
+    drainageDemand: number | null; // RUN2 withdraws from the whole profile instead
+    recharge: number;
+    adjacentDepth: number | null; // m, only for RUN5 with an open boundary
+    lateral: number;              // positive into the aquifer
+    available: number;            // water in the store used for discharge
+    demand: number;               // potential discharge before limiting by store
+  };
+  // All terms below are millimetres over this step, before conversion to rates.
+  input: number;
+  desiredInfiltration: number;
+  topSpace: number;
+  secondSpace: number;
+  transferLimit: number;
+  immediateTransfer: number;
+  acceptance: number;
+  overflow: number;
+  infiltrated: number;
+  runoff: number;
+  subsurface: number;
+};
+
 export type RunFrame = {
+  trace: RunTrace | null; // The initial state has no preceding calculation.
   time: number;
   rain: number;
   infiltration: number;
@@ -66,19 +114,12 @@ export type RunFrame = {
   };
 };
 
-type Partition = {
-  runoff: number;
-  area: number | null;
-  saturated?: number;
-  excess?: number;
-  capacity?: number;
-};
-
 function vicPartition(input: number, wetness: number, capacity: number, shape: number) {
   const unfilled = capacity * (1 - wetness);
   const maxSurficialCapacity = capacity * (1 + shape);
   const remaining = Math.max(0, (1 - wetness) ** (1 / (1 + shape)) - input / maxSurficialCapacity);
-  return clip(input - unfilled + capacity * remaining ** (1 + shape), 0, input);
+  const saturated = clip(input - unfilled + capacity * remaining ** (1 + shape), 0, input);
+  return { unfilled, maxSurficialCapacity, remaining, saturated };
 }
 
 function surfacePartition(
@@ -87,34 +128,36 @@ function surfacePartition(
   relativeWater: number,
   shallowWetness: number,
   depth: number | null,
+  aquifer: number,
   time: number,
   ksat: number,
   initialWetness: number,
   step: number,
   parameters: SurfaceValues,
-): Partition {
+): PartitionTrace {
   switch (id) {
     case "RUN1":
     case "RUN2":
     case "RUN5": {
       const effectiveDepth = id === "RUN5" ? Math.max(0, depth! - 2) : depth!;
       const area = fraction(parameters.saturatedMax * Math.exp(-0.85 * effectiveDepth));
-      return { runoff: input * area, area };
+      return { id, runoff: input * area, area, effectiveDepth, aquifer: id === "RUN2" ? null : aquifer };
     }
     case "RUN3": {
       const potentialStorage = parameters.soilCapacity * (1 - relativeWater);
-      const capacity = potentialStorage * -Math.expm1(-ksat * step / parameters.storageScale);
-      const infiltrated = input + capacity > 0 ? input * capacity / (input + capacity) : 0;
-      return { runoff: input - infiltrated, area: null, capacity: capacity / step };
+      const available = potentialStorage * -Math.expm1(-ksat * step / parameters.storageScale);
+      const infiltrated = input + available > 0 ? input * available / (input + available) : 0;
+      return { id, runoff: input - infiltrated, area: null, potentialStorage, available, capacity: available / step };
     }
     case "RUN4": {
       const area = fraction(Math.max(0.01, relativeWater) ** parameters.wetnessPower);
-      return { runoff: input * area, area };
+      return { id, runoff: input * area, area };
     }
     case "RUN6": {
       const shape = parameters.vicShape;
       const area = 1 - (1 - shallowWetness) ** (shape / (1 + shape));
-      return { runoff: vicPartition(input, shallowWetness, parameters.topCapacity, shape), area };
+      const { unfilled, maxSurficialCapacity, remaining, saturated } = vicPartition(input, shallowWetness, parameters.topCapacity, shape);
+      return { id, runoff: saturated, area, unfilled, maxSurficialCapacity, remaining };
     }
     case "RUN7": {
       const fieldCapacity = 0.57;
@@ -124,7 +167,8 @@ function surfacePartition(
         ? Math.sqrt(0.5 * tension)
         : 1 - Math.sqrt(0.5 * (1 - tension));
       const freeWaterFraction = 1 - (1 - free) ** parameters.freeWaterPower;
-      return { runoff: input * saturatedGeneration * freeWaterFraction, area: null };
+      return { id, runoff: input * saturatedGeneration * freeWaterFraction, area: null,
+        fieldCapacity, tension, free, saturatedGeneration, freeWaterFraction };
     }
     case "RUN8": {
       const shape = parameters.dynamicVicShape;
@@ -133,8 +177,8 @@ function surfacePartition(
       const capacity = 0.62 * ksat + 0.55 * ksat * Math.sqrt(1 - initialWetness) / Math.sqrt(time + 0.08);
       const susceptibleInput = input * (1 - area);
       const excess = Math.max(0, susceptibleInput - capacity * step);
-      const saturated = vicPartition(input - excess, shallowWetness, parameters.topCapacity, shape);
-      return { runoff: saturated + excess, area, saturated, excess, capacity };
+      const curve = vicPartition(input - excess, shallowWetness, parameters.topCapacity, shape);
+      return { id, runoff: curve.saturated + excess, area, ...curve, susceptibleInput, excess, capacity };
     }
   }
 }
@@ -183,19 +227,25 @@ export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: Rain
     shallowWetness: fraction((water[0] + water[1]) / topCapacity),
     depth: waterTable(),
   });
-  const snapshot = (time: number, rain: number, surface: number, infiltration: number, subsurface: number, recharge: number, lateral: number, partition: Partition, overflow: number, drivers: RunFrame["drivers"]): RunFrame => ({
-    time, rain, surface, infiltration, subsurface, recharge, lateral, drivers,
+  const snapshot = (time: number, partition: PartitionTrace, drivers: RunFrame["drivers"], trace: RunTrace | null): RunFrame => ({
+    time, drivers, trace,
+    subsurface: trace ? trace.subsurface / step : 0,
+    recharge: trace ? trace.baseflow.recharge / step : 0,
+    lateral: trace ? trace.baseflow.lateral / step : 0,
+    rain: trace ? trace.input / step : 0,
+    surface: trace ? trace.runoff / step : 0,
+    infiltration: trace ? trace.infiltrated / step : 0,
     area: partition.area, depth: waterTable(), water: water.map((value, index) => fraction(value / storageLimits[index])),
     partitionRunoff: partition.runoff / step,
-    storageOverflow: overflow / step,
-    saturationExcess: partition.saturated == null ? null : partition.saturated / step,
-    infiltrationExcess: partition.excess == null ? null : partition.excess / step,
-    effectiveInfiltration: partition.capacity ?? null,
+    storageOverflow: trace ? trace.overflow / step : 0,
+    saturationExcess: partition.id === "RUN8" ? partition.saturated / step : null,
+    infiltrationExcess: partition.id === "RUN8" ? partition.excess / step : null,
+    effectiveInfiltration: partition.id === "RUN3" || partition.id === "RUN8" ? partition.capacity : null,
     totals: { ...totals },
   });
   const initialDrivers = driversAtStart();
-  const initialPartition = surfacePartition(id, 0, wetness, wetness, initialDrivers.depth, 0, conditions.conductivity, wetness, step, parameters);
-  const frames: RunFrame[] = [snapshot(0, 0, 0, 0, 0, 0, 0, initialPartition, 0, initialDrivers)];
+  const initialPartition = surfacePartition(id, 0, wetness, wetness, initialDrivers.depth, aquifer, 0, conditions.conductivity, wetness, step, parameters);
+  const frames: RunFrame[] = [snapshot(0, initialPartition, initialDrivers, null)];
   const numSteps = forcing ? forcing.amounts.length * substeps : Math.round((conditions.duration + drainHours) / step);
   let wettingHours = 0;
   for (let index = 1; index <= numSteps; index++) {
@@ -206,11 +256,15 @@ export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: Rain
     const drivers = driversAtStart();
     const depth = drivers.depth;
     const ksat = conditions.conductivity;
-    const partition = surfacePartition(id, input, drivers.wetness, drivers.shallowWetness, depth, wettingHours, ksat, wetness, step, parameters);
-    if (input > 0) wettingHours += step;
+    const partition = surfacePartition(id, input, drivers.wetness, drivers.shallowWetness, depth, aquifer, wettingHours, ksat, wetness, step, parameters);
     const desiredInfiltration = input - partition.runoff;
-    const immediateTransfer = Math.min(ksat * step * fraction(water[0] / storageLimits[0]) ** 3 * 1.3, storageLimits[1] - water[1]);
-    const infiltrated = clip(desiredInfiltration, 0, storageLimits[0] - water[0] + immediateTransfer);
+    const topWetness = fraction(water[0] / storageLimits[0]);
+    const topSpace = storageLimits[0] - water[0];
+    const secondSpace = storageLimits[1] - water[1];
+    const transferLimit = ksat * step * topWetness ** 3 * 1.3;
+    const immediateTransfer = Math.min(transferLimit, secondSpace);
+    const acceptance = topSpace + immediateTransfer;
+    const infiltrated = clip(desiredInfiltration, 0, acceptance);
     const overflow = Math.max(0, desiredInfiltration - infiltrated);
     const runoff = input - infiltrated;
     water[0] += infiltrated;
@@ -222,7 +276,13 @@ export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: Rain
       water[layer + 1] += transfer;
     }
     const bottom = water.length - 1;
-    const freeDrainage = Math.min(water[bottom], ksat * step * fraction(water[bottom] / storageLimits[bottom]) ** 4.6);
+    const bottomWater = water[bottom], bottomCapacity = storageLimits[bottom];
+    const bottomWetness = fraction(bottomWater / bottomCapacity);
+    const drainageDemand = id === "RUN2" ? null : ksat * step * bottomWetness ** 4.6;
+    const freeDrainage = Math.min(bottomWater, drainageDemand ?? 0);
+    let demand: number;
+    let available: number;
+    let adjacentDepth: number | null = null;
     let subsurface = 0;
     let recharge = 0;
     let lateral = 0;
@@ -231,27 +291,40 @@ export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: Rain
       water[bottom] -= recharge;
       aquifer += recharge;
       if (id === "RUN5" && conditions.boundary !== "closed") {
-        const adjacentDepth = conditions.boundary === "higher" ? 0.8 : 4.1;
+        adjacentDepth = conditions.boundary === "higher" ? 0.8 : 4.1;
         lateral = Math.max(-aquifer, 1.8 * (depth! - adjacentDepth) * step);
         aquifer += lateral;
       }
       const discharge = id === "RUN1"
         ? 3.5 * Math.exp(-0.72 * depth!)
         : 0.7 + 1.9 * Math.max(0, 2.9 - depth!);
-      subsurface = Math.min(aquifer, discharge * step);
+      available = aquifer;
+      demand = discharge * step;
+      subsurface = Math.min(available, demand);
       aquifer -= subsurface;
     } else if (id === "RUN2") {
-      let demand = 3.5 * Math.exp(-0.72 * depth!) * step;
+      available = sum(water);
+      demand = 3.5 * Math.exp(-0.72 * depth!) * step;
+      let remaining = demand;
       for (let layer = bottom; layer >= 0; layer--) {
-        const withdrawal = Math.min(water[layer], demand);
+        const withdrawal = Math.min(water[layer], remaining);
         water[layer] -= withdrawal;
-        demand -= withdrawal;
+        remaining -= withdrawal;
         subsurface += withdrawal;
       }
     } else {
+      available = bottomWater;
+      demand = drainageDemand!;
       water[bottom] -= freeDrainage;
       subsurface = freeDrainage;
     }
+    const trace: RunTrace = {
+      step, wettingHours, conductivity: ksat, initialWetness: wetness, topWetness, parameters, partition,
+      input, desiredInfiltration, topSpace, secondSpace, transferLimit, immediateTransfer, acceptance,
+      overflow, infiltrated, runoff, subsurface,
+      baseflow: { bottomWater, bottomCapacity, bottomWetness, drainageDemand, recharge, adjacentDepth, lateral, available, demand },
+    };
+    if (input > 0) wettingHours += step;
     totals.rain += input;
     totals.surface += runoff;
     totals.subsurface += subsurface;
@@ -259,14 +332,16 @@ export function simulateRunoff(conditions: Conditions, id: RunId, forcing?: Rain
     totals.lateral += lateral;
     totals.partitionRunoff += partition.runoff;
     totals.storageOverflow += overflow;
-    totals.saturationExcess += partition.saturated ?? 0;
-    totals.infiltrationExcess += partition.excess ?? 0;
+    if (partition.id === "RUN8") {
+      totals.saturationExcess += partition.saturated;
+      totals.infiltrationExcess += partition.excess;
+    }
     totals.recharge += recharge;
     totals.lateralIn += Math.max(0, lateral);
     totals.lateralOut += Math.max(0, -lateral);
     totals.storage = sum(water) + aquifer - initialStorage;
     totals.residual = totals.rain + totals.lateral - totals.surface - totals.subsurface - totals.storage;
-    frames.push(snapshot(index * step, input / step, runoff / step, infiltrated / step, subsurface / step, recharge / step, lateral / step, partition, overflow, drivers));
+    frames.push(snapshot(index * step, partition, drivers, trace));
   }
   return frames;
 }

@@ -1,6 +1,7 @@
 import { useSelectionsForLab } from "./lab-selection";
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, CloudSnow, Pause, Play, Sun, Wind } from "lucide-react";
+import { BookOpen, Calculator, CloudSnow, Pause, Play, Sun, Wind } from "lucide-react";
+import OtherCalculation, { type OtherTrace, measurement } from "./other-calculation";
 import Plot from "./plot";
 import ProcessVisual from "./process-visual";
 import { Range, fixed } from "./controls";
@@ -17,7 +18,7 @@ const configs = {
   SFR: { label:"Evaporation resistance", baseline:"SFR2", alternative:"SFR3", metric:"Surface resistance", deltaUnit:"s/m", digits:0, icon:Wind, start:10,end:100, step:1, manual:"#page=62", file:"ResistanceGroundEvaporationMod.F90" },
 };
 type Metrics = { label:string; value:string; unit:string }[];
-type Output = { curve:number|null; art:number|null; secondary:number; artParameter:number; metrics:Metrics };
+type Output = { curve:number|null; art:number|null; secondary:number; artParameter:number; metrics:Metrics; trace:OtherTrace };
 
 function pathwaySummary(kind:Process,id:string,out:Output,t:(en:string,zh:string)=>string) {
   const [first,second,third]=out.metrics;
@@ -46,6 +47,7 @@ export default function OtherProcess({kind}:{kind:Process}){
   const [cover,setCover]=useState(65),[index,setIndex]=useState(3.0);
   const [snow,setSnow]=useState(30),[snowResistance,setSnowResistance]=useState(150);
   const [playing,setPlaying]=useState(false);
+  const [showWork,setShowWork]=useState(true);
   const options = info.schemes.map(([id, name]) => ({ id, label: id+" · "+name }));
   const hasExternal = comparison.selected.includes("PTP4");
   useEffect(()=>{
@@ -57,11 +59,13 @@ export default function OtherProcess({kind}:{kind:Process}){
     if(kind==="PTP"){
       const f=frozenFraction(id,input,humidity,pressure,externalReady?external:null);
       const missing=f==null;
+      const rain=missing?null:precip*(1-f), solid=missing?null:precip*f;
       return {
         curve:missing?null:f*100, art:f, secondary:0, artParameter:precip,
+        trace:{kind:"PTP",temperature:input,humidity,pressure,precip,f,rain,solid},
         metrics:[
-          {label:t("Liquid precipitation", "液态降水"),value:missing?t("Unconfirmed", "待确认"):fixed(precip*(1-f)),unit:missing?"":"mm"},
-          {label:t("Solid water equivalent", "固态降水水当量"),value:missing?t("Unconfirmed", "待确认"):fixed(precip*f),unit:missing?"":"mm"},
+          {label:t("Liquid precipitation", "液态降水"),value:rain===null?t("Unconfirmed", "待确认"):measurement(rain),unit:missing?"":"mm"},
+          {label:t("Solid water equivalent", "固态降水水当量"),value:solid===null?t("Unconfirmed", "待确认"):measurement(solid),unit:missing?"":"mm"},
           {label:t("Solid fraction", "固态降水比例"),value:missing?t("Unconfirmed", "待确认"):fixed(f*100),unit:missing?"":"%"},
         ],
       };
@@ -69,7 +73,8 @@ export default function OtherProcess({kind}:{kind:Process}){
     if(kind==="RAD"){
       const gap=canopyGap(id,cover,input,index);
       return {
-        curve:gap.direct*100, art:gap.direct, secondary:cover/100, artParameter:input,
+        curve:gap.direct*100, art:gap.direct, secondary:index===0?0:cover/100, artParameter:input,
+        trace:{kind:"RAD",angle:input,cover:cover/100,index,gap},
         metrics:[
           {label:t("Direct gap fraction", "直射辐射穿隙比例"),value:fixed(gap.direct*100),unit:"%"},
           {label:t("Diffuse gap fraction", "散射辐射穿隙比例"),value:fixed(gap.diffuse*100),unit:"%"},
@@ -81,9 +86,10 @@ export default function OtherProcess({kind}:{kind:Process}){
     const modelsLayer=id==="SFR1"||id==="SFR4";
     return {
       curve:result.resistance,art:snow/100,secondary:modelsLayer?result.dryThickness*240:0,artParameter:input/100,
+      trace:{kind:"SFR",result,snowResistance},
       metrics:[
-        {label:t("Surface resistance", "地表阻力"),value:fixed(result.resistance,0),unit:"s/m"},
-        {label:t("Dry-layer thickness", "干土层厚度"),value:modelsLayer?fixed(result.dryThickness*100,1):t("N/A", "不适用"),unit:modelsLayer?"cm":""},
+        {label:t("Surface resistance", "地表阻力"),value:measurement(result.resistance,0),unit:"s/m"},
+        {label:t("Dry-layer thickness", "干土层厚度"),value:modelsLayer?measurement(result.dryThickness*100):t("N/A", "不适用"),unit:modelsLayer?"cm":""},
         {label:t("Snow cover", "积雪覆盖率"),value:fixed(snow,0),unit:"%"},
       ],
     };
@@ -103,7 +109,7 @@ export default function OtherProcess({kind}:{kind:Process}){
     xs,
     values: xs.map(value => result(id, value).curve),
   }));
-  const changeX=(value:number)=>setX(Math.round(value/config.step)*config.step);
+  const changeX=(value:number)=>setX(Number((Math.round(value/config.step)*config.step).toFixed(1)));
   const Icon=config.icon;
   return <section id={"process-"+kind} className="ml-other">
     <div className="ml-section-heading">
@@ -148,19 +154,28 @@ export default function OtherProcess({kind}:{kind:Process}){
       <div className="ml-stage ml-process-stage" aria-label={t(label+" comparison", label+"对比")}>
         <div className="ml-stage-header">
           <div className="ml-stage-title"><Icon size={17}/><span>{label}</span></div>
+          <button type="button" className="other-work-toggle" aria-pressed={showWork} onClick={()=>setShowWork(!showWork)}>
+            <Calculator size={14}/>{t("Show math","公式代入")}
+          </button>
           <button type="button" className="ml-motion-toggle" onClick={()=>setPlaying(!playing)}>
             {playing?<Pause size={14}/>:<Play size={14}/>} {playing?t("Pause motion", "暂停动画"):t("Animate", "播放动画")}
           </button>
         </div>
+        {showWork&&<div className="other-work-key">
+          {kind==="PTP"?t("fₛ is the solid fraction. Pₛ and Pᵣ are solid and liquid water equivalents (mm).","fₛ 为固态比例。Pₛ 与 Pᵣ 分别为固态和液态降水的水当量（mm）。")
+            :kind==="RAD"?<>{t("Gap fractions","穿隙比例")} · g<sub>b</sub> {t("direct","直射")} · g<sub>d</sub> {t("diffuse","散射")} · 1 − g<sub>b</sub> {t("direct to two-stream","进入双流求解的直射比例")}</>
+            :<>{t("Resistance (s/m)","阻力（s/m）")} · r<sub>b</sub> {t("bare soil","裸土")} · r {t("surface","地表")} · G {t("conductance (m/s)","导度（m/s）")}</>}
+        </div>}
         <div className="ml-scenes comparison-scenes" data-count={selected.length}>
           {selected.map(({id,index,scheme,out})=>{
             const delta = index > 0 && baselineValue != null && out.curve != null
-              ? fixed(out.curve - baselineValue, config.digits)
+              ? measurement(Math.abs(out.curve-baselineValue)<1e-10?0:out.curve-baselineValue, config.digits)
               : null;
             return <article className="ml-scene ml-process-scene" key={id}>
               <div className="ml-scheme-select"><SchemeBadge index={index}/><strong>{id} · {scheme[1]}</strong></div>
               <ProcessVisual kind={kind} value={out.art} secondary={out.secondary} parameter={out.artParameter} resistance={kind==="SFR"?out.curve:null} playing={playing} label={t(`${id} ${label} illustration`, `${id} ${label}示意图`)}/>
               <div className="ml-process-metrics">{out.metrics.map(metric=><div key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong><small> {metric.unit}</small></div>)}</div>
+              {showWork&&<OtherCalculation id={id} trace={out.trace}/>}
               {delta != null && <div className="ml-state-line">
                 <span>{t(`${metric} vs ${comparison.baseline}`, `${metric}相对 ${comparison.baseline} 的差值`)}</span>
                 <b>{Number(delta)>0?"+":""}{delta} {config.deltaUnit === "pp" ? t("pp", "百分点") : config.deltaUnit}</b>

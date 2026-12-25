@@ -14,6 +14,18 @@ Fifteen entries include option-specific panels for 55 switch values. Use the for
 
 KaTeX renders static formulas locally as HTML with accessible MathML. See the generated third-party notices for the license. Run `node --test scripts/test-formulas.mjs` after changing the equations. Set `NOAHMP_ROOT` to a local checkout of the pinned revision to check referenced paths and line intervals as well.
 
+## Follow one step of the animation
+
+Open [Live math](https://xlei1997.github.io/noahmp-mechanisms/?lang=en&event=demo#run-calculation) or [公式联动](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh&event=demo#run-calculation). Choose RUN1–RUN8, then pause, scrub or advance one step. The equation under each soil column opens the calculation for that scheme. The experiment link preserves the selected calculation stage as well as the time, schemes and forcing.
+
+- Partition uses the state **before** the step. The animation shows the soil **after** the step. All schemes receive the same liquid input. Their states can diverge after the first step.
+- Infiltration is limited by available top-layer storage and downward transfer. Overflow is added to the scheme’s initial surface runoff.
+- The step input equals infiltration plus surface runoff. Total runoff adds discharge from below the surface, which can include previously stored water. The animation shows rates (mm/h) and the calculation shows depths (mm). The difference table separates initial partition and overflow contributions for one step, elapsed time or the full simulation.
+
+These equations document the four-layer teaching solver in [runoff.ts](src/runoff.ts). Use the guide for the pinned model relationships and the Fortran samples for offline routine outputs. The phase, canopy-gap and surface-resistance experiments also have live calculations. Unavailable external phase information and unrecorded intermediate variables are identified explicitly.
+
+Run `node --test scripts/test-run-*.mjs` to check the solver traces and substitutions.
+
 ## Find your way around
 
 Start from the [home page](https://xlei1997.github.io/noahmp-mechanisms/?lang=en) to watch a storm, compare schemes, or look up a region. The [feature directory](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh#features) separates available tools, ongoing work on regional coverage and capabilities outside this site. Expand an available category for all its links. The counts follow the catalog and validated study index.

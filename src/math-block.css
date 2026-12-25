@@ -1,0 +1,2 @@
+.fm-display{display:block;max-width:100%;overflow-x:auto;background:var(--pc-tint,#eff7f4);color:var(--pc-dark,#163e35);border-radius:10px;font-size:18px;padding:14px 16px;overscroll-behavior-inline:contain;scrollbar-width:thin;overflow-wrap:normal}
+.fm-display .katex-display{width:max-content;min-width:100%;margin:0 auto}

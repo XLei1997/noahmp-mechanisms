@@ -80,6 +80,9 @@ function buildIndex(){
   add("lab","#run-results",["Curves and water balance","过程线与水量平衡"],
     ["Compare rates and totals, then download the curves and water balance.","对比各方案的通量和累计量，导出曲线与水量平衡表。"],
     ["water balance","water budget","curves","hydrograph","PNG","CSV","plot","水量平衡","水量平衡表","曲线","时序","时间序列","绘图","下载","导出"]);
+  add("lab","#run-calculation",["Live runoff equations","径流公式联动"],
+    ["Follow one rain step from the scheme calculation through infiltration, overflow and discharge.","在动画中逐步代入参数，查看同一场雨如何形成入渗、溢流和地下径流。"],
+    ["live math","worked example","runoff equations","substitution","公式","代入","算例","交互式代入算例","参数取值","中间计算","动画联动","公式联动","逐步计算"]);
   add("lab","#run-principles",["Runoff pathways","产流分解"],
     ["Trace infiltration, storage overflow and drainage at one time step.","逐时步区分方案分配产流、蓄水溢流和地下排水。"],
     ["infiltration","drainage","overflow","infiltration excess","saturation excess","径流机制","产流机制","径流原理","蓄满产流","超渗产流","入渗","地下径流"]);

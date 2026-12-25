@@ -17,6 +17,7 @@ export type RunExperiment = {
   metric: RunMetric;
   cumulative: boolean;
   difference: boolean;
+  calculation?: 1 | 2 | 3;
 };
 
 const prefix = "#experiment=";
@@ -95,7 +96,10 @@ function readExperiment(data: unknown): RunExperiment | null {
   const hours = forcing ? forcing.intervalMinutes * forcing.amounts.length / 60 : conditions.duration + drainHours;
   const end = Math.round(hours / step) * step;
   if (!finiteBetween(time, 0, end)) return null;
-  return { baseline, comparisons, forcing, conditions, time, metric, cumulative, difference };
+  const {calculation} = data;
+  if (calculation !== undefined && calculation !== 1 && calculation !== 2 && calculation !== 3) return null;
+  return { baseline, comparisons, forcing, conditions, time, metric, cumulative, difference,
+    ...(calculation ? {calculation} : {}) };
 }
 
 export function makeExperimentLink(state: RunExperiment, currentUrl: string): string {
@@ -107,7 +111,7 @@ export function makeExperimentLink(state: RunExperiment, currentUrl: string): st
   const payload = {
     version, baseline, comparisons, forcing: event,
     conditions: { rain, duration, wetness, conductivity, boundary },
-    time, metric, cumulative, difference,
+    time, metric, cumulative, difference, calculation: state.calculation,
   };
   if (!readExperiment(payload)) throw new Error("The current experiment could not be saved to a link.");
   const bytes = new TextEncoder().encode(JSON.stringify(payload));

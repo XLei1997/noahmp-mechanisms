@@ -1,7 +1,6 @@
-import {useId,useLayoutEffect,useMemo,useRef,useState} from "react";
+import {useId,useState} from "react";
 import {ArrowUpRight,Calculator,ChevronDown,Sigma} from "lucide-react";
-import katex from "katex";
-import "katex/dist/katex-swap.min.css";
+import MathBlock from "./math-block";
 import {useTranslation} from "./i18n";
 import {upstreamFile,version} from "./model-baseline";
 import {formulas,schaakeStep} from "./formulas";
@@ -17,37 +16,6 @@ const kinds={
 
 function notation(text:string){
   return text.split(/(_[A-Za-z]+)/).map((part,j)=>part.startsWith("_")?<sub key={j}>{part.slice(1)}</sub>:part);
-}
-
-function MathBlock({tex}:{tex:string}){
-  // Static TeX authored in the guide. KaTeX emits HTML and accessible MathML.
-  const markup=useMemo(()=>katex.renderToString(tex,{displayMode:true,throwOnError:true,trust:false,strict:"error",output:"htmlAndMathml"}),[tex]);
-  const {t}=useTranslation();
-  const box=useRef<HTMLDivElement>(null);
-  useLayoutEffect(()=>{
-    const el=box.current!;
-    let live=true;
-    // Measure the typeset width after fonts load. Keep text legible if a
-    // small screen still needs horizontal panning inside the equation.
-    function fit(){
-      if(!live)return;
-      el.style.removeProperty("font-size");
-      const style=getComputedStyle(el);
-      const available=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
-      const math=el.querySelector<HTMLElement>(".katex-display");
-      if(!math||available<=0)return;
-      const width=math.getBoundingClientRect().width;
-      if(width>available+0.5)el.style.fontSize=Math.max(13,parseFloat(style.fontSize)*(available-2)/width)+"px";
-      el.tabIndex=el.scrollWidth>el.clientWidth+1?0:-1;
-    }
-    el.scrollLeft=0;
-    fit();
-    document.fonts.ready.then(fit);
-    const observer=new ResizeObserver(fit);
-    observer.observe(el.parentElement!);
-    return ()=>{live=false;observer.disconnect()};
-  },[tex]);
-  return <div ref={box} className="fm-display" tabIndex={0} role="group" aria-label={t("Equation","计算公式")} dangerouslySetInnerHTML={{__html:markup}}/>;
 }
 
 function TrySchaake(){
@@ -104,6 +72,7 @@ export default function FormulaPanel({id,choices=[]}:{id:string;choices?:Formula
       <p>{notation(formula.explanation[i])}</p>
       <div className="fm-symbols"><strong>{t("Symbols and units","符号与单位")}</strong><span>{notation(formula.symbols[i])}</span></div>
     </div>
+    {id==="run"&&<a className="fm-live-link" href="#run-calculation"><Calculator size={16}/>{t("Use these schemes in the animation · step through the math →","用所选方案看动画，逐步代入计算 →")}</a>}
     {id==="run"&&(!current||current.value==="3")&&<TrySchaake/>}
     {views.length>0&&<small>{t("Read a formula above. Change the comparison below.","点上方方案名切换公式。在下方调整基准和对照方案。")}</small>}
   </section>;

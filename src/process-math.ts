@@ -91,9 +91,9 @@ export function frozenFraction(id:string, temperature:number, rh:number, pressur
 
 export function canopyGap(id:string, coverage:number, zenith:number, index:number) {
   const cover=coverage/100;
-  if(index===0||cover===0)return {direct:1,diffuse:1};
-  if(id==="RAD2")return {direct:0,diffuse:0};
-  if(id==="RAD3")return {direct:1-cover,diffuse:1-cover};
+  if(index===0||cover===0)return {direct:1,diffuse:1,geometry:null};
+  if(id==="RAD2")return {direct:0,diffuse:0,geometry:null};
+  if(id==="RAD3")return {direct:1-cover,diffuse:1-cover,geometry:null};
   const cos=Math.max(.01,Math.cos(zenith*Math.PI/180));
   const radius=2;
   const halfHeight=1.6;
@@ -102,7 +102,8 @@ export function canopyGap(id:string, coverage:number, zenith:number, index:numbe
   const between=Math.exp(-density*Math.PI*radius**2/Math.cos(angle));
   const foliage=index/(1.33*Math.PI*radius**3*(halfHeight/radius)*density);
   const within=(1-between)*Math.exp(-.5*(2*halfHeight*foliage)/cos);
-  return {direct:Math.min(1-cover,between+within),diffuse:.05};
+  return {direct:Math.min(1-cover,between+within),diffuse:.05,
+    geometry:{radius,halfHeight,cos,density,angle,between,foliage,within}};
 }
 
 export function soilResistance(id:string, wetness:number, snowCover:number, snowResistance:number) {
@@ -111,9 +112,11 @@ export function soilResistance(id:string, wetness:number, snowCover:number, snow
   const porosity=.45;
   const dryThickness=.1*Math.expm1((1-liq)**2)/Math.expm1(1);
   const diffusion=2.2e-5*porosity**2*(1-.10/porosity)**(2+3/4);
-  let rs=dryThickness/diffusion;
-  if(id==="SFR2"||id==="SFR3")rs=snow+(1-snow)*Math.exp(8.25-(id==="SFR2"?4.225:6)*liq);
-  if(id==="SFR4")rs=1/(snow/snowResistance+(1-snow)/Math.max(rs,.001));
-  if(liq*porosity<.01&&snow===0)rs=1e6;
-  return {resistance:rs,dryThickness};
+  const coefficient=id==="SFR2"?4.225:id==="SFR3"?6:null;
+  const dry=dryThickness/diffusion;
+  const bare=coefficient!==null?Math.exp(8.25-coefficient*liq):id==="SFR4"?Math.max(dry,.001):dry;
+  const conductance=id==="SFR4"?snow/snowResistance+(1-snow)/bare:null;
+  const dryLimit=liq*porosity<.01&&snow===0;
+  const rs=conductance!==null?1/conductance:coefficient!==null?snow+(1-snow)*bare:bare;
+  return {resistance:dryLimit?1e6:rs,dryThickness,diffusion,liq,snow,coefficient,dry,bare,conductance,dryLimit};
 }

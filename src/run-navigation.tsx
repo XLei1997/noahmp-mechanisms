@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, CloudRain, ChartSpline, Waypoints, SlidersHorizontal, CloudSunRain, Code2, Leaf, Grid2X2 } from "lucide-react";
+import { ChevronDown, Calculator, CloudRain, ChartSpline, Waypoints, SlidersHorizontal, CloudSunRain, Code2, Leaf, Grid2X2 } from "lucide-react";
 import { useTranslation } from "./i18n";
 import "./run-navigation.css";
 
@@ -9,6 +9,7 @@ export default function RunNavigation({section,active}:{section:string;active:bo
   const toggle=useRef<HTMLButtonElement>(null);
   const main=[
     {id:"process-lab",icon:CloudRain,name:t("Animation","降雨动画")},
+    {id:"run-calculation",icon:Calculator,name:t("Live math","公式联动")},
     {id:"run-results",icon:ChartSpline,name:t("Results","曲线与水量")},
     {id:"run-principles",icon:Waypoints,name:t("Flow paths","产流分解")},
   ];
