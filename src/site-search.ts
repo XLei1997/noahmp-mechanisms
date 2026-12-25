@@ -80,6 +80,10 @@ function buildIndex(){
   add("lab","#run-results",["Curves and water balance","过程线与水量平衡"],
     ["Compare rates and totals, then download the curves and water balance.","对比各方案的通量和累计量，导出曲线与水量平衡表。"],
     ["water balance","water budget","curves","hydrograph","PNG","CSV","plot","水量平衡","水量平衡表","曲线","时序","时间序列","绘图","下载","导出"]);
+  add("lab","#run-source?view=heat&metric=total&layer=lead",["Runoff process contributions and cancellation","径流过程贡献与补偿效应热图"],
+    ["Find where initial runoff, overflow and subsurface discharge reinforce or offset each other.",
+     "在跨事件热图上分解初次产流、溢流和地下排水的贡献，查看主导过程、抵消量与抵消率。"],
+    ["补偿","贡献分解","过程贡献热图","差异分解","抵消","过程分解","主导过程","cancellation","process contributions"]);
   add("lab","#run-source?view=heat",["Cross-event heatmap · Noah-MP source","跨事件热图 · Noah-MP 源码对照"],
     ["Compare rainfall and initial soil wetness across runoff schemes. Open a cell for curves and equations.",
      "固定径流方案，比较不同降雨与初始土壤湿度下的差异，点击热图联动曲线、动画和公式。"],

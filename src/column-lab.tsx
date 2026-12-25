@@ -1,16 +1,16 @@
 import type {CSSProperties} from "react";
 import type {RunId} from "./schemes";
-import {phaseFor} from "./column-series";
+import {phaseFor,seriesFor} from "./column-series";
 import type {Entry} from "./column-series";
 import {useEffect,useMemo,useRef,useState} from "react";
-import {Download,Link2,ChartNoAxesCombined,Grid3X3,ArrowLeft} from "lucide-react";
+import {Download,Link2,ChartNoAxesCombined,Grid3X3,ArrowLeft,Layers} from "lucide-react";
 import {useTranslation} from "./i18n";
 import {upstreamFile,version} from "./model-baseline";
 import {schemeOptions} from "./schemes";
 import {schemeName} from "./localize-data";
 import {zhengzhouEvent} from "./rainfall";
 import {events,wetness,soils,rates,info} from "./column-data";
-import type {Setting,Storm} from "./column-data";
+import type {Setting,Storm,Phase} from "./column-data";
 import {setup,download,shareUrl,soilNames,eventNames,num} from "./column-tools";
 import type {Launch} from "./column-tools";
 import ColumnView from "./column-view";
@@ -21,6 +21,9 @@ import {loadColumn} from "./column-load";
 import {useHeatRows} from "./column-heat-data";
 import type {Point} from "./column-heat-data";
 import {downloadHeat,readFilters,withGrid} from "./column-heat-tools";
+import {budget} from "./column-budget";
+import {compatible,cumulative,focusFor} from "./column-layers";
+import {Contributions} from "./column-contributions";
 import Heatmap,{HeatInputs} from "./column-heat";
 
 const repo="https://github.com/XLei1997/noahmp-mechanisms/blob/main/scripts/";
@@ -29,12 +32,14 @@ export default function ColumnLab(launch:Launch){
   const {language,t}=useTranslation();
   const [initial]=useState(()=>setup(launch));
   const [grid]=useState(()=>readFilters(launch.hash));
-  const [filters,setFilters]=useState(grid.filters);
+  const [choice,setFilters]=useState(grid.filters);
   const [view,setView]=useState(grid.view);
   const heat=view==="heat";
   const [x,setX]=useState(initial.setting),[index,setIndex]=useState(initial.index);
   const [selected,setSelected]=useState(initial.selected);
   const [metric,setMetric]=useState(initial.metric),[mode,setMode]=useState(initial.mode);
+  const filters=compatible(choice,metric);
+  const split=heat&&!!filters.layer&&filters.layer!=="net";
   const [phase,setPhase]=useState(initial.phase),[span,setSpan]=useState(initial.span);
   const [playing,setPlaying]=useState(false),[copied,setCopied]=useState(""),[manual,setManual]=useState("");
   const [batch,setBatch]=useState<Batch>(),[retry,setRetry]=useState(0);
@@ -52,6 +57,7 @@ export default function ColumnLab(launch:Launch){
   const gridRows=useHeatRows(heat,soil.id,selected,filters,metric,retry);
   const entries=results?.entries??[];
   const active=entries.find(e=>e.run===x.run)??entries[0];
+  const trace=useMemo(()=>view==="inspect"&&active?seriesFor(active,metric,mode):undefined,[view,active,metric,mode]);
   const range=rates(storm);
   const singleUrl=shareUrl({...x,run:active?.run??x.run},index,phase,span,language,selected,metric,mode);
   const url=withGrid(singleUrl,filters,view);
@@ -67,21 +73,30 @@ export default function ColumnLab(launch:Launch){
     });
     return ()=>cancelAnimationFrame(frame);
   },[results]);
-  function openCase(c:Point){
-    const cumulative=filters.stat!=="peak";
-    const single=shareUrl({run:c.run,wet:c.wet,storm:c.storm,soil:soil.id},c.index,c.phase,cumulative?1:0,
-      language,selected,metric,cumulative?"cumulative":"step");
+  function openCase(c:Point,process?:Phase){
+    const sum=cumulative(filters.stat);
+    const focus=process??focusFor(c,filters.layer??"net");
+    const single=shareUrl({run:c.run,wet:c.wet,storm:c.storm,soil:soil.id},c.index,focus,sum?1:0,
+      language,selected,metric,sum?"cumulative":"step");
     // Store the current filters in the previous history item, including changes
     // made since opening a shared link. The browser Back button restores them.
     window.history.replaceState(window.history.state,"",new URL(url).hash);
     window.location.hash=new URL(withGrid(single,filters,"inspect")).hash;
   }
-  function switchPanel(toHeat:boolean){
+  function showTotal(){
     setPlaying(false);
+    setMetric("total");
+    setFilters({...filters,layer:"lead"});
+    setView("heat");
+  }
+  function switchPanel(toHeat:boolean,net=false){
+    setPlaying(false);
+    const next=net?{...filters,layer:"net" as const}:filters;
     if(view==="inspect"&&toHeat){
-      window.location.replace(new URL(withGrid(singleUrl,filters,"heat")).hash);
+      window.location.replace(new URL(withGrid(singleUrl,next,"heat")).hash);
       return;
     }
+    if(net)setFilters(next);
     setView(toHeat?"heat":"single");
   }
   useEffect(()=>{
@@ -126,7 +141,7 @@ export default function ColumnLab(launch:Launch){
     if(!entry)return;
     seek(i);
     setX({...x,run});
-    setMetric(nextMetric);setMode(nextMode);
+    setMetric(nextMetric);setMode(nextMode);setFilters(compatible(filters,nextMetric));
     setSpan(nextMode==="step"?0:1);
     setPhase(phaseFor(nextMetric,entry.pairs[i]));
   }
@@ -147,7 +162,8 @@ export default function ColumnLab(launch:Launch){
     <div className="clb-intro">
       <div>
         <h2>{t("Multi-scheme comparison · Teaching vs Noah-MP","多方案对照 · 教学模型与 Noah-MP 源码")}</h2>
-        <p>{heat?t("Fix the schemes and soil, then vary rainfall and initial wetness. Select a cell to trace the difference.","固定方案和土壤类型，改变降雨事件与初始土壤湿度。点选色块可追溯差异产生的过程。"):t("All schemes share rainfall and initial soil conditions. Select a curve to inspect the same step in the teaching model and the compiled Fortran replay.",
+        <p>{split?t("Compare the signed contributions to the same water flux. Open a cell to follow the selected process through the animation and equations.",
+          "比较同一时段内各过程的有符号贡献和抵消程度。点击色块，查看该过程对应的动画和公式。"):heat?t("Fix the schemes and soil, then vary rainfall and initial wetness. Select a cell to trace the difference.","固定方案和土壤类型，改变降雨事件与初始土壤湿度。点选色块可追溯差异产生的过程。"):t("All schemes share rainfall and initial soil conditions. Select a curve to inspect the same step in the teaching model and the compiled Fortran replay.",
           "所有方案共用降雨和初始土壤条件。点击曲线，同步查看教学模型与 Fortran 源码回放的土柱动画和本步公式。")}</p>
       </div>
       <div className="clb-buttons">
@@ -161,11 +177,14 @@ export default function ColumnLab(launch:Launch){
     <div className="ch-tabs" role="group" aria-label={t("Comparison view","对照方式")}>
       <button type="button" data-view="single" aria-pressed={!heat} onClick={()=>heat&&switchPanel(false)}>
         <ChartNoAxesCombined size={16}/>{t("Single event","单场过程线")}</button>
-      <button type="button" data-view="heat" aria-pressed={heat} onClick={()=>!heat&&switchPanel(true)}>
+      <button type="button" data-view="heat" aria-pressed={heat&&!split} onClick={()=>switchPanel(true,true)}>
         <Grid3X3 size={16}/>{t("Cross-event heatmap","跨事件热图")}</button>
+      <button type="button" data-view="process" aria-pressed={split} onClick={()=>!split&&showTotal()}>
+        <Layers size={16}/>{t("Process contributions","过程贡献热图")}</button>
     </div>
     <section className="clb-controls" aria-label={t("Matched inputs","配对输入")}>
-      {heat?<HeatInputs {...{filters,setFilters,metric,setMetric}} soil={soil.id}
+      {heat?<HeatInputs {...{filters,setFilters,metric}} soil={soil.id}
+        setMetric={m=>{setMetric(m);setFilters(compatible(filters,m))}}
         setSoil={id=>choose({soil:id})}/>:<>
       <div className="clb-selectors">
         <label>{t("Rainfall","降雨过程")}
@@ -223,7 +242,7 @@ export default function ColumnLab(launch:Launch){
         </div>
       </div>
     </section>
-    {heat?gridRows?<Heatmap filters={filters} metric={metric} runs={selected} rows={gridRows} open={openCase}
+    {heat?gridRows?<Heatmap filters={filters} metric={metric} runs={selected} rows={gridRows} open={openCase} change={setFilters} showTotal={showTotal}
       retry={()=>setRetry(n=>n+1)}/>:<p role="status">{t("Comparing verified records…","正在核验并对比各组记录…")}</p>:<>
     {pending.length>0&&<div className="clb-warning" role="status">
       <strong>{pending.map(o=>o.id).join(" / ")} · {t("No verified results for these inputs","当前条件下暂无可比结果")}</strong>
@@ -243,6 +262,11 @@ export default function ColumnLab(launch:Launch){
       </div>
       {mode==="cumulative"&&<small>{t("Curves accumulate through this step. Animation and equations show its 3-minute interval.",
         "曲线为累计水量，动画与公式显示所选时刻对应的 3 分钟过程。")}</small>}
+      {active&&trace&&<div className="ct-linked">
+        <Contributions b={budget(active.pairs,metric,index,mode==="cumulative")} phase={phase}
+          select={k=>{setPlaying(false);setPhase(k)}} metric={metric}
+          net={trace.delta[index]}/>
+      </div>}
     </div>}
     {active&&<ColumnView pairs={active.pairs} run={active.run} soil={soil} index={index} seek={seek} phase={phase} select={setPhase}
       span={span} setSpan={setSpan} playing={playing} toggle={toggle} metric={metric}

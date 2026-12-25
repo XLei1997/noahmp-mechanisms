@@ -30,11 +30,20 @@ Run `node --test scripts/test-run-*.mjs` to check the solver traces and substitu
 
 [Open the cross-event heatmaps](https://xlei1997.github.io/noahmp-mechanisms/?lang=en#run-source?view=heat&runs=RUN3,RUN4,RUN6&soil=6&metric=surface&stat=peak) · [跨事件热图](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh#run-source?view=heat&runs=RUN3,RUN4,RUN6&soil=6&metric=surface&stat=peak)
 
+[Explore runoff contributions and cancellation](https://xlei1997.github.io/noahmp-mechanisms/?lang=en#run-source?view=heat&runs=RUN3,RUN4,RUN6&soil=6&metric=total&stat=cancel&layer=cancelled) · [过程贡献与抵消量](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh#run-source?view=heat&runs=RUN3,RUN4,RUN6&soil=6&metric=total&stat=cancel&layer=cancelled)
+
+The process maps use signed water-balance terms from the same paired interval. For total runoff, the net gap equals the sum of the differences in initial runoff, overflow after soil redistribution, and subsurface discharge. Surface runoff uses the first two terms. Net infiltration reverses both signs because the water input is shared. Subsurface runoff only has one direct term. The overflow term excludes internal transfers between soil layers. Effects of soil water on later partition and discharge can enter those terms too. These accounting identities do not establish independent causal effects or skill against observations.
+
+Select **Dominant process** to compare the largest absolute term in each cell. Select a specific process to display its signed contribution. The selected process opens on both animated columns and in the equation panel. The CSV includes the three contributions, their sum of magnitudes, the offset, the cancellation percentage, and the dominant term or tied terms. Inactive terms and unverified values stay blank.
+
+For terms with positive sum P and negative magnitude sum N, the offset is min(P, N) mm. Cancellation is 100 × 2 × min(P, N) / (P + N) percent. A negligible denominator (below 1e−10 mm) or a single applicable term leaves the percentage undefined. Cumulative results first aggregate each signed term over the common window. Individual process peaks from different steps are never added together.
+
 Hold the soil texture and set of runoff schemes fixed. Select rainfall events (rows) and initial water content as a percentage of saturation (columns). All panels share a scale centered on zero. Each cell shows a signed difference in mm, calculated as source minus teaching for the same inputs. Blue means a lower value in the source run and orange means a higher value.
 
 - **Largest 3-minute gap** selects the first interval with the largest absolute difference in step amounts.
 - **Largest cumulative gap** takes the difference between running totals at each step and selects the first maximum in absolute value.
 - **End of event** compares totals at the end of the full simulation, including any rain-free tail. Rainfall totals and window lengths vary across events.
+- **Largest 3-minute offset** uses the first step with the greatest amount of mutual cancellation, including cases where the net difference is small. A zero maximum selects the first interval.
 
 Open a cell or the largest-gap summary to view its exact interval on the hydrographs, synchronized soil columns and equations. In cumulative mode the equations still show a single 180-second step. The heatmap link preserves the grid settings. The CSV records the signed differences and timing, with explicit status and empty result fields for unverified cells. Hatched cells never enter the color scale or the maximum. Model differences alone cannot establish which scheme is more accurate.
 
@@ -56,7 +65,7 @@ To regenerate with Python 3.9+ and GNU Fortran, use the pinned source tree descr
 
 ```sh
 python scripts/build-column.py ../noahmp-v5.2.1 --work ../paired-column-build
-node --test scripts/test-column.mjs scripts/test-column-links.mjs scripts/test-column-series.mjs scripts/test-column-matrix.mjs scripts/test-column-heat-tools.mjs
+node --test scripts/test-column.mjs scripts/test-column-links.mjs scripts/test-column-series.mjs scripts/test-column-matrix.mjs scripts/test-column-heat-tools.mjs scripts/test-column-budget.mjs scripts/test-column-layers.mjs
 npm run build
 ```
 

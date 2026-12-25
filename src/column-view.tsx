@@ -17,22 +17,26 @@ import type {RunId} from "./schemes";
 
 export type Display={charts:ReactNode;metric:Metric;pairs:Pair[];run:RunId;soil:ColumnSoil;index:number;seek:(n:number)=>void;
   phase:Phase;select:(v:Phase)=>void;span:number;setSpan:(n:number)=>void;playing:boolean;toggle:()=>void};
-function StepGap({pair,metric}:{pair:Pair;metric:Metric}){
+function StepGap({pair,metric,phase}:{pair:Pair;metric:Metric;phase:Phase}){
   const {t}=useTranslation();
   const d=(key:"surface"|"subsurface"|"partition"|"overflow"|"infiltration")=>pair.source[key]-pair.teaching[key];
   const surface=d("surface"),drain=d("subsurface");
   const label=t(...metricNames[metric]);
   const value=metric==="total"?surface+drain:d(metric);
-  const rule=metric==="total"?t("Δsurface + Δsubsurface","Δ地表 + Δ地下"):
+  const pathKey=phase==="partition"?"partition":phase==="soil"?"overflow":"subsurface";
+  const pathLabel=phase==="partition"?t("Initial runoff","初次产流"):phase==="soil"?t("Overflow","溢流"):t("Subsurface","地下排水");
+  const rule=metric==="total"?t("Δinitial + Δoverflow + Δsubsurface","Δ初次产流 + Δ溢流 + Δ地下排水"):
     metric==="surface"?t("Δpartition + Δoverflow","Δ初次产流 + Δ溢流"):
     metric==="infiltration"?t("−Δsurface","−Δ地表径流"):t("source − teaching","源码 − 教学");
   const term=(v:number)=>Math.abs(v)<1e-12?"0":signed(v);
-  const calc=metric==="total"?[surface,drain]:metric==="surface"?[d("partition"),d("overflow")]:null;
+  const calc=metric==="total"?[d("partition"),d("overflow"),drain]:metric==="surface"?[d("partition"),d("overflow")]:null;
   return <div className="clb-equation">
     <div><span>{t("This step","本步")} · Δ{label} = {rule}</span>
-      <strong>{calc?("("+term(calc[0])+") + ("+term(calc[1])+")"):
+      <strong>{calc?calc.map(v=>"("+term(v)+")").join(" + "):
         metric==="infiltration"?"−("+term(surface)+")":num(pair.source.subsurface)+" − "+num(pair.teaching.subsurface)}
-        {" ≈ "+term(value)+" mm"}</strong></div>
+        {" ≈ "+term(value)+" mm"}</strong>
+      <span className="ct-equation" data-phase={phase}>Δ{pathLabel} = {num(pair.source[pathKey])} − {num(pair.teaching[pathKey])} ≈ {term(d(pathKey))} mm</span>
+    </div>
     <button type="button" onClick={()=>document.getElementById("clb-why")?.scrollIntoView({block:"start"})}>
       {t("Equations","查看公式")} ↓</button>
   </div>;
@@ -96,7 +100,7 @@ function PairStage({charts,metric,run,pairs,index,playing,toggle,phase,select,se
           </div>)}</div>
         </article>)}
       </div>
-      <StepGap pair={pair} metric={metric}/>
+      <StepGap pair={pair} metric={metric} phase={phase}/>
       <p>{t("Chart highlight","高亮指标")} · {t(...metricNames[metric])}　{t("Mechanism","原理步骤")} · {pathName}</p>
       <p>{t("Depth per 3 min (mm). Drag either scene to rotate both. Arrows show flow paths.","数值为本步 3 分钟水量（mm）。拖动同步旋转，箭头示意水流路径。")}</p>
     </section>

@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {compareColumn,events,soils,wetness} from "../src/column-data.ts";
 import {heatCsv,readFilters,withGrid} from "../src/column-heat-tools.ts";
 import {summarizeCase} from "../src/column-matrix.ts";
+import {budget,mostCancelled} from "../src/column-budget.ts";
 import {metrics,setup,shareUrl} from "../src/column-tools.ts";
 import {revision,version} from "../src/model-baseline.ts";
 
@@ -73,4 +74,54 @@ test("Hourly station labels are CSV escaped and the forcing period is distinguis
   const [,station,pulse]=heatCsv(rows,"surface","end",false).split("\r\n");
   assert.match(station,/"Zhengzhou · Jul 20, 2021",624\.1,24,24,/);
   assert.match(pulse,/,90,2,8,/);
+});
+
+test("Every signed or categorical layer and the maximum cancellation step survive chart and detail sharing",()=>{
+  const base="https://example.org/noahmp-mechanisms/?lang=en#run-source?run=RUN3&metric=total&phase=soil&step=45";
+  for(const view of ["heat","inspect"])for(const layer of ["net","lead","partition","soil","drain","cancelled","ratio"]){
+    const filters={storms,wets,stat:"cancel",layer};
+    const url=withGrid(base,filters,view);
+    const {hash}=new URL(url);
+    assert.deepEqual(readFilters(hash),{filters,view});
+    assert.equal(setup({...launch,hash}).index,44);
+    assert.equal(setup({...launch,hash}).phase,"soil");
+    assert.equal(withGrid(url,filters,view),url);
+    assert.ok(!withGrid(url,{storms,wets,stat:"peak"},view).includes("layer="));
+  }
+  assert.deepEqual(readFilters("#run-source?view=heat&layer=bad").filters,{storms:events,wets:wetness,stat:"peak"});
+});
+
+test("Contribution CSV exports signed terms, percentage, ties, true zeros and empty non-applicable fields",()=>{
+  const setting={run:"RUN3",storm:"demo",soil:6,wet:58};
+  const amounts=(partition,overflow,subsurface)=>({
+    partition,overflow,subsurface,surface:partition+overflow,infiltration:2-partition-overflow
+  });
+  const pairs=[{teaching:amounts(0,0,0),source:amounts(0,0,0)},
+    {teaching:amounts(0,1,0),source:amounts(1,0,0)}];
+  for(const metric of metrics){
+    const cell=mostCancelled(setting,pairs,metric);
+    cell.budget=budget(pairs,metric,cell.index,false);
+    const zero={...cell,index:0,budget:budget(pairs,metric,0,false)};
+    const rows=[{setting,cell,status:"ok"},{setting,cell:zero,status:"ok"},
+      {setting,status:"waterTable"},{setting,cell,status:"failed"}];
+    for(const zh of [true,false]){
+      const [header,row,empty,pending,failed]=heatCsv(rows,metric,"cancel",zh).split("\r\n").map(l=>l.split(","));
+      assert.equal(header.length,28);
+      assert.equal(header[22],zh?"抵消率_pct":"cancellation_pct");
+      assert.equal(row[14],zh?"单步抵消量最大时":"Largest step cancellation");
+      assert.deepEqual(pending.slice(17),Array(11).fill(""));
+      assert.deepEqual(failed.slice(17),Array(11).fill(""));
+      assert.equal(empty[22],"");
+      assert.equal(empty[23],"");
+      if(metric==="subsurface"){
+        assert.deepEqual(row.slice(17,24),["","","0","0","","",""]);
+      }else{
+        const sign=metric==="infiltration"?-1:1;
+        assert.deepEqual(row.slice(17,24),[String(sign),String(-sign),metric==="total"?"0":"","2","1","100",
+          zh?"初次产流、溢流":"Initial runoff / Overflow"]);
+        assert.equal(row[24],"6");
+        assert.equal(empty[21],"0");
+      }
+    }
+  }
 });

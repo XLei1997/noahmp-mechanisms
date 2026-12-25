@@ -1,18 +1,20 @@
 import {useEffect,useMemo,useState} from "react";
 import {info} from "./column-data";
-import type {Setting,Phase} from "./column-data";
+import type {Setting} from "./column-data";
 import {loadColumn} from "./column-load";
-import type {Filters,HeatRow} from "./column-heat-tools";
+import type {Filters,HeatRow,HeatStat} from "./column-heat-tools";
 import {summarizeCase} from "./column-matrix";
-import type {Cell,Statistic} from "./column-matrix";
+import {budget,mostCancelled} from "./column-budget";
+import {cumulative} from "./column-layers";
+import type {Point} from "./column-layers";
+export type {Point} from "./column-layers";
 import {metrics} from "./column-tools";
 import type {Metric} from "./column-tools";
 import type {RunId} from "./schemes";
 import {phaseFor} from "./column-series";
 
-export type Point=Cell&{phase:Phase};
 export type GridRow=HeatRow&{cell?:Point};
-type Summary=Record<Metric,Record<Statistic,Point>>;
+type Summary=Record<Metric,Record<HeatStat,Point>>;
 type RecordRow={setting:Setting;status:HeatRow["status"];summary?:Summary};
 const summaries=new Map<string,Summary>();
 
@@ -35,14 +37,19 @@ async function forScheme(settings:Setting[],signal:AbortSignal){
         const pairs=await loadColumn(setting,signal);
         if(signal.aborted)break;
         const result=summarizeCase(setting,pairs);
+        summary={} as Summary;
         for(const metric of metrics){
-          for(const cell of Object.values(result[metric])){
-            Object.assign(cell,{phase:phaseFor(metric,pairs[cell.index])});
-          }
+          const values={...result[metric],cancel:mostCancelled(setting,pairs,metric)};
+          const at=(stat:HeatStat):Point=>{
+            const cell=values[stat];
+            const b=budget(pairs,metric,cell.index,cumulative(stat));
+            return {...cell,budget:b,phase:phaseFor(metric,pairs[cell.index])};
+          };
+          summary[metric]={peak:at("peak"),end:at("end"),accumulated:at("accumulated"),cancel:at("cancel")};
         }
-        summary=result as Summary;
         summaries.set(id,summary);
       }catch{
+        summary=undefined;
         // All cases for a given scheme and soil share one download.
         failed=true;
       }
