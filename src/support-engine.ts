@@ -3,6 +3,7 @@ import type {AuditRow} from "./audit";
 
 export type Pair=readonly [string,string];
 export const targets={
+  all:["All targets","全部研究对象"],
   flow:["River discharge","河道流量"],runoff:["Runoff","径流／产流"],et:["Evapotranspiration","蒸散发 ET"],
   snow:["Snow","积雪与融雪"],soil:["Soil moisture","土壤水分"],energy:["Energy fluxes","能量与热通量"],
   flood:["Floods and peaks","洪水与洪峰"],low:["Low flows","低流量"],water:["Groundwater & storage","地下水与储水量"],
@@ -20,7 +21,38 @@ export const processes={
   SFC:["Turbulent exchange","湍流交换"],ALB:["Snow albedo","积雪反照率"],VEG:["Vegetation","植被过程"],SOIL:["Soil physics","土壤水热与参数"]
 } as const;
 export const designs={compare:["Scheme comparison","方案对比"],sensitivity:["Sensitivity study","敏感性分析"],config:["Configuration or input test","配置或输入检验"]} as const;
-export const fields=["target","scale","country","admin","basin","climate","process","place"] as const;
+export const origins={
+  paper:["Reported in paper","原文明确描述"],geo:["Geographic inference","地理叠加推断"],new:["Inferred only","仅地理推断"],
+  both:["Both sources","两类依据都有"],multi:["Multi-climate basins","跨气候区流域"],basin:["Reference watershed","流域参考范围"],
+  domain:["Domain / extent","模式域或外框"],site:["Sites","站点定位"],context:["Regional context","区域背景参照"],pending:["Unconfirmed","待确认"]
+} as const;
+export const zones:Record<string,Pair>={
+  A:["A · Tropical","A · 热带"],B:["B · Arid","B · 干旱"],C:["C · Temperate","C · 温带"],D:["D · Cold","D · 冷温带"],E:["E · Polar","E · 极地"],
+  Af:["Rainforest","热带雨林"],Am:["Tropical monsoon","热带季风"],Aw:["Savanna","热带草原"],
+  BWh:["Hot desert","热沙漠"],BWk:["Cold desert","冷沙漠"],BSh:["Hot steppe","热半干旱"],BSk:["Cold steppe","冷半干旱"],
+  ET:["Tundra","苔原"],EF:["Ice cap","冰原"]
+};
+for(const [type,en,zh] of [["C","Temperate","温带"],["D","Cold","冷温带"]])
+  for(const [season,dry,cn] of [["s","dry summer","夏干"],["w","dry winter","冬干"],["f","no dry season","全年湿润"]])
+    for(const [letter,summer,label] of [["a","hot summer","热夏"],["b","warm summer","暖夏"],["c","cold summer","凉夏"],["d","very cold winter","严冬"]])
+      if(type==="D"||letter!=="d")zones[type+season+letter]=[en+", "+dry+", "+summer,zh+cn+label];
+export type Footprint={
+  kind:"basin"|"site"|"context"|"domain";name:Pair;source:string;url:string;
+  points?:[number,number,string|null][];exact?:boolean;areas?:Record<string,number>;total?:number;valid?:number;
+};
+export function zoneCodes(area?:Footprint){
+  return area?.points?[...new Set(area.points.map(p=>p[2]).filter((x):x is string=>!!x))]:Object.keys(area?.areas||{});
+}
+export function climateTags(climate:string,area?:Footprint){
+  const codes=zoneCodes(area);
+  const origin=climate?["paper"]:[];
+  if(area&&codes.length){
+    origin.push("geo",area.kind,climate?"both":"new");
+    if(area.kind==="basin"&&codes.length>1)origin.push("multi");
+  }else if(!climate)origin.push("pending");
+  return {origin,kg:[...new Set(codes.map(x=>x[0])),...codes]};
+}
+export const fields=["target","scale","country","admin","basin","climate","process","place","origin","kg"] as const;
 export type Field=typeof fields[number];
 export type Filters=Record<Field,string>;
 export type Tags=Record<string,readonly string[]>;
@@ -28,12 +60,12 @@ export type Source={
   id:string;doi:string;title:string;author:string;year:number;region:Pair;finding:Pair;scope:Pair;note:Pair;
   evidence:"full"|"abstract"|"curated";design:keyof typeof designs;unit:string;
   country:string[];admin:string[];basin:string[];climate:string[];target:string[];process:string[];scale:string[];
-  reused:boolean;map:boolean; keywords:string;
+  origin:string[];kg:string[];reused:boolean;map:boolean; keywords:string;
 };
 export const clean=(s:string)=>s.normalize("NFKD").toLowerCase().replace(/[\s\u0300-\u036f\-–—]/g,"");
 const split=(s:string)=>s?s.split(","):[];
 export function defaults(sensitivity:boolean):Filters{
-  return {target:sensitivity?"et":"flow",country:"",basin:"",admin:"",climate:"",scale:"",process:"",place:""};
+  return {target:sensitivity?"et":"flow",country:"",basin:"",admin:"",climate:"",scale:"",process:"",place:"",origin:"",kg:""};
 }
 export function parseFilters(hash:string,sensitivity:boolean){
   const query=new URLSearchParams(hash.split("?")[1]);
@@ -47,16 +79,16 @@ export function supportHash(f:Filters,sensitivity:boolean){
   for(const k of fields)if(f[k])params.set(k,f[k]);
   return (sensitivity?"#study-sensitivity?":"#study-climate?")+params;
 }
-export function makeSources(tags:Tags,studies:Study[],audits:AuditRow[],info:Record<string,{evidence?:string;map:boolean}>){
+export function makeSources(tags:Tags,studies:Study[],audits:AuditRow[],info:Record<string,{evidence?:string;map:boolean}>,geo:Record<string,Footprint>={}){
   const seen=new Set<string>(),out:Source[]=[];
-  function add(s:Omit<Source,"design"|"country"|"admin"|"basin"|"climate"|"target"|"process"|"scale"|"keywords"|"unit">){
+  function add(s:Omit<Source,"kg"|"origin"|"design"|"country"|"admin"|"basin"|"climate"|"target"|"process"|"scale"|"keywords"|"unit">){
     const t=tags[s.id];
     if(!t||!Object.hasOwn(designs,t[7])||seen.has(s.doi.toLowerCase()))return;
     seen.add(s.doi.toLowerCase());
     const [country,admin,basin,scale,climate,target,process,design]=t;
     // Both language editions belong to one study. Two European analyses share one ensemble.
     const unit=({"audit-235":"audit-166","audit-308":"audit-300"} as Record<string,string>)[s.id]||s.id;
-    out.push({...s,unit,design:design as Source["design"],country:split(country),admin:split(admin),basin:split(basin),
+    out.push({...s,...climateTags(climate,geo[s.id]),unit,design:design as Source["design"],country:split(country),admin:split(admin),basin:split(basin),
       scale:[scale],climate:split(climate),target:split(target),process:split(process),
       keywords:clean([...s.region,admin,basin].join("|"))});
   }
@@ -77,7 +109,7 @@ export function makeSources(tags:Tags,studies:Study[],audits:AuditRow[],info:Rec
 export function matches(r:Source,f:Filters){
   return fields.every(k=>{
     const value=f[k];
-    if(!value)return true;
+    if(!value||k==="target"&&value==="all")return true;
     if(k!=="place")return r[k].includes(value);
     const term=clean(value).replace(/流域$/,"").replace(/^雅江$/,"雅鲁藏布江");
     return r.keywords.includes(term);
@@ -93,7 +125,7 @@ export function rankSources(rows:Source[],sensitivity:boolean,priority:string[]=
 }
 // The regional context is never merged with the matched set. Relax geography, never the target.
 export function contextFor(all:Source[],f:Filters,matched:Source[]){
-  if(units(matched)>=2)return [];
+  if(f.target==="all"||units(matched)>=2)return [];
   const excluded=new Set(matched.map(r=>r.unit));
   const pool=rankSources(all.filter(r=>!excluded.has(r.unit)&&r.target.includes(f.target)&&(!f.process||r.process.includes(f.process))),false);
   function similarity(r:Source){

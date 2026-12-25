@@ -6,7 +6,7 @@ import type {Bounds,Geometry,Shape,StudyArea} from "./map-areas";
 
 type Label = ["water"|"states",number,number,number,string,string];
 type Tile = {labels?:Label[]}&Partial<Record<"land"|"lakes"|"cnBoundary"|"cnOffshore"|"cnIslands"|"rivers"|"streams"|"borders"|"states",string>>;
-export type Visibility={area:boolean;water:boolean;borders:boolean;states:boolean};
+export type Visibility={koppen:boolean;area:boolean;water:boolean;borders:boolean;states:boolean};
 const requests=new Map<string,Promise<unknown>>();
 function load(name:string){
   let pending=requests.get(name);
@@ -69,6 +69,8 @@ export function MapLayers({overlay,show,zoom,scale}:{overlay:Overlay;show:Visibi
   return <>
     <g transform="scale(.01)" fillRule="evenodd">
       {paths("land")}
+      {show.koppen&&<image className="kg-raster" href="./map/koppen.png" preserveAspectRatio="none" x={-18000} y={-9000}
+        width={36000} height={18000} opacity=".83" style={{imageRendering:"pixelated"}}/>}
       {show.water&&paths("lakes")}
     </g>
     {boundary&&shapes.map(({d},i)=><path key={i} className="wm-area-fill" data-kind={area?.kind} fillRule="evenodd" d={d}/>)}

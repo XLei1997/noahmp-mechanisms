@@ -1,3 +1,4 @@
+import {Climate} from "./climate";
 "use client";
 import {useEffect,useMemo,useRef,useState,type ComponentType} from "react";
 import {ChevronDown,Download,Globe2,MapPin,Search} from "lucide-react";
@@ -53,7 +54,7 @@ export default function Audit({zh,initialQuery,initialId,openMap,MapView,saved,o
   function select(n:number,fromList=false){
     pick(n);turn(0);
     if(MapView){
-      history.replaceState(history.state,"","#study-audit-"+n);
+      history.replaceState(history.state,"","#study-audit-"+n+(location.hash.includes("?kg=1")?"?kg=1":""));
       if(fromList){toggle(true);requestAnimationFrame(()=>map.current?.scrollIntoView({block:"start"}))}
     }
   }
@@ -114,6 +115,7 @@ export default function Audit({zh,initialQuery,initialId,openMap,MapView,saved,o
       {display.slice(now*rowsPerPage,(now+1)*rowsPerPage).map(r=><article key={r.n} className="nr-paper" data-selected={selected===r}>
         <div className="nr-meta"><strong>#{num(r.n)} · {r.author||unknown} · {r.year}</strong><small>{kinds[r.kind][i]} · {levels[r.level][i]}</small></div>
         <h3>{r.region[i]||t("Study area unconfirmed","研究区待确认")}</h3>
+        <Climate id={"audit-"+r.n} doi={"https://doi.org/"+r.doi}/>
         <p className="nr-target">{r.metric[i]||unknown}</p>
         <p>{r.finding[i]||unknown}</p>
         {Object.keys(r.options).length?<div className="au-codes">{codes.map(k=><div key={k} data-known={!!r.options[k]} title={names[k][i]}>

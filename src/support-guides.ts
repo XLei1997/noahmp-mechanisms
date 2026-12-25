@@ -270,6 +270,8 @@ export const guides:Guide[]=[
 ];
 
 export function chooseGuide(rows:Source[],f:Filters,sensitivity:boolean){
+  // A climate intersection does not establish performance for that climate.
+  if(f.kg||f.target==="all")return;
   const ids=new Set(rows.map(r=>r.id));
   const view=sensitivity?"sensitivity":"region";
   const weight=(g:Guide)=>(g.when?.basin?12:g.when?.admin?10:g.when?.country?8:g.when?.process?7:g.when?6:0)+(g.view===view?3:0);

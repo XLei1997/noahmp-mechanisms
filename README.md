@@ -44,6 +44,24 @@ The [regional comparison](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh#
 
 The support metadata in `src/support-atlas.json`, `support-first.json` and `support-last.json` are keyed by the study ID or the stable audit number. Fields in order are country codes, province or state, basin, study scale, climate labels, evaluated targets, related processes and study design. Multiple labels are comma separated. An empty geographic or process label means unconfirmed. The internal STC tag stands for stomatal conductance here and does not refer to the Noah-MP snow–soil temperature option. Check the original process description before tagging. Do not derive climate from a pin or assign national coverage to a local study.
 
+### Inferred climate coverage
+
+[Explore the overlays](https://xlei1997.github.io/noahmp-mechanisms/?lang=en#study-climate?target=all&origin=geo) or [open the map at Nuxia](https://xlei1997.github.io/noahmp-mechanisms/?lang=en#study-map-lei-2025?kg=1). The 432 eligible records have 65 paper-based climate labels and 157 geographic overlays, with 23 in common. Another footprint is available on the Yellow River study page outside the comparison set. Counts refer to records. Several studies can use the same reference geometry.
+
+The original climate tags and the spatial index in `src/kg-data.json` are independent. Regional outlines only describe geographic context. For example a study of sites in the western US may have sampled a small part of the western states. Basin areas are reconstructed or generalized references. Modeled grid envelopes can contain unobserved locations. A point samples just its own pixel. `scripts/kg-scopes.json` records location sources and distinguishes published coordinates from reference positions. Leave uncertain locations unclassified. Add sources to this manifest only after checking the study location. A weekly candidate does not automatically receive a climate label.
+
+The 1991–2020 reference climatology uses [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6), [Köppen–Geiger v2](https://doi.org/10.6084/m9.figshare.21789074.v2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We aggregated the 30 arcsecond grid over reference polygons and sampled sites. The map shows a nearest-neighbour 0.1° overview recolored by major class. Full-resolution cell centres inside the polygons contribute spherical cell areas using a mean Earth radius of 6371.0088 km. Each subtype share uses classified area as denominator. The total includes unclassified cells. Intersections of any size remain visible and small patches can be sensitive to boundary approximations. Nested basins are never summed. Site groups retain every location with no area estimate. Never attribute a paper’s performance to each intersected type.
+
+To rebuild the climate estimates, use Python with numpy, rasterio, Pillow, shapely and pyshp 2.3.x. Extract `1991_2020/koppen_geiger_0p00833333.tif` from [the source archive](https://figshare.com/ndownloader/files/61012822) (MD5 7fc2f5a15d4f5fe0ce59c9a9b502aa09). Put `ne_10m_admin_0_countries.zip` and `ne_10m_admin_1_states_provinces.zip` from [Natural Earth](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) in a local folder called natural. Run from the repository root with a scratch folder outside the repository.
+
+```sh
+python scripts/kg-basins.py --cache ../scratch --out ../scratch/basins.geojson
+python scripts/build-climate.py ../scratch/1991_2020/koppen_geiger_0p00833333.tif --natural ../scratch/natural --basins ../scratch/basins.geojson
+node --test scripts/test-support.mjs
+```
+
+The calculations reuse the simplified references in public/map for the Han, Yarlung Tsangpo, USGS basins and several regional outlines. See the map credits below for source details. The remaining drainage references use [HydroBASINS v1c level 9](https://www.hydrosheds.org/products/hydrobasins), [Lehner & Grill (2013)](https://doi.org/10.1002/hyp.9740). [HydroSHEDS v1](https://data.hydrosheds.org/file/technical-documentation/HydroSHEDS_TechDoc_v1_4.pdf#page=29) © World Wildlife Fund, Inc. (2006–2022), used under license. WWF has not evaluated these estimates and provides no warranty. Keep downloaded and derived HydroBASINS polygons outside the published tree. Only the climate summaries are distributed.
+
 Add tags to new evaluations only after checking their scope and outcomes. Add any new place translations to `support-places.json`. A synthesis in `support-guides.ts` is shown only if the filtered set contains all cited studies. Multiple publications can share a run ensemble. Counts measure coverage only. Run `node --test scripts/test-support.mjs` after changes.
 
 ### Literature radar

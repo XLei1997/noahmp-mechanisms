@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, ChevronRight, ChevronLeft, CircleCheck, CircleDashed, Clock3, Pause, Play, X, Compass, CloudRain, ChartNoAxesCombined, MapPinned } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronRight, ChevronLeft, CircleCheck, CircleDashed, Clock3, Pause, Play, X, Compass, CloudRain, ChartNoAxesCombined, MapPinned, Map, Layers, SlidersHorizontal, Globe2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "./i18n";
 import { activeLesson, lessons, type LessonKey } from "./lessons";
@@ -7,7 +7,6 @@ import { drawTerrain, defaultCamera } from "./terrain";
 import { useCanvasAnimation } from "./canvas-animation";
 import { version, releaseUrl } from "./model-baseline";
 import { Finder } from "./finder";
-import { studies, areas } from "./atlas-data";
 import { catalogCore } from "./catalog-core";
 import { catalogOptions } from "./catalog-options";
 import { processTitle } from "./catalog-zh";
@@ -17,6 +16,12 @@ const keys=Object.keys(lessons) as LessonKey[];
 const catalog=[...catalogOptions,...catalogCore];
 const interactive=catalog.filter(entry=>entry.demo).sort((a,b)=>Number(b.demo==="run")-Number(a.demo==="run"));
 const guideUrl=(language:string,id:LessonKey)=>"./?lang="+language+"&event=demo&lesson="+id+"#"+lessons[id].hash;
+const research=[
+  {href:"#study-climate",Icon:Globe2,label:["Regional evidence","分区评估"]},
+  {href:"#study-climate?target=all&origin=geo",Icon:Layers,label:["Köppen zones","柯本气候分区"]},
+  {href:"#study-sensitivity",Icon:SlidersHorizontal,label:["Process sensitivity","过程敏感性"]},
+  {href:"#study-audit",Icon:Map,label:["Study map","文献地图"]},
+] as const;
 
 function ValleyPreview(){
   const {t}=useTranslation();
@@ -32,7 +37,6 @@ function ValleyPreview(){
 
 function Directory(){
   const {language,t}=useTranslation();
-  const located=studies.filter(s=>areas[s.id]?.lon!=null).length;
   const prefix="./?lang="+language;
   const lab=(id:string)=>prefix+"&process="+id+"&event=demo#process-lab";
   return <section className="directory" id="features" aria-labelledby="features-title" tabIndex={-1}>
@@ -69,12 +73,13 @@ function Directory(){
             </div>
           </details>
           <details>
-            <summary><b>{t("Published evaluations","文献评估")}</b><span>{t(studies.length+" papers indexed, "+located+" with locations on the map",studies.length+" 篇论文可检索，其中 "+located+" 篇已标注研究区域")}</span><ChevronRight size={17}/></summary>
+            <summary><b>{t("Published evaluations","文献评估")}</b><span>{t("Find studies by region, variable or scheme and check the evidence.","按区域、变量或方案查论文，追溯结论依据。")}</span><ChevronRight size={17}/></summary>
             <div className="directory-links">
               <a href="#study-map">{t("Map & questions","地图与问答")}</a>
+              {research.map(({href,label})=><a key={href} href={href}>{t(label[0],label[1])}</a>)}
               <a href="#study-index">{t("Study index","论文索引")}</a>
-              <a href="#study-climate">{t("Regional evaluation","分区评估")}</a>
-              <a href="#study-sensitivity">{t("Process sensitivity","过程敏感性")}</a>
+              <a href="#study-radar">{t("Literature radar","文献雷达")}</a>
+              <a href="#study-updates">{t("Literature updates","文献更新")}</a>
             </div>
           </details>
         </div>
@@ -98,32 +103,35 @@ function Directory(){
 export function Start(){
   const {language,t}=useTranslation();
   const paths=[
-    {key:"runoff",href:guideUrl(language,"runoff"),Icon:CloudRain,label:t("Watch a storm","看一场雨"),tag:t("Start here","新手推荐"),
-      title:t("Where does rain go?","雨水落地后去了哪里？"),text:t("Press Play to see what soaks into the soil and what flows away.","看雨水如何渗入土壤、汇成地表径流。")},
-    {key:"params",href:guideUrl(language,"params"),Icon:ChartNoAxesCombined,label:t("Compare schemes","做方案对比"),tag:"",
-      title:t("Parameters or schemes?","改参数、换方案，哪个影响更大？"),text:t("Use the same storm to compare three schemes and four soil settings.","同一场雨，比较 3 个方案和 4 组土壤参数。")},
-    {key:"map",href:"#study-map",Icon:MapPinned,label:t("Find studies","查区域研究"),tag:"",
-      title:t("What works in my region?","我的流域适合试哪些方案？"),text:t("Pick a region on the map to see published findings and their limits.","从地图查论文，了解结论适用的条件。")},
+    {key:"runoff",href:guideUrl(language,"runoff"),Icon:CloudRain,label:t("Start here","新手入门"),
+      title:t("Where does rain go?","雨水落地后去了哪里？"),text:t("Follow one storm step by step to see infiltration and runoff.","跟着引导看一场雨如何入渗、产流。")},
+    {key:"params",href:guideUrl(language,"params"),Icon:ChartNoAxesCombined,label:t("Compare","方案对比"),
+      title:t("Change a scheme or a parameter?","换方案还是调参数？"),text:t("Test three schemes and four soil settings with the same storm.","用同一场雨比较 3 个方案和 4 组土壤参数。")},
+    {key:"map",href:"#study-map",Icon:MapPinned,label:t("Regional Q&A","区域问答"),
+      title:t("What works in my basin?","我的流域适合试哪些方案？"),text:t("Look up a place and a variable to check the published evidence.","选地区和变量，查已有研究和适用条件。")},
   ];
   return <div className="landing">
     <section className="intro-banner">
       <div className="intro-copy">
         <div className="intro-author">{t("Created by","独立教学网站 ·")} <a href="https://github.com/XLei1997" target="_blank" rel="noreferrer">{t("Xiangyong Lei","雷享勇 设计与维护")} ↗</a></div>
         <h1>{t("Noah-MP Process Lab","Noah-MP 物理过程实验室")}</h1>
-        <p>{t("Noah-MP models how water and energy move across land. Watch rain turn into runoff, compare how different methods work and explore published results for your region.","Noah-MP 模拟陆地上的水和能量变化。在这里，你可以看雨水如何形成径流，动手比较不同模拟方法，按地区查阅评估论文。")}</p>
+        <p>{t("Explore how Noah-MP models water and energy on land. Try simplified experiments or look up published results for your region.","用简化实验理解 Noah-MP 如何模拟陆地水分和能量变化，按研究区查阅已发表的评估结果。")}</p>
         <Finder/>
       </div>
       <ValleyPreview/>
     </section>
     <section className="paths">
       <div className="entry-heading"><h2>{t("What would you like to do?","你想先做什么？")}</h2>
-        <a href="#features">{t("Available & in development","已上线与开发中的功能")} <ArrowRight size={15}/></a></div>
+        <a href="#features">{t("All features & status","全部功能与进度")} <ArrowRight size={15}/></a></div>
       <div className="launch-grid">
-        {paths.map(({Icon,key,label,href,title,text,tag})=><a key={key} data-id={key} href={href}>
-          <div><span><Icon size={21}/></span><strong>{label}</strong>{tag&&<small>{tag}</small>}<ArrowRight size={18}/></div>
+        {paths.map(({Icon,key,label,href,title,text})=><a key={key} data-id={key} href={href}>
+          <div><span><Icon size={21}/></span><strong>{label}</strong><ArrowRight size={18}/></div>
           <h3>{title}</h3><p>{text}</p>
         </a>)}
       </div>
+      <nav className="entry-research" aria-label={t("Research tools","研究工具")}>
+        {research.map(({href,Icon,label})=><a key={href} href={href}><Icon size={17}/>{t(label[0],label[1])}<ChevronRight size={15}/></a>)}
+      </nav>
     </section>
     <Directory/>
     <p className="landing-meta">{t("Built by Xiangyong Lei with Codex. Model reference","本站由雷享勇借助 Codex 开发，参考模型版本为")} <a href={releaseUrl} target="_blank" rel="noreferrer">Noah-MP {version}</a> · <a href="#references">{t("Data & credits","数据来源与署名")}</a></p>

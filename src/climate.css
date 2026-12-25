@@ -1,0 +1,32 @@
+.kg-card{font-size:14px;color:#284942;line-height:1.5;min-width:0;margin:10px 0;border-left:3px solid #99b8b0;padding:6px 12px;overflow-wrap:anywhere;background:#f4f8f6;border-radius:0 10px 10px 0}
+.kg-card[data-kind=unknown]{padding:2px 0;border:0;background:none}
+.kg-card.kg-featured{background:white;border-radius:12px;border:1px solid #c6ded6;padding:12px 16px;margin:0}
+.kg-pair,.kg-name,.kg-legend,.kg-readout{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center}
+.kg-pair{font-size:13px;color:#506c63}
+.kg-pair span:first-child b{color:#16654d}
+.kg-pair span:last-child b{color:#315f91}
+.kg-name{margin:5px 0;justify-content:space-between}
+.kg-name>span{font-size:13px;color:#45655e}
+.kg-strip{background:#e8efeb;border-radius:4px;display:flex;overflow:hidden;height:9px;margin:9px 0}
+.kg-strip i{box-shadow:inset 1px 0 #ffffff70}
+.kg-readout span,.kg-legend span{display:inline-flex;gap:5px;align-items:center;font-size:13px}
+.kg-readout i,.kg-legend i{display:inline-block;height:10px;width:10px;border-radius:3px;flex:none}
+.kg-card>small,.kg-legend small{display:block;font-size:12px;line-height:1.6;color:#456057}
+.kg-card a,.kg-legend a,.ev-method a{color:#155e83;text-decoration:underline;text-underline-offset:2px}
+.kg-card details{margin:3px 0}
+.kg-card details summary,.ev .kg-card details summary{width:fit-content;cursor:pointer;font-size:13px;font-weight:650;padding:4px 0;color:#176654}
+.kg-card details p,.ev .kg-card details p{font-size:13px;color:#47615a;margin:4px 0}
+.kg-breakdown>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(80px,25%);column-gap:10px;align-items:center;text-align:right;border-top:1px solid #dce8e2;font-size:13px;padding:5px 0;font-variant-numeric:tabular-nums}
+.kg-breakdown>div span:first-child{text-align:left}
+.kg-card [data-match=true]{background:#fff0c6;outline:2px solid #e3bd5a;border-radius:3px}
+.kg-legend{padding:2px 0 10px;gap:6px 12px}
+.wm-bar button[data-layer=koppen] i{height:12px;border-radius:3px;border:0;background:linear-gradient(105deg,#148169 25%,#e7a23b 25% 50%,#5287c5 50% 75%,#9468b4 75%)}
+.wm-bar button[data-layer=koppen][aria-pressed=true]{background:#f0edff;color:#453e7e;border-color:#b9b4da}
+.wm-bar button[data-layer=koppen][aria-pressed=false] i{opacity:.78}
+.wm-map .kg-card{margin:6px 0}
+.wm-land:has(.kg-raster) .wm-area-fill{fill-opacity:.08}
+@media(max-width:520px){
+ .kg-card,.kg-card.kg-featured{padding:8px 9px}
+ .kg-readout,.kg-pair,.kg-legend{gap:4px 12px}
+ .kg-breakdown>div{font-size:12px;column-gap:6px}
+}

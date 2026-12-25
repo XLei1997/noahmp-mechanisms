@@ -109,7 +109,9 @@ export default function Atlas({hash,apply,navigate}:Props){
   function closeMenu(){setOpen(false);setOption(-1);}
   function remember(id:string,fit=true,q=question,filter=target){
     setFocus(n=>(Math.abs(n)+1)*(fit&&id?1:-1));
-    history.replaceState(history.state,"",atlasHash(id,q,filter));
+    const next=atlasHash(id,q,filter);
+    const climate=new URLSearchParams(location.hash.split("?")[1]).get("kg")==="1";
+    history.replaceState(history.state,"",next+(climate?(next.includes("?")?"&":"?")+"kg=1":""));
   }
   function choose(id:string){
     const keep=hits.some(s=>s.id===id);

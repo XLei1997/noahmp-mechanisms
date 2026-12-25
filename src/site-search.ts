@@ -106,19 +106,27 @@ function buildIndex(){
     ["physics","principles","processes","switches","options","开关","物理过程","过程原理","原理","目录","参数化"]);
   add("study","#study-map",["Find evidence by region","按地区查方案"],
     ["Look up published evaluations on the map by region and variable.","按区域与目标变量在世界地图上查看已发表的评估。"],
-    ["map","regional","recommendation","which scheme","地图","世界地图","地区","流域","区域","选型","方案推荐","区域推荐","区域选型","适用性","问答","怎么选方案","适合什么方案"]);
+    ["map","regional","regional Q&A","recommendation","which scheme","地图","世界地图","地区","流域","区域","选型","方案推荐","区域推荐","区域选型","适用性","问答","区域问答","怎么选方案","适合什么方案"]);
   add("study","#study-index",["Published study index","已发表论文索引"],
     ["Filter studies by author, region, process or scheme.","按作者、区域、物理过程或方案筛选评估论文。"],
     ["studies","literature","publications","evaluation","papers","DOI","论文","文献","评估","文献评估","评价","研究进展"]);
   add("study","#study-radar",["Literature radar","文献雷达"],
       ["Check model use, schemes, study regions and sources.","查阅 346 条文献的使用情况、方案组合与区域结果。"],
-      ["346","逐篇核查","文献地图","方案证据","研究区检索","radar","openalex","literature radar","citation search","文献雷达","引文","引用线索","论文雷达","评估结果"]);
+      ["346","逐篇核查","方案证据","研究区检索","radar","openalex","literature radar","citation search","文献雷达","引文","引用线索","论文雷达","评估结果"]);
+  add("study","#study-audit",["Study map","文献地图"],
+    ["Browse the mapped study areas and open individual reviews.","浏览可定位的研究区，查看逐篇核查结果。"],
+    ["literature map","map of studies","study areas","论文地图","研究区地图","文献分布","研究区分布","文献雷达地图"]);
   add("study","#study-updates",["Literature updates","文献更新"],
     ["Check the last search date and recently added studies.","查看最近核查时间和新收录的评估论文。"],
     ["weekly","updates","recent","latest","更新","最新","每周","最新论文","最新文献","更新日志","每周更新"]);
   add("study","#study-climate",["Evidence by region and climate","分区评估"],
     ["Compare evidence by country, basin, climate and target.","按国家、行政区、流域、气候区与变量查找多篇研究的建议。"],
-    ["分气候区流量评估","分区评估","国家尺度","行政区","流域尺度","分区建议","区域建议","climate","KGE","RMSE","MAE","Hamitouche","流量评估","气候区","日流量"]);
+    ["分气候区流量评估","分区评估","区域评估","气候区评估","国家尺度","行政区","流域尺度","分区建议","区域建议","regional evidence","climate","KGE","RMSE","MAE","Hamitouche","流量评估","气候区","日流量"]);
+  add("study","#study-climate?target=all&origin=geo",["Köppen climate zones","柯本气候分区"],
+    ["See climate zones inferred from study locations, including basins that span several zones.","查看根据研究区位置推断的气候分区，识别跨多个气候区的流域。"],
+    ["Köppen","Köppen zones","Köppen-Geiger","Köppen climate classification","climate overlay","climate classification","inferred climate",
+      "柯本","柯本分区","柯本气候区","柯本气候分类","柯本气候分类法","柯本气候分类图","柯本气候分区叠加","柯本格里格","柯本盖格",
+      "气候分区","气候区叠加","气候区划","气候区推断","地理推断","空间叠加","多气候区","跨气候区","跨多个气候区"]);
   add("study","#study-sensitivity",["Sensitivity by variable","过程敏感性"],
     ["Review process choices by target and compare published Sobol indices.","按研究对象汇总敏感过程与原文依据，查看 Sobol 指数。"],
     ["Sobol","Zheng","process sensitivity","敏感性指数","敏感性分析"]);

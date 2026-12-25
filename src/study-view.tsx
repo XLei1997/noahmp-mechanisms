@@ -1,3 +1,4 @@
+import {Climate} from "./climate";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, Search } from "lucide-react";
 import { useTranslation } from "./i18n";
@@ -98,6 +99,7 @@ function StudyDetail({study:s,navigate}:{study:Study;navigate:Nav}){
     <div className="study-result"><h3>{t("What the authors found","论文发现")}</h3><p>{s.finding[i]}</p>
       {s===studies[0]&&<a href="#study-climate?chart=1">{t("Compare by climate","查看分区评价图")} →</a>}
       {s.id==="zheng-2019"&&<a href="#study-sensitivity?chart=1">{t("Compare by variable","查看过程敏感性图")} →</a>}</div>
+    <Climate id={s.id} doi={"https://doi.org/"+s.doi}/>
     <h3>{t("Experiment and reference data","试验与参照数据")}</h3><p>{s.design[i]}</p>
     <h3>{t("Limits of interpretation","适用范围")}</h3><p>{s.scope[i]}</p>
     <h3>{t("Related process guides","关联过程原理")}</h3>
@@ -189,7 +191,7 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
   const apply=useApply(navigate);
   const focus=hash==="#papers"?(process.id==="run"?"#study-climate":"#study-related"):hash;
   const map=focus==="#study-map"||focus.startsWith("#study-map-")||focus.startsWith("#study-map?");
-  const audit=focus.match(/^#study-audit(?:-(\d+))?$/);
+  const audit=focus.split("?")[0].match(/^#study-audit(?:-(\d+))?$/);
   const recent=focus==="#study-updates", radar=focus==="#study-radar"||!!audit;
   const reviewed=radar?studies.map(study=>weekly?.records.find(r=>r.study.id===study.id)??{study,area:areas[study.id]}):[];
   const climate=focus.split("?")[0]==="#study-climate", sensitivity=focus.split("?")[0]==="#study-sensitivity";
@@ -200,10 +202,10 @@ export default function StudyView({process,hash,navigate}:{process:ProcessEntry;
     setFilters(next);customize(true);
     history.replaceState(history.state,"",supportHash(next,sensitivity));
   }
-  return <section className="study-page">
+  return <section className={"study-page"+(climate||sensitivity?" ev-mode":"")}>
     <div className="journey-heading">
-      <div><h1>{t("Published evaluations","文献评估")}</h1>
-        <p>{map?t("Enter a region and variable or select a map marker. Check the study scope before testing a scheme.","输入地区和变量，或点击地图标记。先查看论文的适用范围，再决定要试的方案。"):t("Results apply to each study’s setting. Tags link related formulations across model versions.","方案按物理机理跨版本关联，结论限于原文试验条件。")}</p></div>
+      <div><h1>{climate?t("Regional evidence","分区评估"):sensitivity?t("Process sensitivity","过程敏感性"):t("Published evaluations","文献评估")}</h1>
+        {!climate&&!sensitivity&&<p>{map?t("Enter a region and variable or select a map marker. Check the study scope before testing a scheme.","输入地区和变量，或点击地图标记。先查看论文的适用范围，再决定要试的方案。"):t("Results apply to each study’s setting. Tags link related formulations across model versions.","方案按物理机理跨版本关联，结论限于原文试验条件。")}</p>}</div>
       {climate||sensitivity?<a href={sensitivity?"#run-bridge":"#run-stage"} onClick={event=>{event.preventDefault();navigate("run",sensitivity?"run-bridge":"process-lab");}}>{t("Back to lab","返回交互实验")} →</a>:<a href={process.demo?"#process-lab":"#selected-process"}>{process.demo?t("Back to lab","返回交互实验"):t("Process guide","查看过程原理")} →</a>}
     </div>
     <nav className="run-tabs" aria-label={t("Study views","文献视图")}>

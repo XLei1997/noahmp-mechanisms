@@ -1,3 +1,4 @@
+import {Climate,Legend} from "./climate";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { Earth, Minus, Plus, LocateFixed } from "lucide-react";
@@ -142,7 +143,7 @@ export default function WorldMap({markers,active,onSelect,study,focus,children}:
   const k=scale(size,view.zoom);
   const west=view.x-180-size.w/(2*k),north=90-view.y+size.h/(2*k);
   const overlay=useOverlay(study,[west,north-size.h/k,west+size.w/k,north],view.zoom);
-  const [visible,toggle]=useState({area:true,water:true,borders:true,states:undefined as boolean|undefined});
+  const [visible,toggle]=useState({koppen:new URLSearchParams(location.hash.split("?")[1]).get("kg")==="1",area:true,water:true,borders:true,states:undefined as boolean|undefined});
   const show={...visible,states:visible.states??view.zoom>=2.6};
   const [refit,fitAgain]=useState({target:"",counter:0});
   const marker=markers.find(p=>p.id===active);
@@ -233,17 +234,27 @@ export default function WorldMap({markers,active,onSelect,study,focus,children}:
   const oceans:[number,number,string][]=[
     [-148,-12,t("PACIFIC","太平洋")],[-28,7,t("ATLANTIC","大西洋")],[74,-22,t("INDIAN","印度洋")],
   ];
+  function changeLayer(key:keyof typeof show){
+    if(key==="koppen"&&/^#study-(map|audit)/.test(location.hash)){
+      const [route,tail]=location.hash.split("?");
+      const params=new URLSearchParams(tail);
+      if(show.koppen)params.delete("kg");else params.set("kg","1");
+      history.replaceState(history.state,"",route+(params.size?"?"+params:""));
+    }
+    toggle(v=>({...v,[key]:!show[key]}));
+  }
   const layerButtons=[
     ["area",t("Study area","研究区")], ["water",t("Rivers","河网")],
-    ["borders",t("Countries","国界")], ["states",t("States / provinces","省州界")]
+    ["borders",t("Countries","国界")], ["states",t("States / provinces","省州界")], ["koppen",t("Köppen","柯本气候")]
   ] as const;
   const hasOutline=!!(overlay.area?.shape||overlay.area?.keys);
   return <div className="wm-map">
     <div className="wm-bar" role="group" aria-label={t("Map layers","地图图层")}>
       {layerButtons.map(([key,label])=><button key={key} type="button" data-layer={key}
         aria-pressed={show[key]&&(key!=="area"||hasOutline)} disabled={key==="area"&&!hasOutline}
-        onClick={()=>toggle(v=>({...v,[key]:!show[key]}))}><i aria-hidden="true"/>{label}</button>)}
+        onClick={()=>changeLayer(key)}><i aria-hidden="true"/>{label}</button>)}
     </div>
+    {show.koppen&&<Legend/>}
     <div className="wm-frame" role="group" aria-label={t("Published studies by region","已发表研究的区域分布")}
       aria-describedby={id+"-tip"} ref={ref} tabIndex={0} data-drag={drag} data-zoom={view.zoom>1}
       onPointerDown={down} onPointerMove={pan} onPointerUp={release}
@@ -292,6 +303,7 @@ export default function WorldMap({markers,active,onSelect,study,focus,children}:
       <span className="wm-a11y">{t("Use the wheel or plus and minus to zoom, arrows to pan and Home to reset.","滚轮或加减键缩放，方向键平移，Home 键恢复全图。")}</span>
     </div>
     {children}
+    {show.koppen&&study&&<Climate id={study.id} doi={"https://doi.org/"+study.doi}/>}
     <LayerNotes study={study} overlay={overlay} visible={show.area}/>
   </div>;
 }
