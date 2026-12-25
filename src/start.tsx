@@ -5,6 +5,7 @@ import { activeLesson, lessons, type LessonKey } from "./lessons";
 import { simulateRunoff, scenarios } from "./runoff";
 import { drawTerrain, defaultCamera } from "./terrain";
 import { useCanvasAnimation } from "./canvas-animation";
+import { IntroVideo } from "./intro-video";
 import { version, releaseUrl } from "./model-baseline";
 import { Finder } from "./finder";
 import { catalogCore } from "./catalog-core";
@@ -26,13 +27,17 @@ const research=[
 function ValleyPreview(){
   const {t}=useTranslation();
   const [paused,setPaused]=useState(false);
+  const [watching,setWatching]=useState(false);
   const frame=useMemo(()=>simulateRunoff({...scenarios[0],boundary:"closed"},"RUN6")[15],[]);
-  const ref=useCanvasAnimation((ctx,w,h,time)=>drawTerrain(ctx,w,h,{camera:defaultCamera,frame,focus:null,playing:true,arrows:false,onRotate:()=>{},clock:{phase:0,lastAdvance:0},label:""},time),!paused);
-  return <div className="intro-preview">
-    <canvas ref={ref} aria-label={t("A cutaway of rain and runoff in the VIC teaching example","降雨与径流的土柱剖面示意，采用 VIC 教学算例")}/>
-    <button type="button" onClick={()=>setPaused(!paused)} aria-label={paused?t("Play preview","播放预览"):t("Pause preview","暂停预览")}>
-      {paused?<Play size={15}/>:<Pause size={15}/>}</button>
-  </div>;
+  const ref=useCanvasAnimation((ctx,w,h,time)=>drawTerrain(ctx,w,h,{camera:defaultCamera,frame,focus:null,playing:true,arrows:false,onRotate:()=>{},clock:{phase:0,lastAdvance:0},label:""},time),!paused&&!watching);
+  return <>
+    <IntroVideo open={watching} setOpen={setWatching}/>
+    <div className="intro-preview">
+      <canvas ref={ref} aria-label={t("A cutaway of rain and runoff in the VIC teaching example","降雨与径流的土柱剖面示意，采用 VIC 教学算例")}/>
+      <button type="button" onClick={()=>setPaused(!paused)} aria-label={paused?t("Play preview","播放预览"):t("Pause preview","暂停预览")}>
+        {paused?<Play size={15}/>:<Pause size={15}/>}</button>
+    </div>
+  </>;
 }
 
 function Directory(){

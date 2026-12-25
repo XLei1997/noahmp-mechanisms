@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.900
+Same rain, different schemes. How much does runoff change?
+
+00:00:02.900 --> 00:00:06.000
+See how the model tracks water and energy on land.
+
+00:00:06.000 --> 00:00:09.450
+Open Processes and select Surface Runoff.
+
+00:00:09.450 --> 00:00:13.000
+Switch schemes to compare their infiltration equations.
+
+00:00:13.000 --> 00:00:16.950
+Keep rainfall and initial soil wetness the same.
+
+00:00:16.950 --> 00:00:21.000
+Compare infiltration in blue and surface runoff in gold.
+
+00:00:21.000 --> 00:00:25.050
+Compare the demo with precomputed soil water module runs.
+
+00:00:25.050 --> 00:00:29.000
+Select the Zhengzhou storm at 30% initial soil wetness.
+
+00:00:29.000 --> 00:00:33.000
+In this step, the source gives more initial runoff but less overflow.
+
+00:00:33.000 --> 00:00:37.000
+The differences partly cancel. Net runoff is 1.26 mm lower.
+
+00:00:37.000 --> 00:00:40.700
+Choose a study area on the map to see published results.
+
+00:00:40.700 --> 00:00:45.000
+These monthly results do not establish flood peak skill.
+
+00:00:45.000 --> 00:00:48.150
+Share an experiment link or export your charts.
+
+00:00:48.150 --> 00:00:52.000
+New here? Try the first guided experiment on the homepage.

@@ -2,6 +2,10 @@
 
 [Open the interactive demo](https://xlei1997.github.io/noahmp-mechanisms/)
 
+Select **Watch the tour** on the homepage for a 52-second silent introduction. The player starts with the site language and lets viewers switch between [Chinese](public/intro/tour-zh.vtt) and [English](public/intro/tour-en.vtt) subtitles. The video loads only on demand. Its visuals use the lab's own terrain renderer, formula panels, study map and published evaluation summary (Lei et al., 2025).
+
+The paired animations use the teaching model with 30 mm/h for three hours and 58% initial relative soil wetness. The next example uses the Zhengzhou 2021 rain series, RUN6, loam and 30% initial wetness. [Reopen the source comparison](https://xlei1997.github.io/noahmp-mechanisms/?lang=en#run-source?view=heat&runs=RUN3,RUN4,RUN6&soil=6&metric=total&stat=cancel&layer=cancelled) and choose the Zhengzhou cell in RUN6 to inspect the three-minute contributions at step 164.
+
 Browse eight categories of land-surface physics in the NCAR Noah-MP [v5.2.1 release](https://github.com/NCAR/noahmp/releases/tag/v5.2.1), commit `17751dcd7a2442a3c57138f530f523daf08dc1c5`.
 
 Search by process, scheme, switch name, or source module. Each entry traces model inputs, physical relationships and outputs, with links to the pinned implementation. The catalog covers all 32 integer physics options and five SNICAR logical switches in [the configuration type](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/src/ConfigVarType.F90), plus the principal fixed processes and special surface branches. Option comparisons describe the model's behavior and identify dependencies on host configuration or external inputs. Use the **7 interactive labs** filter to explore the teaching animations and controlled Fortran samples.
