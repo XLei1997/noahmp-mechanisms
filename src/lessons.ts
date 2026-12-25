@@ -57,6 +57,7 @@ export function lessonPreset(){
   return {baseline:lesson.pair[0] as RunId,comparisons:lesson.pair.slice(1) as RunId[],conditions:{...scenarios[lesson.preset],boundary:"closed" as const}};
 }
 export function runSection(hash:string) {
+  if(hash==="#run-source"||hash.startsWith("#run-source?"))return "run-source";
   if(hash==="#run-factors"||hash.startsWith("#run-factors="))return "run-factors";
   if(hash==="#run-bridge-check")return "run-bridge";
   if(hash.startsWith("#cross-events") || hash.startsWith("#run-cross-event"))return "run-cross-events";

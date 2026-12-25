@@ -26,6 +26,26 @@ These equations document the four-layer teaching solver in [runoff.ts](src/runof
 
 Run `node --test scripts/test-run-*.mjs` to check the solver traces and substitutions.
 
+## Compare the teaching model with the compiled soil-water module
+
+[Open the paired experiment](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh&event=demo#run-source) or [jump to the first overflow in the BATS example](https://xlei1997.github.io/noahmp-mechanisms/?lang=en#run-source?run=RUN4&soil=6&wet=85&storm=heavy&step=10&phase=soil&span=0). This tab has its own input grid. Use the three mechanism tabs to highlight the same pathway in both columns. Share a step or download the complete paired series as CSV.
+
+The right column replays a double-precision [Fortran driver](scripts/column.f90) calling the unmodified [SoilWaterMain in NCAR/noahmp v5.2.1](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/src/SoilWaterMainMod.F90#L140-L263). The browser runs the existing [teaching model](src/runoff.ts) for the same rainfall sequence, layer thicknesses (0.1, 0.3, 0.6 and 1 m), initial fractional saturation, porosity and saturated conductivity. The parameters come from [NoahmpTable.TBL](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/parameters/NoahmpTable.TBL), STAS 3, 6 and 12. Both start with a uniform unfrozen profile. Set slope factor 1, no evapotranspiration, no tile drainage and no urban or wetland processes. The column experiment omits atmospheric coupling, snow, canopy and channel routing. Disagreement between these controlled calculations cannot establish accuracy.
+
+- The grid contains 570 complete paired runs (117,180 time steps) from five initial wetness levels and six forcings. Synthetic forcings include five hours of drainage after rain. The Zhengzhou replay ends with the 24-hour station record cited below. The prescribed soil is illustrative. There is no interpolation across inputs.
+- Surface and subsurface switches use equal IDs. RUN1 starts with matching water-table depth and different storage–depth relations. It excludes 36 cases with the initial water table inside a uniformly unsaturated soil profile. RUN2 diagnoses its own depth. RUN5 needs lateral boundary information outside this experiment. RUN8 excludes 24 complete trajectories through a conservative branch screen for the possible uninitialized input described below. Unavailable cases never substitute another run or zero.
+- Each main step is 180 s. Three 60 s substeps solve soil water. The main routine returns final surface and subsurface depths in mm. A separate probe repeats the substep calls for diagnostics and checks the surface sum against the actual output. Net infiltration is the liquid input less final surface runoff, which includes saturation overflow. Multiplying the last substep infiltration rate by 180 s would give a different quantity.
+- In the non-groundwater schemes a diagnostic re-evaluates the teaching partition using the source's starting profile. The difference between the two teaching evaluations measures the effect of changing that profile under the teaching rule. The remainder combines formulation, parameters and substepping. This reference-dependent split leaves both trajectories unchanged.
+- The paired files in [src/column-runs](src/column-runs) use 13 little-endian float64 values per step. The [index](src/column-runs/index.json) gives field order, byte offsets, SHA-256, soil parameters and forcing rates. The last two fields are amounts over the first 60 s. Depth and aquifer storage slots are read only for the applicable options. A file loads on demand for the selected scheme and texture.
+
+To regenerate with Python 3.9+ and GNU Fortran, use the pinned source tree described below. The generator checks the 37 source modules and table before compiling and validates every trajectory before writing files. On Windows use an ASCII-only build path.
+
+```sh
+python scripts/build-column.py ../noahmp-v5.2.1 --work ../paired-column-build
+node --test scripts/test-column.mjs
+npm run build
+```
+
 ## Find your way around
 
 Start from the [home page](https://xlei1997.github.io/noahmp-mechanisms/?lang=en) to watch a storm, compare schemes, or look up a region. The [feature directory](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh#features) separates available tools, ongoing work on regional coverage and capabilities outside this site. Expand an available category for all its links. The counts follow the catalog and validated study index.

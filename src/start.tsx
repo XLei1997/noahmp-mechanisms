@@ -63,6 +63,7 @@ function Directory(){
             <summary><b>{t("Runoff comparisons","径流对比与导出")}</b>
               <span>{t(observedEvents.length+" observed rainfall records, custom CSV, charts, reports and share links",observedEvents.length+" 组实测降雨，支持导入 CSV、分享试验和导出图表与报告")}</span><ChevronRight size={17}/></summary>
             <div className="directory-links">
+              <a href="#run-source">{t("Teaching model vs Noah-MP","教学模型与源码对照")}</a>
               <a href="#run-calculation">{t("Live runoff equations","径流公式联动")}</a>
               <a href="#run-results">{t("Curves & balance","过程线与水量平衡")}</a>
               <a href="#run-principles">{t("Flow paths","产流分解")}</a>

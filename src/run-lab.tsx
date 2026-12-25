@@ -35,6 +35,7 @@ import type { RunId } from "./schemes";
 import Terrain, { colors, defaultCamera } from "./terrain";
 import type { Camera, Flow } from "./terrain";
 
+const ColumnLab = lazy(()=>import("./column-lab"));
 const LiveWork = lazy(()=>import("./run-live"));
 const EventComparison = memo(CrossEventLab);
 
@@ -441,6 +442,13 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     }
   }
 
+  if(section==="run-source")return <section className="ml-run">
+    <RunNavigation section={section} active={active}/>
+    {active&&<Suspense fallback={<p role="status">{t("Loading paired runs…","正在加载配对试验…")}</p>}>
+      <ColumnLab key={routeHash} hash={routeHash} initialRun={baseline} initialWet={conditions.wetness}
+        initialEvent={forcing?.id??scenarios.find(s=>s.rain===conditions.rain&&s.duration===conditions.duration)?.name??"custom"}/>
+    </Suspense>}
+  </section>;
   return <section className={linked?"ml-run rl-mode":"ml-run"} aria-label={t("Runoff and groundwater","径流与地下水")}>
     <RunNavigation section={linked?"run-calculation":section} active={active}/>
     <details className="run-settings" open={showConfig} onToggle={e=>setShowConfig(e.currentTarget.open)}>
@@ -613,6 +621,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     </div>
     {(stage||section==="run-results"||section==="run-principles")&&<>
     <div className="ml-share-row">
+      {linked&&<a className="rn-next" href="#run-source">{t("Compare with the compiled model","与 Noah-MP 源码计算对照")} →</a>}
       {stage?<a className="rn-next" href="#run-results">{t("See results and export data","查看结果与导出数据")} →</a>:
         <a className="rn-next" href="#process-lab">{t("Back to animation","返回降雨动画")} →</a>}
       <button type="button" className="ml-export-button" onClick={()=>void copyExperiment()}><Link2 size={16}/> {t("Copy experiment link","复制试验链接")}</button>

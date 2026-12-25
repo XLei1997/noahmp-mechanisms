@@ -122,7 +122,7 @@ function vicPartition(input: number, wetness: number, capacity: number, shape: n
   return { unfilled, maxSurficialCapacity, remaining, saturated };
 }
 
-function surfacePartition(
+export function surfacePartition(
   id: RunId,
   input: number,
   relativeWater: number,

@@ -129,11 +129,8 @@
   #rn-tools a { row-gap:2px; }
   #rn-tools small { grid-column:2; }
 }
-@media(max-width:560px) {
-  .ml-run .rn-primary { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+@media(max-width:700px) {
+  .ml-run .rn-primary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
   .ml-run .rn-primary :is(button,a) { white-space:normal; text-align:center; line-height:1.23; padding-inline:1px; }
   .ml-run .rn-primary button svg { display:none; }
-}
-@media(max-width:365px) {
-  .ml-run .rn-primary { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }

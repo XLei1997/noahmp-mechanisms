@@ -80,6 +80,9 @@ function buildIndex(){
   add("lab","#run-results",["Curves and water balance","过程线与水量平衡"],
     ["Compare rates and totals, then download the curves and water balance.","对比各方案的通量和累计量，导出曲线与水量平衡表。"],
     ["water balance","water budget","curves","hydrograph","PNG","CSV","plot","水量平衡","水量平衡表","曲线","时序","时间序列","绘图","下载","导出"]);
+  add("lab","#run-source",["Teaching model vs Noah-MP source","教学模型与 Noah-MP 源码对照"],
+    ["Compare infiltration, surface runoff and subsurface runoff under identical rain.","对齐降雨和初始土壤条件，对比入渗、地表和地下径流，分步查看差异。"],
+    ["source comparison","compiled Fortran","SoilWaterMain","real model","Richards","源码对比","源码计算","源码对照","真实模式","真实模型","教学模型","真正的 Noah-MP","源码联动"]);
   add("lab","#run-calculation",["Live runoff equations","径流公式联动"],
     ["Follow one rain step from the scheme calculation through infiltration, overflow and discharge.","在动画中逐步代入参数，查看同一场雨如何形成入渗、溢流和地下径流。"],
     ["live math","worked example","runoff equations","substitution","公式","代入","算例","交互式代入算例","参数取值","中间计算","动画联动","公式联动","逐步计算"]);

@@ -1,4 +1,9 @@
 import type { RunFrame } from "./runoff";
+
+// An offline soil column has no diagnosed recharge vector for the renderer.
+export type TerrainFrame = Pick<RunFrame,"rain"|"infiltration"|"surface"|"subsurface"|"water"|"depth"|"area"|"lateral"> & {
+  recharge:number|null;
+};
 import { X, Z, base, ellipse, fract, ground, path, rand, river, stroke, unit } from "./valley";
 import type { Context, Valley, XY } from "./valley";
 
@@ -40,7 +45,7 @@ function trace(ctx: Context, at: ParticlePath, size: number, amount: number, pha
   }
 }
 
-export function cutaway(ctx: Context,v: Valley,f: RunFrame,focus: Flow|null) {
+export function cutaway(ctx: Context,v: Valley,f: TerrainFrame,focus: Flow|null) {
   for(const {layers,edge} of v.faces) {
     layers.forEach((layer,i)=>{
       const saturation=f.water[i];
@@ -68,7 +73,7 @@ export function cutaway(ctx: Context,v: Valley,f: RunFrame,focus: Flow|null) {
 
 // A wetted strip in the valley illustrates the area diagnostic. It is not
 // a geographical delineation of saturation or a routed channel hydrograph.
-export function surface(ctx: Context,v: Valley,f: RunFrame,focus: Flow|null,time: number,arrows: boolean) {
+export function surface(ctx: Context,v: Valley,f: TerrainFrame,focus: Flow|null,time: number,arrows: boolean) {
   const q=signal(f.surface), scale=Math.max(.82,v.scale/60);
   const along=(z: number, offset: number) => v.top(river(z)+offset,z,.012);
   const bank=(side: number, width: number, extra=0) => points(72,t=>{
@@ -139,7 +144,7 @@ export function surface(ctx: Context,v: Valley,f: RunFrame,focus: Flow|null,time
   ctx.globalAlpha=1;
 }
 
-export function subsurface(ctx: Context,v: Valley,f: RunFrame,focus: Flow|null,time: number,arrows: boolean) {
+export function subsurface(ctx: Context,v: Valley,f: TerrainFrame,focus: Flow|null,time: number,arrows: boolean) {
   const scale=Math.max(.82,v.scale/60);
   if(f.infiltration>1e-8) {
     ctx.globalAlpha=strength("infiltration",focus);
@@ -170,7 +175,7 @@ export function subsurface(ctx: Context,v: Valley,f: RunFrame,focus: Flow|null,t
     const discharge:ParticlePath=t=>v.front(-.37+2.37*t,mid+.04*Math.sin(3*t));
     trace(ctx,discharge,scale,f.subsurface,time,colors.subsurface,arrows,0);
     const recharge:ParticlePath=t=>v.front(-.91+.08*Math.sin(t*3),level+.26-.49*t);
-    trace(ctx,recharge,scale,f.recharge,time,colors.subsurface,arrows,.3);
+    if(f.recharge!==null)trace(ctx,recharge,scale,f.recharge,time,colors.subsurface,arrows,.3);
     ctx.globalAlpha=strength("lateral",focus);
     const exchange:ParticlePath=t=>v.front(-X-.25+1.35*(f.lateral>0?t:1-t),mid-.04*Math.sin(t*3));
     trace(ctx,exchange,scale,Math.abs(f.lateral),time,colors.lateral,arrows,.15);
@@ -178,7 +183,7 @@ export function subsurface(ctx: Context,v: Valley,f: RunFrame,focus: Flow|null,t
   ctx.globalAlpha=1;
 }
 
-export function rain(ctx: Context,v: Valley,f: RunFrame,focus: Flow|null,time: number) {
+export function rain(ctx: Context,v: Valley,f: TerrainFrame,focus: Flow|null,time: number) {
   if (f.rain<=0) return;
   const intensity=unit(Math.sqrt(f.rain/200));
   const count=Math.ceil(9+intensity*279);

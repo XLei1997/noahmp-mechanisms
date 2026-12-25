@@ -166,7 +166,7 @@ export default function MechanismLab(){
             <dt>{t("Infiltration and runoff","入渗与径流")}</dt><dd>{t("Water entering the soil is infiltration. Runoff can leave at the surface or underground. The storm animation omits channel routing.","水从地表进入土壤叫入渗。径流可以沿地表流走，也可以从地下排出。单场动画未计算河道汇流。")}</dd>
           </dl></div>
         </dialog>
-        {view==="lab"&&<FromStudy navigate={navigate}/>}
+        {view==="lab"&&section!=="run-source"&&<FromStudy navigate={navigate}/>}
         <div hidden={!isRun}>{(visited||isRun)&&<RunLab routeHash={hash} active={isRun} section={section}/>}</div>
         <Suspense fallback={<p className="ml-white-panel ml-loading" role="status">{t("Loading comparison…","正在加载对比…")}</p>}>
           {demo==="ptp"&&<OtherProcess kind="PTP" key={demo}/>}
@@ -174,7 +174,7 @@ export default function MechanismLab(){
           {demo==="sfr"&&<OtherProcess kind="SFR" key={demo}/>}
           {(demo==="cover"||demo==="compaction"||demo==="albedo")&&<SnowLab kind={demo} key={demo}/>}
         </Suspense>
-        {demo&&<StudyLink process={process} section={section}/>}
+        {demo&&section!=="run-source"&&<StudyLink process={process} section={section}/>}
       </section>
       {view==="sources"&&<References/>}
       <BackToTop/>

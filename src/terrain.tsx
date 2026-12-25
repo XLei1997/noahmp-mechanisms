@@ -2,7 +2,7 @@ import { useRef } from "react";
 import type { PointerEvent } from "react";
 import { useCanvasAnimation } from "./canvas-animation";
 import type { MotionClock } from "./canvas-animation";
-import type { RunFrame } from "./runoff";
+import type { TerrainFrame } from "./valley-water";
 import { drawSky } from "./valley-sky";
 import { valley } from "./valley";
 import type { Camera, Context } from "./valley";
@@ -14,7 +14,7 @@ export { colors } from "./valley-water";
 
 export const defaultCamera = { yaw: -.43, tilt: .47 };
 type TerrainProps = {
-  frame: RunFrame;
+  frame: TerrainFrame;
   camera: Camera;
   focus: Flow | null;
   playing: boolean;
