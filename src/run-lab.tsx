@@ -446,6 +446,7 @@ export default function RunLab({routeHash,section,active}: {routeHash:string;sec
     <RunNavigation section={section} active={active}/>
     {active&&<Suspense fallback={<p role="status">{t("Loading paired runs…","正在加载配对试验…")}</p>}>
       <ColumnLab key={routeHash} hash={routeHash} initialRun={baseline} initialWet={conditions.wetness}
+        initialSelection={selected.length===2&&baseline==="RUN3"&&selected[1]==="RUN1"?undefined:selected}
         initialEvent={forcing?.id??scenarios.find(s=>s.rain===conditions.rain&&s.duration===conditions.duration)?.name??"custom"}/>
     </Suspense>}
   </section>;

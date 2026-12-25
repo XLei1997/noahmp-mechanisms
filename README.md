@@ -28,7 +28,11 @@ Run `node --test scripts/test-run-*.mjs` to check the solver traces and substitu
 
 ## Compare the teaching model with the compiled soil-water module
 
-[Open the paired experiment](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh&event=demo#run-source) or [jump to the first overflow in the BATS example](https://xlei1997.github.io/noahmp-mechanisms/?lang=en#run-source?run=RUN4&soil=6&wet=85&storm=heavy&step=10&phase=soil&span=0). This tab has its own input grid. Use the three mechanism tabs to highlight the same pathway in both columns. Share a step or download the complete paired series as CSV.
+[Compare three schemes at the onset of BATS overflow](https://xlei1997.github.io/noahmp-mechanisms/?lang=zh#run-source?run=RUN4&storm=heavy&soil=6&wet=85&step=10&phase=soil&span=0&runs=RUN3,RUN4,RUN6&metric=surface&mode=step) or [open the paired experiment](https://xlei1997.github.io/noahmp-mechanisms/?lang=en&event=demo#run-source). The rainfall, soil and initial wetness selectors apply to every checked scheme. A solid line is the Fortran result and a dashed line is the teaching calculation. The second plot shows their signed difference (source − teaching) for each scheme, in mm per 3-minute interval or cumulative mm through the selected step.
+
+Click a line in either plot to pause, select the scheme and inspect the corresponding step in the animation and equations. Choose a scheme in the legend to disambiguate overlaps. The arrow keys step through time on a focused plot. The rightmost time in each row jumps to the first maximum absolute gap for that scheme and metric. The equations always use the selected 180-second interval, including when the curves are cumulative. The mechanism tab initially follows the selected flux and its step contributions. A large cumulative difference may have built up earlier.
+
+The share link preserves the selected group, focused scheme, common inputs, step, metric, aggregation and mechanism. Existing single-run links remain supported. The bilingual CSV includes per-step and cumulative values for all verified selections. Unavailable configurations stay visible and are omitted from the curves and CSV.
 
 The right column replays a double-precision [Fortran driver](scripts/column.f90) calling the unmodified [SoilWaterMain in NCAR/noahmp v5.2.1](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/src/SoilWaterMainMod.F90#L140-L263). The browser runs the existing [teaching model](src/runoff.ts) for the same rainfall sequence, layer thicknesses (0.1, 0.3, 0.6 and 1 m), initial fractional saturation, porosity and saturated conductivity. The parameters come from [NoahmpTable.TBL](https://github.com/NCAR/noahmp/blob/17751dcd7a2442a3c57138f530f523daf08dc1c5/parameters/NoahmpTable.TBL), STAS 3, 6 and 12. Both start with a uniform unfrozen profile. Set slope factor 1, no evapotranspiration, no tile drainage and no urban or wetland processes. The column experiment omits atmospheric coupling, snow, canopy and channel routing. Disagreement between these controlled calculations cannot establish accuracy.
 
@@ -42,7 +46,7 @@ To regenerate with Python 3.9+ and GNU Fortran, use the pinned source tree descr
 
 ```sh
 python scripts/build-column.py ../noahmp-v5.2.1 --work ../paired-column-build
-node --test scripts/test-column.mjs
+node --test scripts/test-column.mjs scripts/test-column-links.mjs scripts/test-column-series.mjs
 npm run build
 ```
 

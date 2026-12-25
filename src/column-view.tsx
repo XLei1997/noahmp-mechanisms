@@ -1,3 +1,4 @@
+import type {ReactNode} from "react";
 import {useMemo,useRef,useState} from "react";
 import {Pause,Play,SkipBack,ChevronLeft,ChevronRight,Waves} from "lucide-react";
 import {useTranslation} from "./i18n";
@@ -6,20 +7,44 @@ import type {MotionClock} from "./canvas-animation";
 import {amounts} from "./column-data";
 import type {Pair,Phase,ColumnSoil} from "./column-data";
 import {num,signed,phases} from "./column-tools";
+import {clock,metricNames} from "./column-curves";
+import {schemeName} from "./localize-data";
+import type {Metric} from "./column-tools";
 import {mechanism} from "./column-mechanisms";
 import MathBlock from "./math-block";
 import {upstreamFile} from "./model-baseline";
 import type {RunId} from "./schemes";
 
-export type Display={pairs:Pair[];run:RunId;soil:ColumnSoil;index:number;seek:(n:number)=>void;
+export type Display={charts:ReactNode;metric:Metric;pairs:Pair[];run:RunId;soil:ColumnSoil;index:number;seek:(n:number)=>void;
   phase:Phase;select:(v:Phase)=>void;span:number;setSpan:(n:number)=>void;playing:boolean;toggle:()=>void};
-const clock=(n:number)=>Math.floor(n*3/60)+":"+String(n*3%60).padStart(2,"0");
-
-function PairStage({pairs,index,playing,toggle,phase,select,seek,span,setSpan}:Display){
+function StepGap({pair,metric}:{pair:Pair;metric:Metric}){
   const {t}=useTranslation();
+  const d=(key:"surface"|"subsurface"|"partition"|"overflow"|"infiltration")=>pair.source[key]-pair.teaching[key];
+  const surface=d("surface"),drain=d("subsurface");
+  const label=t(...metricNames[metric]);
+  const value=metric==="total"?surface+drain:d(metric);
+  const rule=metric==="total"?t("Δsurface + Δsubsurface","Δ地表 + Δ地下"):
+    metric==="surface"?t("Δpartition + Δoverflow","Δ初次产流 + Δ溢流"):
+    metric==="infiltration"?t("−Δsurface","−Δ地表径流"):t("source − teaching","源码 − 教学");
+  const term=(v:number)=>Math.abs(v)<1e-12?"0":signed(v);
+  const calc=metric==="total"?[surface,drain]:metric==="surface"?[d("partition"),d("overflow")]:null;
+  return <div className="clb-equation">
+    <div><span>{t("This step","本步")} · Δ{label} = {rule}</span>
+      <strong>{calc?("("+term(calc[0])+") + ("+term(calc[1])+")"):
+        metric==="infiltration"?"−("+term(surface)+")":num(pair.source.subsurface)+" − "+num(pair.teaching.subsurface)}
+        {" ≈ "+term(value)+" mm"}</strong></div>
+    <button type="button" onClick={()=>document.getElementById("clb-why")?.scrollIntoView({block:"start"})}>
+      {t("Equations","查看公式")} ↓</button>
+  </div>;
+}
+
+function PairStage({charts,metric,run,pairs,index,playing,toggle,phase,select,seek,span,setSpan}:Display){
+  const {t,language}=useTranslation();
   const [camera,setCamera]=useState(defaultCamera), [loop,setLoop]=useState(false);
   const motion=useRef<MotionClock>({phase:0,lastAdvance:0});
   const pair=pairs[index],count=pairs.length;
+  const selectedFlux=(key:Metric)=>metric==="total"?key==="surface"||key==="subsurface":key===metric;
+  const pathName=phase==="partition"?t("Rain partition","来水分配"):phase==="soil"?t("Redistribution and overflow","土壤传水与溢流"):t("Subsurface discharge","地下排水");
   const focus=phase==="partition"?"surface":phase==="soil"?"infiltration":"subsurface";
   function rotate(dx:number,dy:number){
     setCamera(c=>({yaw:Math.min(1.06,Math.max(-1.06,c.yaw+dx)),tilt:Math.min(.82,Math.max(.34,c.tilt+dy))}));
@@ -37,7 +62,12 @@ function PairStage({pairs,index,playing,toggle,phase,select,seek,span,setSpan}:D
     ["subsurface",t("Subsurface runoff","地下径流")],
   ] as const;
   return <div className="clb-hero">
-    <section className="clb-stage" aria-label={t("Synchronized columns","同步土柱")}>
+    {charts}
+    <section id="clb-stage" className="clb-stage" data-run={run} aria-label={t("Synchronized columns","同步土柱")}>
+      <div className="clb-now">
+        <h3>{run} · {schemeName(run,language)}</h3>
+        <button type="button" onClick={()=>document.getElementById("clb-curves")?.scrollIntoView({block:"start"})}>↑ {t("Curves","过程线")}</button>
+      </div>
       <div className="clb-timer">
         <button type="button" className="clb-play" aria-pressed={playing} onClick={()=>{setLoop(false);toggle()}}>
           {playing?<Pause size={15}/>:<Play size={15}/>}{playing?t("Pause","暂停"):index===count-1?t("Replay","重播"):t("Play","播放")}</button>
@@ -61,15 +91,17 @@ function PairStage({pairs,index,playing,toggle,phase,select,seek,span,setSpan}:D
           <h3>{i?solver:teach}</h3>
           <Terrain frame={frame} camera={camera} onRotate={rotate} focus={focus} arrows playing={playing||loop} clock={motion.current}
             label={(i?solver:teach)+" · "+rows.map(([k,label])=>label+" "+num((i?pair.source:pair.teaching)[k])+" mm").join(", ")}/>
-          <div className="clb-flux">{rows.map(([k,label])=><div key={k} data-k={k} data-active={k===focus}>
+          <div className="clb-flux">{rows.map(([k,label])=><div key={k} data-k={k} data-active={selectedFlux(k)}>
             <span>{label}</span><b>{num((i?pair.source:pair.teaching)[k])}</b>
           </div>)}</div>
         </article>)}
       </div>
-      <p>{t("Depths per 3 min step (mm). Rotate either column. Arrows show pathways, not flow velocity.","土柱下方为当前 3 分钟水量（mm）。拖动任一土柱同步旋转。箭头示意水流路径。")}</p>
+      <StepGap pair={pair} metric={metric}/>
+      <p>{t("Chart highlight","高亮指标")} · {t(...metricNames[metric])}　{t("Mechanism","原理步骤")} · {pathName}</p>
+      <p>{t("Depth per 3 min (mm). Drag either scene to rotate both. Arrows show flow paths.","数值为本步 3 分钟水量（mm）。拖动同步旋转，箭头示意水流路径。")}</p>
     </section>
     <section className="clb-summary">
-      <h3>{t("How much water goes where?","同样的雨，水量相差多少？")}</h3>
+      <h3>{run} · {t("Water partition","水量分配")}</h3>
       <div className="clb-segments">
         {[t("Step","本步"),t("To date","累计至此"),t("Full run","全时段")].map((l,i)=>
           <button type="button" key={i} aria-pressed={span===i} onClick={()=>setSpan(i)}>{l}</button>)}
@@ -77,13 +109,13 @@ function PairStage({pairs,index,playing,toggle,phase,select,seek,span,setSpan}:D
       <div className="clb-period">{clock(from)} – {clock(to+1)}　{t("Input","来水")} <b>{num(source.rain)} mm</b></div>
       <table>
         <thead><tr><th scope="col">mm</th><th scope="col">{t("Teaching","教学")}</th><th scope="col">{t("Source","源码")}</th><th scope="col">{t("Change","差值")}</th></tr></thead>
-        <tbody>{rows.map(([k,name])=><tr key={k} data-metric={k} data-active={focus===k}>
+        <tbody>{rows.map(([k,name])=><tr key={k} data-metric={k} data-active={selectedFlux(k)}>
           <th scope="row"><button type="button" className="clb-pick" onClick={()=>{select(k==="surface"?"partition":k==="subsurface"?"drain":"soil");document.getElementById("clb-why")?.scrollIntoView({block:"start"})}}>{name} ↓</button></th><td>{num(teaching[k])}</td><td>{num(source[k])}</td><td>{signed(source[k]-teaching[k])}</td>
         </tr>)}</tbody>
       </table>
       <p>{t("Change = source − teaching. Net infiltration is water input less final surface runoff. Subsurface runoff can draw from prior storage.","差值 = 源码 − 教学。净入渗为来水减去最终地表径流。地下径流可来自前期蓄水。")}</p>
-      <div className="clb-contrast">
-        <strong>{t("Surface runoff difference","地表径流差值分解")}</strong>
+      <details className="clb-contrast">
+        <summary>{t("Surface runoff difference","地表径流差值分解")}</summary>
         <div><span>{t("Partition","初次分配")}</span><b>{signed(source.partition-teaching.partition)} mm</b></div>
         <div><span>{t("Overflow","溢流")}</span><b>{signed(source.overflow-teaching.overflow)} mm</b></div>
         <p>{Math.abs(source.overflow-teaching.overflow)<1e-10?
@@ -91,7 +123,7 @@ function PairStage({pairs,index,playing,toggle,phase,select,seek,span,setSpan}:D
           (source.overflow-teaching.overflow)*(source.partition-teaching.partition)<-1e-12?
           t("The differences in partition and overflow partly cancel.","初次分配与溢流的差异方向相反，发生了抵消。"):
           t("Add the two contributions to recover the surface difference.","初次分配和溢流的差值相加，就是地表径流差值。")}</p>
-      </div>
+      </details>
     </section>
   </div>;
 }
@@ -110,10 +142,11 @@ function Explanation({pairs,run,soil,index,seek,phase,select}:Display){
   const metric=phase==="partition"?"partition":phase==="soil"?"overflow":"subsurface";
   const name=phase==="partition"?t("Initial runoff","初次产流"):phase==="soil"?t("Overflow","溢流"):t("Subsurface runoff","地下径流");
   const key=t("Source","源码"),teach=t("Teaching","教学");
-  return <section className="clb-detail" id="clb-why">
+  return <section className="clb-detail" id="clb-why" data-run={run} data-step={index+1} data-phase={phase}>
     <div className="clb-row">
-      <h3>{t("Trace the difference","差异出在哪一步？")} <small>{clock(index)} – {clock(index+1)}</small></h3>
+      <h3>{run} · {t("Trace the difference","差异出在哪一步？")} <small>{clock(index)} – {clock(index+1)}</small></h3>
       <div className="clb-buttons">
+        <button type="button" onClick={()=>document.getElementById("clb-curves")?.scrollIntoView({block:"start"})}>↑ {t("Curves","回到过程线")}</button>
         <button type="button" onClick={()=>seek(0)}>{t("Same start","相同初值")}</button>
         {marks.peak>0&&<button type="button" onClick={()=>seek(marks.peak)}>{t("Peak rain","雨强峰值")}</button>}
         {marks.spill>=0&&<button type="button" onClick={()=>{seek(marks.spill);select("soil")}}>{t("First overflow","首次溢流")}</button>}
