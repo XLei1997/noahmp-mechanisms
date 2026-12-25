@@ -81,6 +81,8 @@ export default function MechanismLab(){
   },[]);
   useEffect(()=>{
     if(isRun)setVisited(true);
+    // The selected paired trace scrolls to its charts after its files are ready.
+    if(hash.startsWith("#run-source?")&&new URLSearchParams(hash.split("?")[1]).get("view")==="inspect")return;
     const frame=requestAnimationFrame(()=>{
       const shared=isCrossEventHash(hash);
       const id=hash.slice(1);
