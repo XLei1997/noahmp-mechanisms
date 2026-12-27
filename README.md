@@ -2,7 +2,7 @@
 
 [Open the interactive demo](https://xlei1997.github.io/noahmp-mechanisms/)
 
-Select **Watch the tour** on the homepage for a 52-second silent introduction. The player starts with the site language and lets viewers switch between [Chinese](public/intro/tour-zh.vtt) and [English](public/intro/tour-en.vtt) subtitles. The video loads only on demand. Its visuals use the lab's own terrain renderer, formula panels, study map and published evaluation summary (Lei et al., 2025).
+Select **Watch the tour** on the homepage for a [52-second introduction](public/intro/noahmp-tour-zh.mp4) with synthesized Mandarin narration (Microsoft Kangkang). The [Chinese](public/intro/narrated-zh.vtt) and [English](public/intro/narrated-en.vtt) subtitles follow the site language and can be switched in the player. The video loads only on demand. Its visuals use the lab's own terrain renderer, formula panels, study map and published evaluation summary (Lei et al., 2025). The [original silent edition](public/intro/noahmp-tour.mp4) is also available with [Chinese](public/intro/tour-zh.vtt) and [English](public/intro/tour-en.vtt) subtitles.
 
 The paired animations use the teaching model with 30 mm/h for three hours and 58% initial relative soil wetness. The next example uses the Zhengzhou 2021 rain series, RUN6, loam and 30% initial wetness. [Reopen the source comparison](https://xlei1997.github.io/noahmp-mechanisms/?lang=en#run-source?view=heat&runs=RUN3,RUN4,RUN6&soil=6&metric=total&stat=cancel&layer=cancelled) and choose the Zhengzhou cell in RUN6 to inspect the three-minute contributions at step 164.
 

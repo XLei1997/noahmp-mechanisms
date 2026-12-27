@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.240
+Same rain, different schemes. How much can runoff change?
+
+00:00:04.240 --> 00:00:06.000
+Let’s try it.
+
+00:00:06.000 --> 00:00:09.390
+Open Processes and select Surface Runoff.
+
+00:00:09.390 --> 00:00:13.000
+Switch schemes to see how each calculates infiltration.
+
+00:00:13.000 --> 00:00:16.490
+Over three hours, 90 mm of rain falls.
+
+00:00:16.490 --> 00:00:21.000
+With the same initial wetness, surface runoff differs by about 17 mm.
+
+00:00:21.000 --> 00:00:24.920
+How does the teaching model differ from the source code?
+
+00:00:24.920 --> 00:00:28.930
+For the Zhengzhou storm, choose 30% initial soil wetness.
+
+00:00:28.930 --> 00:00:33.040
+In this step the source code gives more initial runoff and less overflow.
+
+00:00:33.040 --> 00:00:37.000
+The effects partly cancel. Total runoff is about 1.26 mm lower.
+
+00:00:37.000 --> 00:00:40.670
+Looking for local studies? Open the map.
+
+00:00:40.670 --> 00:00:45.000
+This study assesses monthly runoff. Flood peaks need separate tests.
+
+00:00:45.000 --> 00:00:48.480
+You can share the experiment and export charts.
+
+00:00:48.480 --> 00:00:52.000
+New here? Start with the guided experiment.

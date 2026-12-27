@@ -4,7 +4,7 @@ import {useTranslation} from "./i18n";
 import "./intro-video.css";
 
 const base=import.meta.env.BASE_URL+"intro/";
-const movie=base+"noahmp-tour.mp4";
+const movie=base+"noahmp-tour-zh.mp4";
 
 export function IntroVideo({open,setOpen}:{open:boolean;setOpen:(value:boolean)=>void}){
   const {t,language}=useTranslation();
@@ -12,7 +12,7 @@ export function IntroVideo({open,setOpen}:{open:boolean;setOpen:(value:boolean)=
   const dialog=useRef<HTMLDialogElement>(null);
   const video=useRef<HTMLVideoElement>(null);
   const [failed,setFailed]=useState(false);
-  const title=t("Noah-MP Process Lab · Overview","Noah-MP 物理过程实验室 · 网站介绍");
+  const title=t("Noah-MP Process Lab · Mandarin narration","Noah-MP 物理过程实验室 · 中文配音");
 
   useLayoutEffect(()=>{
     const player=video.current;
@@ -51,8 +51,8 @@ export function IntroVideo({open,setOpen}:{open:boolean;setOpen:(value:boolean)=
             }
           }}
           onError={event=>{if(event.target===event.currentTarget&&event.currentTarget.error)setFailed(true)}}>
-          <track kind="subtitles" src={base+"tour-zh.vtt"} srcLang="zh" label="简体中文" default={language==="zh"}/>
-          <track kind="subtitles" src={base+"tour-en.vtt"} srcLang="en" label="English" default={language==="en"}/>
+          <track kind="subtitles" src={base+"narrated-zh.vtt"} srcLang="zh" label="简体中文" default={language==="zh"}/>
+          <track kind="subtitles" src={base+"narrated-en.vtt"} srcLang="en" label="English" default={language==="en"}/>
         </video>}
         {failed&&<p role="alert">{t("Video playback failed. Try the MP4 link below.","视频未能播放，请尝试下方的「打开原片」链接。")}</p>}
         <footer>
