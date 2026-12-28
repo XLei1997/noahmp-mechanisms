@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-24",
+  "checked": "2026-12-28",
   "records": [
     {
       "added": "2026-12-20",
@@ -5156,6 +5156,418 @@
         ]
       },
       "source": "https://ntrs.nasa.gov/api/citations/20220000082/downloads/Passive_Microwave_Brightness_Temperature_Assimilation_to_Improve_Snow_Mass_Estimation_across_Complex_Terrain_in_Pakistan_Afghanistan_and_Tajikistan.pdf",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-28",
+      "study": {
+        "id": "bian-upper-yellow-2026",
+        "cite": "Bian et al.",
+        "year": 2026,
+        "title": "Improved Parameterization of Snow Albedo in WRF/Noah-MP: Methodology Based on Snow Ablation in the Upper Yellow River",
+        "doi": "10.1175/JCLI-D-25-0694.1",
+        "processes": [
+          "albedo",
+          "cover",
+          "snow-melt-refreeze",
+          "surface-energy-balance"
+        ],
+        "schemes": [
+          "ALBEDO2",
+          "ALBEDO1"
+        ],
+        "region": [
+          "Upper Yellow River basin, China",
+          "中国黄河上游流域"
+        ],
+        "design": [
+          "WRF/Noah-MP simulated snow accumulation and melt from January to March 2008. The authors compared CLASS and BATS with an experimental albedo scheme (ISA) that uses snow age, depth and temperature. They assessed snow cover bias and root mean square error (RMSE) in surface albedo and air temperature.",
+          "研究用 WRF/Noah-MP 模拟 2008 年 1—3 月的一次积雪累积与消融过程。改进方案 ISA 用雪龄、雪深和温度共同确定反照率衰减，与 CLASS 和 BATS 对比。指标包括雪覆盖率平均偏差、地表反照率和气温的均方根误差（RMSE）。"
+        ],
+        "finding": [
+          "With ISA, mean snow cover bias fell from over 20% to 4.19%. Surface albedo RMSE fell by at least 34% to 0.069. Air temperature RMSE decreased by about one third.",
+          "采用 ISA 后，雪覆盖率平均偏差从超过 20% 降至 4.19%，地表反照率 RMSE 至少降低 34%，降至 0.069。气温 RMSE 约降低三分之一。"
+        ],
+        "scope": [
+          "One event. The linked options are the two controls. ISA has no lab code. Model versions, forcing and reference datasets remain unconfirmed in the abstract. Tangnaihai marks the upper river for orientation only (10.3390/w18161944). The paper does not establish flood peak skill.",
+          "仅限这次事件。站内编号对应两种对照方案，ISA 暂无对应编号。摘要未明确模式版本、驱动与参照数据，均待确认。地图以唐乃亥示意黄河上游（定位依据 10.3390/w18161944），论文是否使用该站待确认。结果不能用于判断洪峰模拟能力。"
+        ],
+        "tryIt": [
+          "Compare CLASS and BATS after the same snowfall. Track how differences in albedo affect the shortwave energy absorbed by snow.",
+          "固定新雪条件，对比 CLASS 和 BATS，观察反照率变化如何影响雪面吸收的短波能量。"
+        ]
+      },
+      "area": {
+        "lat": 35.5,
+        "lon": 100.15,
+        "aliases": [
+          "中国",
+          "黄河",
+          "黄河上游",
+          "黄河上游流域",
+          "黄河流域",
+          "China",
+          "Yellow River",
+          "Upper Yellow River",
+          "Upper Yellow River basin",
+          "upper reaches of the Yellow River"
+        ],
+        "topics": [
+          "snow",
+          "energy"
+        ],
+        "advice": [
+          "Check snow cover and albedo together during melt. Evaluate any ISA implementation separately from the two controls.",
+          "消融期同时检验雪覆盖率和反照率。若能实现 ISA，需与两种对照分别比较。"
+        ]
+      },
+      "source": "https://journals.ametsoc.org/view/journals/clim/39/23/JCLI-D-25-0694.1.xml",
+      "evidence": "abstract"
+    },
+    {
+      "added": "2026-12-28",
+      "study": {
+        "id": "felfelani-modflow-2026",
+        "cite": "Felfelani et al.",
+        "year": 2026,
+        "title": "Advancing Sub‐Surface Hydrology Through WRF‐Hydro/MODFLOW Coupling: Interface Structure and Showcase Demonstration",
+        "doi": "10.1029/2025MS005097",
+        "processes": [
+          "groundwater-recharge",
+          "subsurface-runoff",
+          "soil-liquid-water",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "Republican and Delaware River basins, USA",
+          "美国里帕布利肯河与特拉华河流域"
+        ],
+        "design": [
+          "In 2020–2021 AORC drove 250 m WRF-Hydro/Noah-MP runs with channel routing disabled. One configuration sent recharge to MODFLOW. The other also returned groundwater discharge. The authors compared monthly evapotranspiration (ET) and surface soil moisture with MOD16A2GF v6.1 and SMAP Enhanced Level 3, respectively.",
+          "2020—2021 年用 AORC 驱动 250 m 的 WRF-Hydro/Noah-MP，关闭河道汇流。单向耦合将补给量传给 MODFLOW，双向耦合还把地下水排泄量传回陆面系统。月蒸散发和表层土壤水分分别对照 MOD16A2GF v6.1 和 SMAP 增强版三级产品。"
+        ],
+        "finding": [
+          "Two-way coupling retained more water in deep soil, particularly on gentle terrain. Domain-mean annual ET rose from 531 to 546 mm for the Republican and from 677 to 703 mm for the Delaware. Aggregation to satellite grids reduced the contrast between runs.",
+          "双向耦合下，深层土壤保留了更多水分，低起伏区尤为明显。里帕布利肯河模拟域平均年蒸散发从 531 增至 546 mm，特拉华河从 677 增至 703 mm。聚合到卫星产品网格后，两组模拟差异缩小。"
+        ],
+        "scope": [
+          "The ET changes compare two simulations. They do not quantify error reduction or flood performance. BMIv2.0 identifies the coupling code. The Noah-MP version and internal options remain unconfirmed. The two domains have no single map location.",
+          "蒸散发增量是两组模拟之差，不能据此判断误差降幅或洪峰表现。BMIv2.0 是耦合代码标记，Noah-MP 版本与内部开关待确认。两流域分离，未合并为单一地图点。"
+        ],
+        "tryIt": [
+          "Sketch the water balance for each configuration. Where would returning groundwater enter the soil water budget?",
+          "分别画出两种配置的水量收支。地下水回补会进入土壤水量平衡的哪一项？"
+        ]
+      },
+      "area": {
+        "lat": null,
+        "lon": null,
+        "aliases": [
+          "美国",
+          "美国本土",
+          "特拉华河",
+          "特拉华河流域",
+          "德拉瓦河",
+          "里帕布利肯河",
+          "共和河",
+          "美国共和河",
+          "美国共和河流域",
+          "USA",
+          "United States",
+          "Republican River",
+          "Republican River basin",
+          "Delaware River",
+          "Delaware River basin"
+        ],
+        "topics": [
+          "et",
+          "groundwater",
+          "soil"
+        ],
+        "advice": [
+          "Test groundwater feedback in low-relief terrain and compare ET and soil moisture at the native and observational resolutions.",
+          "在地势平缓处检验地下水反馈，分别在原网格和观测分辨率下比较蒸散发与土壤水分。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2025MS005097",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-28",
+      "study": {
+        "id": "rajesh-amazon-2026",
+        "cite": "Rajesh et al.",
+        "year": 2026,
+        "title": "Enhanced Land‐Surface Processes Sustain Evapotranspiration and Improve Tropical Climate Variability in a Coupled Earth System Model",
+        "doi": "10.1029/2026JD047646",
+        "processes": [
+          "evapotranspiration-budget",
+          "soil-water-stress",
+          "subsurface-runoff",
+          "surface-energy-balance"
+        ],
+        "schemes": [],
+        "region": [
+          "Tropical forests and the Amazon–Pacific connection in a global model",
+          "全球耦合模拟 · 热带森林与亚马孙—太平洋联系"
+        ],
+        "design": [
+          "Two free-running IITM coupled simulations differed in the land model, Noah 2.7.1 or Noah-MP. Each archived integration spans 130 years (10.5281/zenodo.17193673). Diagnostics included latent heat under comparable rainfall deficits, soil moisture persistence and Pacific sea surface temperature patterns. ERA5, GLDAS-2.0, GPCP v2.3 and COBE-SST2 were reference products.",
+          "IITM 耦合系统开展两组自由积分，仅替换陆面模式，分别用 Noah 2.7.1 与 Noah-MP。配套数据（10.5281/zenodo.17193673）显示两组各积分 130 年。比较降雨亏缺相近时的潜热通量、土壤水分持续性和太平洋海温空间分布。ERA5、GLDAS-2.0、GPCP v2.3 和 COBE-SST2 等用于参照。"
+        ],
+        "finding": [
+          "The two runs had similar soil moisture memory. Where tropical evergreen forests could access subsurface water, Noah-MP sustained higher latent heat flux during drought. Its Amazon–Pacific teleconnection and ENSO spatial pattern agreed better with observations.",
+          "两组模拟的土壤水分记忆相近。干旱期，在根系可利用深层水分的热带常绿林，Noah-MP 模拟的潜热通量更高。亚马孙—太平洋遥相关和厄尔尼诺—南方涛动的空间形态也更接近观测。"
+        ],
+        "scope": [
+          "Hydrology, vegetation physiology and surface exchange changed together. The Noah-MP release, switch settings and exact analysis window within the archived runs remain unconfirmed. These global experiments do not rank local runoff options.",
+          "地下水文、植被生理和地表交换的计算同时改变。Noah-MP 版本、开关编号与归档时段中实际用于分析的年段待确认。全球试验不能为某个流域的径流方案排序。"
+        ],
+        "tryIt": [
+          "Hold rainfall fixed and vary root-zone water availability. Compare the duration of transpiration stress, keeping large-scale circulation outside the lab exercise.",
+          "固定降雨，改变根区可用水量，比较蒸腾受限持续多久。教学实验不模拟大尺度环流。"
+        ]
+      },
+      "area": {
+        "lat": null,
+        "lon": null,
+        "aliases": [
+          "全球",
+          "热带常绿林",
+          "热带森林",
+          "亚马孙",
+          "亚马逊",
+          "亚马孙流域",
+          "亚马逊流域",
+          "南美",
+          "Amazon",
+          "Amazonia",
+          "Amazon basin",
+          "Amazon rainforest",
+          "South America",
+          "tropical evergreen forests",
+          "global"
+        ],
+        "topics": [
+          "et",
+          "soil",
+          "energy"
+        ],
+        "advice": [
+          "For drought-period ET, compare latent heat at similar rainfall deficits and check how much water roots can access.",
+          "研究干旱期蒸散发时，可在相近的降雨亏缺下比较潜热，并检查根系能利用多少土壤水。"
+        ]
+      },
+      "source": "https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2026JD047646",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-28",
+      "study": {
+        "id": "fang-crop-2026",
+        "cite": "Fang et al.",
+        "year": 2026,
+        "title": "Identifying sensitive parameters of global major staple crops in the Noah-MP Crop model: Similarities and differences",
+        "doi": "10.1016/j.eja.2026.128289",
+        "processes": [
+          "crop",
+          "leaf-photosynthesis",
+          "crop-development-carbon",
+          "soil-water-stress"
+        ],
+        "schemes": [],
+        "region": [
+          "Cropland flux sites in China, Europe and the United States",
+          "中国、欧洲与美国的农田通量站"
+        ],
+        "design": [
+          "Noah-MP-Crop used site meteorology at irrigated and rainfed sites. The extended Fourier amplitude sensitivity test (EFAST) screened parameters for maize, soybean and winter wheat. Targets included gross primary production, net ecosystem exchange, leaf area index, sensible and latent heat fluxes, and grain yield.",
+          "研究用站点气象资料驱动 Noah-MP-Crop，在灌溉与雨养农田用扩展傅里叶幅度敏感性检验（EFAST）筛选玉米、大豆和冬小麦的参数。考察总初级生产力、生态系统净交换、叶面积指数、感热与潜热通量以及籽粒产量。"
+        ],
+        "finding": [
+          "Across crops, sensitivity concentrated in photosynthetic capacity and efficiency (VCMX25, QE25), growth respiration (FRAGR) and conversion of biomass to leaf area (BIO2LAI). KC25 also mattered for soybean and AVCMX for winter wheat. Sensitivities varied with growing conditions and irrigation.",
+          "多种作物对光合能力与效率（VCMX25、QE25）、生长呼吸（FRAGR）和生物量向叶面积转换（BIO2LAI）较敏感。大豆还对 KC25 敏感，冬小麦还对 AVCMX 敏感。水热条件和灌溉方式会改变敏感性。"
+        ],
+        "scope": [
+          "Parameter sensitivity does not specify an optimal value or switch. The release, site years, full reference series and individual parameter ranges remain unconfirmed. The sites span multiple continents.",
+          "敏感性不能直接给出最优参数值或方案编号。版本、各站年份、完整参照序列与参数取值范围待确认。站点跨多个洲，未设单一地图点。"
+        ],
+        "tryIt": [
+          "Trace how a change in leaf area could affect both carbon uptake and transpiration. Which measurements would distinguish the two responses?",
+          "从叶面积变化入手，追踪它对碳吸收和蒸腾的影响。需要哪些观测来区分两种响应？"
+        ]
+      },
+      "area": {
+        "lat": null,
+        "lon": null,
+        "aliases": [
+          "农田通量站",
+          "农田",
+          "玉米",
+          "大豆",
+          "冬小麦",
+          "中国农田",
+          "美国农田",
+          "欧洲农田",
+          "中国",
+          "美国",
+          "欧洲",
+          "美国本土",
+          "China",
+          "United States",
+          "USA",
+          "Europe",
+          "maize",
+          "soybean",
+          "winter wheat",
+          "croplands",
+          "cropland flux sites"
+        ],
+        "topics": [
+          "vegetation",
+          "energy"
+        ],
+        "advice": [
+          "Screen parameters separately for each crop and water regime before calibration. Check fluxes and yield together.",
+          "先按作物和灌溉条件筛选参数，再结合通量和产量进行率定。"
+        ]
+      },
+      "source": "https://www.sciencedirect.com/science/article/pii/S1161030126003084",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-28",
+      "study": {
+        "id": "bravo-catalonia-2026",
+        "cite": "Bravo et al.",
+        "year": 2026,
+        "title": "Updating the landuse, soil static datasets and Noah-MP scheme to improve the WRF Operational Configuration at the Meteorological Service of Catalonia",
+        "doi": "10.3369/tethys.2026.22.01",
+        "processes": [
+          "pedotransfer",
+          "soil-properties",
+          "surface-energy-balance",
+          "surface-roughness"
+        ],
+        "schemes": [],
+        "region": [
+          "Catalonia, northeastern Spain",
+          "西班牙东北部 · 加泰罗尼亚"
+        ],
+        "design": [
+          "WRF-ARW 4.3.1 used ECMWF IFS initial and boundary conditions. Tests for 25 October 2024 and 15 August 2025 separated the Noah-MP change from updates to land use and soil inputs. The operational comparison used 2024 XEMA stations and mean error and mean absolute error in near-surface forecasts.",
+          "WRF-ARW 4.3.1 以欧洲中期天气预报中心 IFS 提供初始与边界条件。2024 年 10 月 25 日与 2025 年 8 月 15 日的个例试验分别考察替换为 Noah-MP 及更新土地利用和土壤资料的影响。全年综合配置对比用 2024 年 XEMA 站网的近地面观测计算平均误差和平均绝对误差。"
+        ],
+        "finding": [
+          "During the heatwave, the three Noah-MP tests shifted energy away from sensible heat into latent and ground heat. In the full 2024 comparison, the number of stations with 2 m temperature MAE below 1.5 °C rose from 56 to 92 under the revised configuration.",
+          "热浪个例中，三组 Noah-MP 试验的感热减小，更多能量分配到潜热和土壤热通量。全年综合配置对比中，2 m 气温平均绝对误差低于 1.5 ℃ 的站点从 56 个增至 92 个。"
+        ],
+        "scope": [
+          "Flux changes are model diagnostics. The annual package also changed radiation, nudging and surface inputs, so no single switch explains the gain. The Noah-MP release and option codes remain unconfirmed. The map marks the region. The journal issue and article give 2026 despite 2015 in Crossref.",
+          "通量变化来自模拟诊断。全年试验同时改变辐射、松弛逼近和下垫面资料，改善不能归给单个开关。Noah-MP 版本和开关编号待确认。地图点仅示意区域。年份按期刊第 22 期和论文首页记为 2026，Crossref 所列 2015 年与原文不符。"
+        ],
+        "tryIt": [
+          "Keep a land surface configuration fixed and vary soil properties. Note which changes could alter the partition between sensible and latent heat.",
+          "固定陆面配置，改变土壤属性，讨论哪些变化可能改变感热和潜热的分配。"
+        ]
+      },
+      "area": {
+        "lat": 41.8,
+        "lon": 1.5,
+        "aliases": [
+          "西班牙",
+          "西班牙东北部",
+          "加泰罗尼亚",
+          "加泰隆尼亚",
+          "欧洲",
+          "Catalonia",
+          "Catalunya",
+          "Cataluña",
+          "Spain",
+          "northeastern Spain",
+          "Europe",
+          "XEMA"
+        ],
+        "topics": [
+          "energy"
+        ],
+        "advice": [
+          "Compare changes in soil inputs and land physics separately. Check flux partitioning alongside local temperature and humidity.",
+          "把土壤资料更新和陆面方案调整分开检验，结合本地气温、湿度观测分析能量分配。"
+        ]
+      },
+      "source": "https://www.tethys.cat/sites/default/files/pdf/articles/tethys2026_01.pdf",
+      "evidence": "full"
+    },
+    {
+      "added": "2026-12-28",
+      "study": {
+        "id": "long-setors-2026",
+        "cite": "Long et al.",
+        "year": 2026,
+        "title": "Quantifying the uncertainty influence of meteorological forcing and land surface parameterizations on energy flux simulations over southeastern Tibet",
+        "doi": "10.1016/j.atmosres.2026.108989",
+        "processes": [
+          "atmospheric-forcing",
+          "surface-energy-balance",
+          "evapotranspiration-budget"
+        ],
+        "schemes": [],
+        "region": [
+          "SETORS, near Lulang, Nyingchi, southeastern Tibet, China",
+          "中国藏东南 · 林芝鲁朗附近的藏东南高山环境综合观测研究站（SETORS）"
+        ],
+        "design": [
+          "At SETORS, the authors tested 1,152 Noah-MP physics combinations with CMFD, GLDAS and ERA5-Land forcing. They compared meteorological fields against three-hourly station data for 2007–2018 and assessed sensible and latent heat against local flux observations using error metrics and a normalized score.",
+          "研究用 CMFD、GLDAS 和 ERA5-Land 驱动 Noah-MP，比较 1,152 种物理方案组合。以 2007—2018 年站点每 3 小时观测检验气象要素，结合本站通量观测，用多项误差指标和归一化评分评价感热与潜热。"
+        ],
+        "finding": [
+          "ERA5-Land and CMFD yielded better overall heat flux simulations than GLDAS. ERA5-Land was the most consistent. Differences among physics combinations peaked in March–May for sensible heat and July–September for latent heat, especially during daytime.",
+          "感热与潜热模拟的综合评价显示，采用 ERA5-Land 或 CMFD 驱动的结果优于采用 GLDAS 的结果，ERA5-Land 表现最稳定。不同物理组合之间，感热差异在 3—5 月最大，潜热差异在 7—9 月最大，白天更明显。"
+        ],
+        "scope": [
+          "This is a single valley station at about 3,327 m. The model release, specific switch numbers and complete flux validation period remain unconfirmed. Local energy flux scores do not rank basin runoff schemes.",
+          "证据来自海拔约 3,327 m 的单个山谷站。模式版本、具体开关编号和通量验证的完整时段待确认。本站能量通量评分不能用于流域径流方案排序。"
+        ],
+        "tryIt": [
+          "Compare two forcing datasets with one configuration, then change the physics under a single forcing. Which comparison measures the spread associated with physics?",
+          "先固定方案更换驱动，再固定驱动更换方案。哪一组差异反映物理方案带来的离散度？"
+        ]
+      },
+      "area": {
+        "lat": 29.77,
+        "lon": 94.73,
+        "aliases": [
+          "中国",
+          "西藏",
+          "青藏高原",
+          "藏东南",
+          "西藏东南部",
+          "林芝",
+          "鲁朗",
+          "鲁朗镇",
+          "藏东南站",
+          "中国藏东南",
+          "SETORS",
+          "China",
+          "Tibet",
+          "Tibetan Plateau",
+          "Southeast Tibet",
+          "Southeastern Tibet",
+          "Lulang",
+          "Nyingchi",
+          "Southeast Tibet Plateau Station"
+        ],
+        "topics": [
+          "energy"
+        ],
+        "advice": [
+          "At SETORS, check the forcing against station data first. Examine spring sensible heat and summer latent heat separately, especially in daylight.",
+          "在 SETORS 先核对驱动与站点观测，再分开检验春季感热和夏季潜热，重点看白天。"
+        ]
+      },
+      "source": "https://www.sciencedirect.com/science/article/pii/S016980952600253X",
       "evidence": "full"
     }
   ]
